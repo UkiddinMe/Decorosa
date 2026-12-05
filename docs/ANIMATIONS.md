@@ -354,18 +354,26 @@ pure CSS, all parts on one 4s clock (0.9s delay, held back by `html.is-loading`)
 the shaft draws tail → tip, the barbs sprout from the tip, the caption fades in; it holds,
 then the shaft slides off into the tip (dashoffset 0 → −1), the barbs fold in last, the
 caption fades. It loops: on the shaft's `animationend` a timer restarts the play 3s later
-(`.is-reset` = one frame of `animation: none`). The visitor's first scroll of `scroller`
-(wheel / touchmove / scroll keys — not programmatic scrolls) fades it out for good
-(`.is-done`) and fades in `.scroll-label`, a grey pill "↔ caption" at the bottom-right corner
-in the LangToggle/BackLink look; the page's key goes in an in-memory set, so later visits
-show only the pill. Reduced motion: one frame, drawn and left on show until that scroll. Detail pages pass no
+(`.is-reset` = one frame of `animation: none`; the restart's pause is 3s minus `--delay`). Once
+the visitor has scrolled `scroller` (selector, or `window`) by `REACH` (3/4) of the screen
+along its axis, counted from where they first took it (wheel / touchmove / scroll keys —
+programmatic scrolls before that don't count), it fades out for good (`.is-done`) and
+`.scroll-label` fades in, a grey pill "↔ caption" at the bottom-right corner
+in the LangToggle/BackLink look; the scroller's key goes in localStorage
+`decorosa:hint-scrolled`, so later visits, in later sessions too, show only the pill. Reduced motion: one frame, drawn and left on show until that scroll. Detail pages pass no
 `label`: a small straight arrow instead (short tail, 3:2 box, no caption), tucked into the
 bottom-left corner, pointing right — down on portrait (the same arrow mirrored across
 the diagonal) — plus `tone` / `portraitTone` (light paint on dark worlds, and on the stories listed in
 `darkCorner` in ArtifactPage, whose opening screen is dark in that corner) and `once`: a
 module-level flag keeps it on the first detail page of the visit only — later ones drop
-it on `astro:after-swap`, before it paints. Nothing is stored on the device (no consent
-needed); a full reload starts over.
+it on `astro:after-swap`, before it paints. The showcase passes `coil` (placed in
+`Scene.astro`'s sticky clip, caption `showcase.descend`): a big, long arrow coiling three
+times round a vertical axis (a helix seen slightly from above, so each turn shows as a
+loop), dropping to a downward tip, bottom-right; slimmer on phones. Same play on a slower
+clock (`--play` 6.5s, `--delay` 2.4s, past the entrance spin). It doesn't loop: one play per
+visit to the showcase, until the same 3/4-screen scroll (`scroller="window"`) retires it
+for good; no pill. The `once` flag is in-memory only; a
+full reload starts over.
 
 **Bio timeline** (`bio.ts`, `BioPage.astro`). A ruler of spray-can strokes, one group per
 event with the event's own (taller, tinted) stroke dead centre of its slot; the track's
@@ -428,6 +436,23 @@ heights tall (dark top third, a soft band, then lit) slides up 1.1 shadow height
 landing with the cherry; the dark third keeps the soft band clear of the shadow at rest,
 so nothing shows before the wipe — its tip draws back a little on each hop, and it fades
 out alongside the cherry.
+
+**Works click hints** (`WorkHint.astro` in `ArtifactCard.astro`, + `placeHint` in `works.ts`).
+Its own component, in the manner of the contacts arrow (`Logo.astro`): one bowed stroke
+(a quadratic arcing over from the tail) and two barbs, the caption by the tail, same paint
+and 3-frame boil (filters `work-hint-spray-0..2` in `WorksPage.astro`). Reveal (~1s,
+transitions on `.is-hinted`): caption fades in, the shaft draws tail → tip, the barbs
+sprout; on `.is-hint-gone` the shaft erases tail first (dashoffset 0 → −1), the barbs
+fold into the tip, the caption fades. It points at the drawn
+piece's top-left corner (computed at build time from the `meet` layout or the tiger's, set
+as `--work-hint-spot-*` in `--artifact-w` units). It sits in the card, outside the media, so it
+never rides the hero morph. A card plays it once per page visit, `HINT_SETTLE` (350ms, the
+swell is over) after an IntersectionObserver sees it 90% in view; `.is-hint-gone` follows
+`HINT_LIFE` (2s) later. Poses, first that fits (strokes and caption measured, 8px inside the
+screen, below the run's clipping top edge): dropping from the upper left, slid ≤24px;
+`data-hint-pose="top"`, turned 23° to drop straight down, slid as needed
+(`--work-hint-nudge-x`); from the upper left again, slid in over the piece (phone-wide pieces). The first click on any
+artifact card sets localStorage `decorosa:hint-work-opened`: no more hints, later visits too.
 
 **Live pieces** (`ArtifactPiece.astro`, `motion.ts`, `pieces.ts`). Every artifact but the
 tiger is drawn as an SVG whose viewBox is its cut-out's pixel grid: the cut-out, then the

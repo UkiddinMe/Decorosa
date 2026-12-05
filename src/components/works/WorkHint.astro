@@ -1,0 +1,183 @@
+---
+// The "click me" arrow at a works card's piece: a short spray-painted arrow in the manner
+// of the landing's contacts hint (Logo.astro) — one stroke and two barbs — but bowed more,
+// arcing over and dropping onto the piece's top-left corner, with its caption by the tail.
+// Drawn three times with slightly different hands and paint (FRAMES, each its own
+// SprayFilter seed — the filters live in WorksPage.astro), the frames swapped like a
+// flipbook so the line boils. Revealed by works.ts (.is-hinted on the card) and taken away
+// two seconds later (.is-hint-gone); the drawing is CSS (see ANIMATIONS.md). works.ts picks
+// the pose (data-hint-pose) and slides it on screen (--work-hint-nudge-x); the caption is
+// turned back, so it always reads upright.
+import { mulberry32 } from '../../data/random';
+
+interface Props {
+  label: string;
+  seed: number;
+}
+const { label, seed } = Astro.props;
+
+const FRAMES = 3;
+/** the box (viewBox units = px); every frame's tip lands on TIP, which places the SVG */
+const BOX = { w: 50, h: 40 };
+const TIP = { x: 46, y: 36 };
+
+type Pt = [number, number];
+const f = (n: number) => +n.toFixed(1);
+const at = ([x, y]: Pt) => `${f(x)} ${f(y)}`;
+
+function frame(rand: () => number) {
+  const j = (a: number) => (rand() - 0.5) * 2 * a;
+  const tip: Pt = [TIP.x + j(0.6), TIP.y + j(0.6)];
+  const tail: Pt = [6 + j(1), 10 + j(1)];
+  // the bow: the control point well above the chord, so the stroke rises a little off the
+  // tail, arcs over and comes down steeply onto the tip
+  const ctrl: Pt = [30 + j(2), -2 + j(2)];
+  const shaft = `M${at(tail)}Q${at(ctrl)} ${at(tip)}`;
+  // two short strokes back from the tip, either side of its heading (ctrl → tip)
+  const h = Math.atan2(tip[1] - ctrl[1], tip[0] - ctrl[0]);
+  const barb = (side: number) => {
+    const a = h + (side * (148 + j(7)) * Math.PI) / 180;
+    const l = 10 + j(1.2);
+    return `M${at(tip)}L${at([tip[0] + l * Math.cos(a), tip[1] + l * Math.sin(a)])}`;
+  };
+  return {
+    shaft,
+    barbs: [barb(1), barb(-1)],
+    // the caption ends just left of the tail, hand-tilted
+    text: { x: f(tail[0] - 3 + j(0.8)), y: f(tail[1] + 4 + j(0.8)), rot: f(-8 + j(1.6)) },
+  };
+}
+
+const rand = mulberry32(seed);
+const frames = Array.from({ length: FRAMES }, () => frame(rand));
+---
+
+<svg
+  class="work-hint"
+  viewBox={`0 0 ${BOX.w} ${BOX.h}`}
+  style={`--box-w:${BOX.w}px;--box-h:${BOX.h}px;--tip-x:${TIP.x}px;--tip-y:${TIP.y}px`}
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    frames.map((fr, i) => (
+      <g class="work-hint__frame" style={`--i:${i}`}>
+        <g filter={`url(#work-hint-spray-${i})`}>
+          <path class="work-hint__line work-hint__shaft" d={fr.shaft} pathLength="1" />
+          {fr.barbs.map((d) => (
+            <path class="work-hint__line work-hint__barb" d={d} pathLength="1" />
+          ))}
+        </g>
+        {/* left out of the paint, which would make it unreadable: it boils by its tilt alone */}
+        <text
+          class="work-hint__label"
+          x={fr.text.x}
+          y={fr.text.y}
+          style={`transform-origin:${fr.text.x}px ${fr.text.y}px;rotate:calc(${fr.text.rot}deg - var(--work-hint-r, 0deg))`}
+        >
+          {label}
+        </text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  /* Placed by its tip: ArtifactCard sets --work-hint-spot-x/y, the piece's corner it points
+     at, and --work-hint-off-x/y, where the tip stops short of it, plus --work-hint-nudge-x
+     (works.ts, to stay on screen); the box turns by --work-hint-r about the tip. */
+  .work-hint {
+    position: absolute;
+    left: calc(
+      var(--work-hint-spot-x) - var(--tip-x) + var(--work-hint-off-x, 0px) + var(--work-hint-nudge-x, 0px)
+    );
+    top: calc(var(--work-hint-spot-y) - var(--tip-y) + var(--work-hint-off-y, 0px));
+    rotate: var(--work-hint-r, 0deg);
+    transform-origin: var(--tip-x) var(--tip-y);
+    width: var(--box-w);
+    height: var(--box-h);
+    max-width: none; /* the global svg cap would squeeze it */
+    overflow: visible;
+    pointer-events: none;
+    /* hidden at a hair above 0, on its own layer, so Chrome keeps the spray filters
+       painted and ready: from a true 0 it can flash the filters' region edges as lines
+       on the frame the hint first shows */
+    opacity: 0.001;
+    will-change: opacity;
+  }
+  :global(.artifact-card.is-hinted) .work-hint {
+    opacity: 1;
+  }
+  .work-hint__line {
+    fill: none;
+    stroke: var(--c-black);
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  .work-hint__barb {
+    stroke-width: 3.2;
+  }
+  /* Permanent Marker: the hand that would hold the spray can */
+  .work-hint__label {
+    text-anchor: end;
+    font-family: 'Permanent Marker', var(--font-display);
+    font-size: 14px;
+    fill: var(--c-black);
+    opacity: 0;
+  }
+  /* The reveal, about a second: the caption shows, the shaft draws from its tail to the
+     tip, the barbs sprout. */
+  :global(.artifact-card.is-hinted) .work-hint__label {
+    opacity: 1;
+    transition: opacity 0.3s ease;
+  }
+  :global(.artifact-card.is-hinted) .work-hint__shaft {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 0.75s cubic-bezier(0.45, 0, 0.3, 1) 0.05s;
+  }
+  :global(.artifact-card.is-hinted) .work-hint__barb {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset 0.2s ease-out 0.8s,
+      opacity 0s linear 0.8s;
+  }
+  /* The exit, the way the contacts arrow goes: the shaft erases from its tail into the tip
+     (0 → −1 slides the dash off the path's end), the barbs fold in last, the caption fades.
+     Each stroke is hidden outright once spent, so no round cap lingers. */
+  :global(.artifact-card.is-hinted.is-hint-gone) .work-hint__shaft {
+    stroke-dashoffset: -1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0.5s cubic-bezier(0.45, 0, 0.3, 1),
+      opacity 0s linear 0.5s;
+  }
+  :global(.artifact-card.is-hinted.is-hint-gone) .work-hint__barb {
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0.15s ease-in 0.42s,
+      opacity 0s linear 0.57s;
+  }
+  :global(.artifact-card.is-hinted.is-hint-gone) .work-hint__label {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  /* The flipbook: one frame on show at a time, held (not blended) — about 7 a second. */
+  .work-hint__frame {
+    animation: work-hint-boil 0.42s steps(1, end) infinite;
+    animation-delay: calc(var(--i) * -0.14s);
+  }
+  @keyframes work-hint-boil {
+    0% {
+      opacity: 1;
+    }
+    33.333% {
+      opacity: 0;
+    }
+  }
+</style>

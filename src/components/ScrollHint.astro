@@ -7,27 +7,34 @@
 // drawn three times with slightly different hands, each frame its own SprayFilter seed.
 // Pure CSS play (see ANIMATIONS.md): the tail draws to the head, the barbs sprout, it holds,
 // then goes the way it came.
-// With a label it loops, 3s apart, until the visitor first scrolls `scroller`: then it fades
-// for good and a discreet pill caption fades in at the bottom-right corner — and on later
-// visits to the page only the pill shows.
-// `once` (detail pages): plays once, on the first such page of the visit only.
-// Both memories are in-memory, kept by the ClientRouter across navigations; a full reload
-// starts over.
+// With a `scroller` it loops, 3s apart, until the visitor has scrolled it by 3/4 of the
+// screen (along its axis): then it fades for good and — with a pill caption, bio and works —
+// a discreet pill fades in at the bottom-right corner. That is remembered in localStorage,
+// so on later visits, later sessions too, only the pill shows.
+// `coil` (showcase): a big, long arrow coiling three times round a vertical axis, pointing
+// down, with its caption above. It does not loop: one play per visit to the page, until
+// the same scroll retires it for good.
+// `once` (detail pages): plays once, on the first such page of the visit only (in-memory,
+// kept by the ClientRouter across navigations; a full reload starts over).
 import { mulberry32 } from '../data/random';
 import SprayFilter from './SprayFilter.astro';
 
 interface Props {
   label?: string;
-  /** with `label`: the element whose first scroll retires the arrow (also its memory key) */
+  /** the element (selector, or 'window') whose scrolling retires the looping arrow; also its
+      memory key */
   scroller?: string;
   /** background the hint sits on: 'dark' paints it light */
   tone?: 'light' | 'dark';
   /** the same on portrait screens, where the page and so the corner differ (default: `tone`) */
   portraitTone?: 'light' | 'dark';
   once?: boolean;
+  /** the showcase's coiled arrow */
+  coil?: boolean;
   seed?: number;
 }
-const { label, scroller, tone = 'light', portraitTone = tone, once = false, seed = 5 } = Astro.props;
+const { label, scroller, tone = 'light', portraitTone = tone, once = false, coil = false, seed = 5 } =
+  Astro.props;
 
 type Pt = [number, number];
 type Frame = { shaft: string; barbs: string[]; text?: { x: number; y: number; rot: number } };
@@ -72,8 +79,39 @@ const small = (down: boolean): Frame => {
   };
 };
 
+/** the coiled arrow: three turns of a helix seen a little from above (so each turn shows
+    as a loop), round the vertical axis x = COIL.w / 2, then a short drop to the tip */
+const COIL = { w: 120, h: 400 };
+const coiled = (): Frame => {
+  const cx = COIL.w / 2 + j(1);
+  const [top, bottom] = [44 + j(2), 290 + j(2)];
+  const [rx, ry] = [36 + j(1.5), 30 + j(1)];
+  const [p1, p2] = [rand() * 6.3, rand() * 6.3];
+  const turns = 3;
+  const N = 60 * turns;
+  const pts: Pt[] = [];
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * turns * 2 * Math.PI;
+    const wob = 1 + 0.04 * Math.sin(2 * a + p1) + 0.03 * Math.sin(3 * a + p2);
+    pts.push([cx + rx * wob * Math.sin(a), top + (bottom - top) * (i / N) + ry * wob * (1 - Math.cos(a))]);
+  }
+  // the drop: on along the coil's last heading, bending down to the tip
+  const [ax, ay] = pts[N - 1];
+  const [bx, by] = pts[N];
+  const len = Math.hypot(bx - ax, by - ay);
+  const ctrl: Pt = [bx + ((bx - ax) / len) * 22, by + ((by - ay) / len) * 22];
+  const tip: Pt = [cx + 6 + j(1), COIL.h - 8 + j(0.8)];
+  return {
+    shaft: 'M' + pts.map(at).join('L') + `Q${at(ctrl)} ${at(tip)}`,
+    barbs: barbs(tip, Math.atan2(tip[1] - ctrl[1], tip[0] - ctrl[0]), 34),
+    text: { x: f(COIL.w + j(1.5)), y: f(20 + j(1.5)), rot: f(-5 + j(1.6)) },
+  };
+};
+
 const frames = (draw: () => Frame) => Array.from({ length: 3 }, draw);
-const arrows = label
+const arrows = coil
+  ? [{ dir: 'down', box: COIL, frames: frames(coiled) }]
+  : label
   ? [{ dir: 'right', box: BIG, frames: frames(big) }]
   : [
       { dir: 'right', box: SMALL, frames: frames(() => small(false)) },
@@ -83,11 +121,12 @@ const arrows = label
 
 <div
   class="scroll-hint"
-  data-small={label ? undefined : ''}
+  data-small={label || coil ? undefined : ''}
+  data-coil={coil || undefined}
   data-tone={tone}
   data-tone-portrait={portraitTone}
   data-once={once || undefined}
-  data-scroller={label ? scroller : undefined}
+  data-scroller={scroller}
   aria-hidden="true"
 >
   {[0, 1, 2].map((i) => (
@@ -127,21 +166,23 @@ const arrows = label
     ))
   }
 </div>
-{label && <p class="scroll-label" data-tone={tone} aria-hidden="true">↔ {label}</p>}
+{label && scroller && !coil && <p class="scroll-label" data-tone={tone} aria-hidden="true">↔ {label}</p>}
 
 <script>
-  // Module state lives as long as the ClientRouter session — nothing is stored on the
-  // device. Runs on load and right after every swap, before the new page paints.
+  // Runs on load and right after every swap, before the new page paints.
   /** the pause between two plays of the looping arrow */
   const PAUSE = 3000;
-  /** the play's own delay (the CSS `0.9s`), which a restart sits through again */
-  const DELAY = 900;
+  /** how far (share of the screen along the scroll axis) the visitor must scroll for the
+      arrow to retire for good */
+  const REACH = 0.75;
   /** what counts as the visitor scrolling (programmatic scrolls, e.g. works.ts centring
-      the card one came back from, must not) */
+      the card one came back from, or the showcase's return glide, must not) */
   const INTENT = ['wheel', 'touchmove', 'keydown'] as const;
+  /** the scrollers the visitor has scrolled far enough, kept across sessions */
+  const SCROLLED_KEY = 'decorosa:hint-scrolled';
+  const scrolledKeys = (): string[] => JSON.parse(localStorage.getItem(SCROLLED_KEY) ?? '[]');
 
   let onceShown = false;
-  const scrolled = new Set<string>();
   let teardown: (() => void) | undefined;
 
   function init(): void {
@@ -158,15 +199,19 @@ const arrows = label
     const hint = document.querySelector<HTMLElement>('.scroll-hint[data-scroller]');
     const label = document.querySelector<HTMLElement>('.scroll-label');
     const key = hint?.dataset.scroller;
-    const scroller = key ? document.querySelector<HTMLElement>(key) : null;
-    if (!hint || !label || !key || !scroller) return;
-    if (scrolled.has(key)) {
+    if (!hint || !key) return;
+    const el = key === 'window' ? null : document.querySelector<HTMLElement>(key);
+    const scroller: HTMLElement | Window | null = key === 'window' ? window : el;
+    if (!scroller) return;
+    if (scrolledKeys().includes(key)) {
       hint.remove();
-      label.dataset.shown = '';
+      if (label) label.dataset.shown = '';
       return;
     }
 
-    // Loop: every part ends together, so one shaft's end stands for the whole play.
+    // Loop: every part ends together, so one shaft's end stands for the whole play. The
+    // restart sits through the play's own delay (--delay) again, so it is taken off the pause.
+    const delay = parseFloat(getComputedStyle(hint).getPropertyValue('--delay')) * 1000;
     let timer = 0;
     const onEnd = (event: AnimationEvent): void => {
       if (event.animationName !== 'scroll-hint-shaft') return;
@@ -175,23 +220,35 @@ const arrows = label
         hint.classList.add('is-reset');
         void hint.offsetWidth; // commit `animation: none` so the play starts over
         hint.classList.remove('is-reset');
-      }, PAUSE - DELAY);
+      }, PAUSE - delay);
     };
-    // The first scroll: the arrow fades out for good, the pill fades in after it.
+    // Distance is counted from where the visitor first took the scroll: once it reaches
+    // REACH of the screen, the arrow fades out for good and the pill fades in after it.
+    const pos = (): [number, number] => (el ? [el.scrollLeft, el.scrollTop] : [scrollX, scrollY]);
+    let from: [number, number] | undefined;
     const onIntent = (event: Event): void => {
       if (event instanceof KeyboardEvent && !/^(Arrow|Page|Home|End| )/.test(event.key)) return;
-      scrolled.add(key);
+      from ??= pos();
+    };
+    const onScroll = (): void => {
+      if (!from) return;
+      const [x, y] = pos();
+      if (Math.abs(x - from[0]) < innerWidth * REACH && Math.abs(y - from[1]) < innerHeight * REACH)
+        return;
+      localStorage.setItem(SCROLLED_KEY, JSON.stringify([...scrolledKeys(), key]));
       hint.classList.add('is-done');
-      label.dataset.shown = '';
+      if (label) label.dataset.shown = '';
       stop();
     };
     const stop = (): void => {
       clearTimeout(timer);
       hint.removeEventListener('animationend', onEnd);
       INTENT.forEach((type) => scroller.removeEventListener(type, onIntent));
+      scroller.removeEventListener('scroll', onScroll);
     };
-    hint.addEventListener('animationend', onEnd);
+    if (!hint.hasAttribute('data-coil')) hint.addEventListener('animationend', onEnd); // the coil plays once
     INTENT.forEach((type) => scroller.addEventListener(type, onIntent, { passive: true }));
+    scroller.addEventListener('scroll', onScroll, { passive: true });
     teardown = stop;
   }
   init();
@@ -206,6 +263,8 @@ const arrows = label
     bottom: clamp(1rem, 6svh, 3.5rem);
     z-index: 3;
     width: 170px;
+    --play: 4s;
+    --delay: 0.9s;
     color: var(--c-black);
     pointer-events: none;
   }
@@ -282,6 +341,29 @@ const arrows = label
   .scroll-hint__arrow--down {
     display: none;
   }
+  /* the coil: big and long, on a slower clock, held back past the showcase's entrance spin */
+  .scroll-hint[data-coil] {
+    width: clamp(56px, 6vw, 80px);
+    bottom: clamp(1rem, 4svh, 2.5rem);
+    --play: 6.5s;
+    --delay: 2.4s;
+  }
+  .scroll-hint[data-coil] .scroll-hint__arrow--down {
+    display: block;
+  }
+  /* the caption keeps its on-screen size (viewBox units scale with the width) */
+  .scroll-hint[data-coil] .scroll-hint__label {
+    font-size: 30px;
+  }
+  /* phones: slimmer, clear of the front panel's subtitle */
+  @media (max-width: 640px) {
+    .scroll-hint[data-coil] {
+      width: 44px;
+    }
+    .scroll-hint[data-coil] .scroll-hint__label {
+      font-size: 36px;
+    }
+  }
   @media (orientation: portrait) {
     .scroll-hint[data-small] {
       width: 54px;
@@ -315,13 +397,13 @@ const arrows = label
   }
   /* One clock for every part. */
   .scroll-hint__shaft {
-    animation: scroll-hint-shaft 4s linear 0.9s backwards;
+    animation: scroll-hint-shaft var(--play) linear var(--delay) backwards;
   }
   .scroll-hint__barb {
-    animation: scroll-hint-barb 4s linear 0.9s backwards;
+    animation: scroll-hint-barb var(--play) linear var(--delay) backwards;
   }
   .scroll-hint__label {
-    animation: scroll-hint-label 4s linear 0.9s backwards;
+    animation: scroll-hint-label var(--play) linear var(--delay) backwards;
   }
   /* Held back until the first-paint gate lifts, or it plays to an invisible page. */
   :global(html.is-loading) .scroll-hint * {

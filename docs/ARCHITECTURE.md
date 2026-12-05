@@ -72,8 +72,10 @@ src/
     SprayFilter.astro     The spray-paint SVG filter (bio ruler ticks, click/scroll hints)
     ScrollHint.astro      The spray-painted "scroll on" arrow at the bottom-right of the bio
                           and works runs (caption `scrollHint` in i18n), looping until
-                          the first scroll, then a discreet pill caption; small and
-                          captionless on the first detail page opened
+                          3/4 of a screen is scrolled (remembered in localStorage), then
+                          a discreet pill caption; small and captionless on the first
+                          detail page opened; a big coil (`coil`, caption
+                          `showcase.descend`) on the showcase, once per visit, retired the same way
     LangToggle.astro      Fixed IT/EN pill (top right, light/dark tone)
     BackLink.astro        Fixed "back" pill (light/dark tone), used by every section
     showcase/
@@ -88,6 +90,8 @@ src/
       ArtifactCard.astro  One card of the "MY" run (links to its detail page): the piece
                           as an ArtifactPiece, frameless on the 2:3 box's floor — or,
                           for the one flagged `tiger` in artifacts.ts, a TigerPiece
+      WorkHint.astro      The card's own small spray-painted "click" arrow (a bowed take on
+                          the contacts one), at the piece's top-left (caption `works.hint`)
       ArtifactPiece.astro A cut-out as a live SVG: its moving parts laid back over it
                           (tree in motion.ts) + the CSS that animates them while live.
                           Used by the card and by its detail hero

@@ -7,6 +7,7 @@ import ArtifactCard from '../works/ArtifactCard.astro';
 import EndCard from '../works/EndCard.astro';
 import DuneScene from '../works/DuneScene.astro';
 import ScrollHint from '../ScrollHint.astro';
+import SprayFilter from '../SprayFilter.astro';
 import { artifacts } from '../../data/artifacts';
 import { t } from '../../data/i18n';
 import { sizedImageSet } from '../../data/images';
@@ -23,6 +24,11 @@ const CARD = 300;
 
 <BaseLayout lang={lang} title={`${dict.works.heading} — DECOROSA`}>
   <BackLink href={isIt ? '/showcase' : '/en/showcase'} label={dict.nav.back} />
+
+  <!-- the cards' click hints' paint: one wobble per flipbook frame (WorkHint.astro) -->
+  <svg class="works__defs" aria-hidden="true" focusable="false">
+    {[0, 1, 2].map((i) => <SprayFilter id={`work-hint-spray-${i}`} wobbleSeed={9 + i * 11} grainSeed={3 + i * 5} />)}
+  </svg>
 
   <main class="works">
     <div class="works__viewport" data-works tabindex="0" aria-label={dict.works.heading}>
@@ -52,6 +58,11 @@ const CARD = 300;
 </BaseLayout>
 
 <style>
+  .works__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
   /* The run centres on the screen itself: nothing takes a band under it, which would
      push the cards above the true centre. */
   .works {

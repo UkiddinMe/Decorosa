@@ -34,12 +34,14 @@ export type Dict = {
   /** the privacy notice page: titled sections, one paragraph each */
   privacy: { heading: string; sections: { title: string; body: string }[] };
   /** small line under each showcase panel title, keyed by panel id (panels.ts) */
-  /** hint: the caption on the arrows that point at the panels */
-  showcase: { hint: string; subtitles: { bio: string; works: string; 'dark-side': string } };
+  /** hint: the caption on the arrows that point at the panels; descend: the coiled
+      arrow's caption, bottom-right */
+  showcase: { hint: string; descend: string; subtitles: { bio: string; works: string; 'dark-side': string } };
   bio: { heading: string };
   /** the caption on the lateral runs' arrow (bio, works) */
   scrollHint: string;
-  works: { heading: string; tiles: string; backToShowcase: string };
+  /** hint: the caption on the cards' "click" arrows */
+  works: { heading: string; tiles: string; backToShowcase: string; hint: string };
   /** an artifact's detail page: the link to the next one that closes it */
   artifact: { next: string; keepScrolling: string };
   tiles: { heading: string };
@@ -121,6 +123,7 @@ export const it: Dict = {
   },
   showcase: {
     hint: 'clicca',
+    descend: 'scendi dalle nuvole',
     subtitles: {
       bio: 'Chi sono e le cose che ho fatto',
       works: 'Quello che creo',
@@ -135,6 +138,7 @@ export const it: Dict = {
     heading: 'MY',
     tiles: 'Ne vuoi ancora?',
     backToShowcase: 'Torna al menù',
+    hint: 'clicca',
   },
   artifact: {
     next: 'Prossima opera',

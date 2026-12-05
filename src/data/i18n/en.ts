@@ -67,6 +67,7 @@ export const en: Dict = {
   },
   showcase: {
     hint: 'click',
+    descend: 'come down to earth',
     subtitles: {
       bio: "Who I am and the things I've done",
       works: 'What I create',
@@ -81,6 +82,7 @@ export const en: Dict = {
     heading: 'MY',
     tiles: 'Would you like something else?',
     backToShowcase: 'Back to the menu',
+    hint: 'click',
   },
   artifact: {
     next: 'Next work',
