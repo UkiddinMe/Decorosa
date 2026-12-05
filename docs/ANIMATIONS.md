@@ -30,7 +30,7 @@ are untouched (the script is head-inline, so it doesn't re-run).
 
 ## Smooth scrolling — `lenis.ts`
 
-Lenis intercepts the wheel and eases the real scroll position toward it (lerp 0.1).
+Lenis intercepts the wheel **and touch** (`syncTouch`); a wrapped `scrollTo` shapes user input, told apart via Lenis's `virtual-scroll` event. **Wheel** (×0.6, lerp 0.06): the target is clamped to `WHEEL_LEAD` (0.6 viewport) ahead of the page, capping speed at ~2 viewports/s so repeated notches can't pile up. **Touch** (×1.3): drags follow the finger; on release our own fling replaces Lenis's (whose momentum is per-frame, i.e. weak on 120Hz phones) — finger speed (last 100ms, real time) × `FLING_TIME`, capped at `FLING_MAX`, eased out over a duration that keeps it under `FLING_SPEED` viewports/s; each flick starts from where the page is, so flicks don't stack. Scripted moves (`glideTo`/`jumpTo`) pass untouched.
 It is driven by GSAP's ticker and pings `ScrollTrigger.update` on every scroll, so the
 spiral animation stays in sync. `initLenis`/`destroyLenis` are idempotent because View
 Transitions re-run page scripts; `stopLenis`/`startLenis` pause it while a detail panel
@@ -150,7 +150,7 @@ Clicking the entry runs a GSAP timeline instead of a normal navigation:
 ## Showcase spiral — `Scene.astro` + `showcase.ts`
 
 **Scroll driver.** The scene is `position: sticky` inside a tall section
-(`(panels+1) × 130svh`). A single ScrollTrigger scrubs progress 0→1 across it; all
+(`(panels+1) × 300svh` — long on purpose, so the descent is slow on touch too). A single ScrollTrigger scrubs progress 0→1 across it; all
 motion derives from that one number, written to CSS custom properties:
 
 - `--spin` = `progress × 360° × turns` on the two card groups; `−spin` on the ladder

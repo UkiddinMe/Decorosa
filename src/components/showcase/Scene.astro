@@ -13,9 +13,9 @@ interface Props {
 }
 const { lang } = Astro.props;
 
-// Scroll length = one viewport per panel (+1 lead-in); descent spans the lowest panel.
+// Scroll length = three viewports per panel (+1 lead-in) — a slow, cinematic descent; descent spans the lowest panel.
 const travel = Math.max(0, ...panels.map((p) => p.spiral.dropY));
-const driverVh = (panels.length + 1) * 130;
+const driverVh = (panels.length + 1) * 300;
 
 // Server-side layer assignment at spin = 0; showcase.ts re-sorts panels between the
 // layers as the spiral turns (isFrontOfLadder explains where the cut-off sits).
