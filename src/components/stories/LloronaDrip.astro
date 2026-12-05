@@ -30,6 +30,8 @@ interface Props {
   flat?: boolean;
 }
 const { x, y, len, delay, seed, sway, pace = 1, only, flat } = Astro.props;
+/** the drop's and its streak's thickness, in units (the run's length aside) */
+const SIZE = 1.5;
 /** how many times bigger the drop and its streak are on portrait */
 const PHONE = 2.2;
 
@@ -127,10 +129,10 @@ const TAIL: Array<[number, number]> = [
 ];
 const sizes = (
   flat
-    ? [{ media: 'any', k: 1 }]
+    ? [{ media: 'any', k: SIZE }]
     : [
-        { media: 'landscape', k: 1 },
-        { media: 'portrait', k: PHONE },
+        { media: 'landscape', k: SIZE },
+        { media: 'portrait', k: SIZE * PHONE },
       ]
 )
   .filter(({ media }) => !only || only === media)
@@ -244,7 +246,7 @@ const width = Math.max(...xs) + 1 - left;
   }
   .drip__trail {
     fill: none;
-    stroke-opacity: 0.45;
+    stroke-opacity: 0.55;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -257,7 +259,7 @@ const width = Math.max(...xs) + 1 - left;
     fill: none;
     stroke: var(--celadon);
     stroke-linecap: round;
-    opacity: 0.68;
+    opacity: 0.8;
   }
   .drip__body circle {
     fill: var(--celadon);

@@ -169,16 +169,9 @@ LLORONA_SRC = os.path.join(DATA, 'MY', '6. llorona', 'llorona-detail')
 
 LLORONA_PHOTOS = {
     'IMG_3007.jpeg': 'open',
-    'IMG_2681.jpeg': 'top',
     'IMG_2680.jpeg': 'stars',
-    'IMG_2689.jpeg': 'drawers',
     'IMG_2817.jpeg': 'snake',
-    'IMG_2690.jpeg': 'side',
-    'IMG_2678.jpeg': 'above',
-    'IMG_2848.jpeg': 'room',
     'IMG_2989.jpeg': 'front',
-    'IMG_2688.jpeg': 'drawers-open',
-    'IMG_2697.jpeg': 'shut-side',
 }
 # the wall above the desk in IMG_2690 (px of the upright photo), and the tile's size
 WALL_SRC, WALL_BOX = 'IMG_2690.jpeg', (0, 0, 3024, 1240)
@@ -195,10 +188,6 @@ DESK = (0.2, 0.29, 0.84, 0.58)
 def llorona_photos() -> None:
     for raw, name in LLORONA_PHOTOS.items():
         save_webp(load(LLORONA_SRC, raw), name)
-    # the frieze of beasts was shot sideways: stood upright, cut to the frieze and the
-    # stone above it (the gilt rail of the roll-top at the bottom)
-    frieze = load(LLORONA_SRC, 'IMG_2683.jpeg').rotate(90, expand=True)
-    save_webp(frieze.crop((0, round(frieze.height * 0.38), frieze.width, frieze.height)), 'frieze')
     # The closed roll-top (IMG_3008), warped onto the open one: the desk shifted between
     # the two, so only keypoints on its front (DESK) count — the
     # page wipes from one to the other inside the shutter's box only.
