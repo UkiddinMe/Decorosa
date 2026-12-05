@@ -36,6 +36,7 @@ export const en: Dict = {
     },
   },
   showcase: {
+    hint: 'click',
     subtitles: {
       bio: "Who I am and the things I've done",
       works: 'What I create',

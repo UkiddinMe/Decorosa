@@ -30,7 +30,8 @@ export type Dict = {
     };
   };
   /** small line under each showcase panel title, keyed by panel id (panels.ts) */
-  showcase: { subtitles: { bio: string; works: string; 'dark-side': string } };
+  /** hint: the caption on the arrows that point at the panels */
+  showcase: { hint: string; subtitles: { bio: string; works: string; 'dark-side': string } };
   bio: { heading: string; hint: string };
   works: { heading: string; tiles: string; backToShowcase: string };
   /** an artifact's detail page: the link to the next one that closes it */
@@ -83,6 +84,7 @@ export const it: Dict = {
     },
   },
   showcase: {
+    hint: 'clicca',
     subtitles: {
       bio: 'Chi sono e le cose che ho fatto',
       works: 'Quello che creo',

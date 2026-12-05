@@ -4,6 +4,7 @@ import Ladder3D from './Ladder3D.astro';
 import { panels, isFrontOfLadder, type Panel } from '../../data/panels';
 import { withBase } from '../../data/routes';
 import { sized } from '../../data/images';
+import SprayFilter from '../SprayFilter.astro';
 
 interface Props {
   lang: 'it' | 'en';
@@ -25,6 +26,10 @@ const isFront = (p: Panel) =>
   <!-- clip on a plain 2D sticky wrapper; perspective on a separate inner element so
        WebKit/Safari doesn't flatten the 3D (overflow + perspective on one node is buggy) -->
   <div class="scene-clip" data-scene>
+    <!-- the click hints' paint: one wobble per flipbook frame (ClickHint.astro) -->
+    <svg class="defs" aria-hidden="true" focusable="false">
+      {[0, 1, 2].map((i) => <SprayFilter id={`hint-spray-${i}`} wobbleSeed={9 + i * 11} grainSeed={3 + i * 5} />)}
+    </svg>
     <div class="sky" data-sky aria-hidden="true"></div>
     <!-- Occlusion sandwich: panels behind the ladder / the ladder / panels in front.
          Each .scene is its own 3D context (own perspective), so panel and ladder planes
@@ -82,6 +87,11 @@ const isFront = (p: Panel) =>
 <style>
   .viewport {
     position: relative;
+  }
+  .defs {
+    position: absolute;
+    width: 0;
+    height: 0;
   }
   .scene-clip {
     position: sticky;

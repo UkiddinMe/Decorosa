@@ -66,8 +66,18 @@ export interface Panel {
   mouth?: Mouth;
   /** scene-space width of the panel */
   width: number;
+  /**
+   * where the click hint's arrow points, % of the panel box (default 6/6: its top-left);
+   * `flip` where it points once flipped to the bottom-right (default: mirrored, 100 − x / 100 − y)
+   */
+  hint?: { x?: number; y?: number; flip?: { x: number; y: number } };
   /** scene-space gap between the artwork and its title (default 22) */
   titleGap?: number;
+  /**
+   * phones (≤640px): scene-px width the subtitle wraps at, so it stays clear of the
+   * screen's right edge when the panel faces front (default: 70% of the title's width)
+   */
+  subtitlePhoneWidth?: number;
 }
 
 /** Mirrors `--scene-perspective` (tokens.css) for the server-rendered first paint. */
@@ -104,6 +114,9 @@ export const panels: Panel[] = [
     image: { src: "/assets/showcase/iam.webp", w: 486, h: 2379 },
     width: 60,
     titleGap: 69, // label 99px from her centre
+    // flipped, the arrow sits under the subtitle rather than at her feet
+    hint: { flip: { x: 230, y: 84 } },
+    subtitlePhoneWidth: 104, // three lines
   },
   {
     id: "works",
@@ -113,6 +126,7 @@ export const panels: Panel[] = [
     image: tigerArt.image,
     mouth: tigerArt.mouth,
     width: 340,
+    subtitlePhoneWidth: 62,
   },
   {
     id: "dark-side",
@@ -122,5 +136,10 @@ export const panels: Panel[] = [
     image: { src: "/assets/showcase/dark-side.webp", w: 482, h: 428 },
     twitch: "/assets/showcase/dark-side-twitch.webp",
     width: 300,
+    // the tip stops just short of the black artwork, or it would vanish into it
+    hint: { x: 1, y: 0 },
+    // three lines (bisogna anche / occuparsi degli / aspetti più pratici): midway between
+    // the widest of them and the narrowest width that would pull a word up
+    subtitlePhoneWidth: 145,
   },
 ];

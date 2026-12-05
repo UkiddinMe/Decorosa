@@ -170,7 +170,34 @@ The small subtitle under it uses `.is-nearer`: the same window narrowed by
 `SUBTITLE_LEAD` (14° of spin) on each side, so it arrives after the title and starts
 leaving before it; its fade is longer (1.2s in after a 0.25s delay, 0.8s out). Its size
 is divided by `--scene-scale` so it stays legible on tablets; on phones (≤640px) it is
-a fixed, smaller size and wraps at 70% of the title's width, so it fits the viewport.
+a fixed, smaller size and wraps at 70% of the title's width, or at a panel's own
+`subtitlePhoneWidth` (panels.ts) where that would cross the screen's edge.
+
+**The click hints** (`ClickHint.astro` + `onRest`/`showHint` in `showcase.ts`). Each panel carries
+a spray-painted arrow pointing at it. At show time `placeHint` tries the poses of
+`hintPoses` in turn and keeps the first where the whole drawing is on screen and clear of
+the artwork (its box pulled in 8%), the title and subtitle lines and the corner buttons:
+top-left (`hint` in panels.ts, % of the box), bottom-right turned 180° (`hint.flip`, then
+the mirrored spot), above / below the artwork turned to point straight down / up. A pose
+is `data-hint-pose` + `--hint-spot-*` (the spot), `--hint-off-*` (the tip held short of
+it) and `--hint-r` (the box turns about its tip; the caption counter-turns, so it stays
+upright). None fits: no hint (the next rest retries); a scroll that carries it off screen
+retires it (`.is-hint-gone`). `.is-hinted` is added only to a panel at
+rest facing front: within `HINT_WINDOW` (40°) of its frontal point, once no orbit tick
+has come for `HINT_SETTLE` (220ms) — so never mid-swing, nor during Lenis's glide-out. The
+intro's `onComplete` calls `onRest` directly, so the first panel's appears the moment the
+intro settles; leaving the window clears it. The reveal is CSS transitions, staggered: the dot pops, the curl draws
+round clockwise (`stroke-dashoffset` on `pathLength=1`), the two barbs sprout from the
+tip, then the caption fades in; on the way out everything fades and resets after the
+fade. `HINT_LIFE` (2s) after it appeared it adds `.is-hint-gone`: the
+barbs fold into the tip, the curl winds back from its end into the dot (dashoffset
+0 → 1), the dot shrinks, the caption fades; it only replays once the panel has left the
+window and come back. The flipbook: the arrow is built three times at build time (seeded jitter on the
+curl's radius, angles, tail and barbs; caption tilt) and each frame gets its own
+`SprayFilter` seed (`hint-spray-0..2`, defined once in `Scene.astro`); `hint-boil` shows
+one frame at a time, `steps(1)`, ~7 swaps a second. The caption stays out of the filter
+so it remains legible. Hidden, the `.hint` sits at opacity 0.001 (`will-change: opacity`), not
+0, so Chrome keeps the filters painted and doesn't flash their region edges as lines on reveal.
 
 **The tiger's mouth** (`PanelCard.astro` + `mouthOpen` in `showcase.ts`). The "MY" artwork is
 the chest with its mouth shut; over one column of it (`panel.mouth.box`, in % of the artwork's

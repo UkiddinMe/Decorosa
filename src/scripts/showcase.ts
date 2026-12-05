@@ -4,7 +4,8 @@
 // own 3D context so planes can never slice through each other, and sortLayers() keeps
 // every panel on the side of the sandwich matching its current orbit position.
 // sortNear() reveals each panel's big title while it is in the closer half of its
-// apparent-size range, and its subtitle within a slightly narrower window. Reduced motion skips all of this (a static fallback list is shown
+// apparent-size range, and its subtitle within a slightly narrower window; onRest() shows
+// its "click" arrow once it has come to rest facing front, for a couple of seconds. Reduced motion skips all of this (a static fallback list is shown
 // via CSS). Lifecycle-safe for View-Transition navigation.
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
@@ -32,6 +33,117 @@ function nearThresholdZ(perspective: number, radius: number): number {
 // The subtitle's window is the title's, narrowed by this much spin on each side: it shows
 // up after the title and starts fading out before it.
 const SUBTITLE_LEAD = (14 * Math.PI) / 180;
+
+// A panel's click hint (ClickHint.astro) appears only once the panel has come to rest
+// facing front: within HINT_WINDOW of its frontal point (wide, so a panel resting a little
+// off its mark still gets one), with the spiral still for HINT_SETTLE (or the entrance
+// intro just over). It takes itself away (.is-hint-gone) HINT_LIFE after it appeared, and
+// is reset once the panel leaves the window.
+const HINT_LIFE = 2000; // ms
+const HINT_SETTLE = 220; // ms without an orbit tick that counts as "at rest"
+const HINT_WINDOW = Math.cos((40 * Math.PI) / 180);
+const HINT_MARGIN = 8; // px the whole drawing keeps from the screen's edges
+const hintTimers = new Map<HTMLElement, number>();
+const facing = new Set<HTMLElement>(); // panels within HINT_WINDOW of front
+let settleTimer = 0;
+
+// Where the arrow goes: the first of these spots (in % of the panel's box, from its `hint`
+// in panels.ts) where all of it is on screen and clear of the artwork, its title and its
+// subtitle. Top-left pointing in; bottom-right turned 180° (its own spot first, if it has
+// one, then the mirrored one); then above / below the artwork, turned to point straight
+// down / up (the tail heads ~42° below the horizontal, so 48° turns it to vertical).
+// Where none fits it is not shown (the next rest tries again). Placed once, at rest; if
+// a scroll then carries it off screen, it retires.
+type Pose = { pose: string; x: number; y: number; r: number; off: [number, number] };
+const HINT_GAP = 14; // scene px the tip stops short of its spot
+
+function hintPoses(card: HTMLElement): Pose[] {
+  const h = JSON.parse(card.dataset.hint ?? '{}') as {
+    x?: number;
+    y?: number;
+    flip?: { x: number; y: number };
+  };
+  const x = h.x ?? 6;
+  const y = h.y ?? 6;
+  const g = HINT_GAP;
+  const br = (bx: number, by: number): Pose => ({ pose: 'br', x: bx, y: by, r: 180, off: [g, g] });
+  return [
+    { pose: 'tl', x, y, r: 0, off: [-g, -g] },
+    ...(h.flip ? [br(h.flip.x, h.flip.y)] : []),
+    br(100 - x, 100 - y),
+    { pose: 'top', x: 50, y: 0, r: 48, off: [0, -g] },
+    { pose: 'bottom', x: 50, y: 100, r: -132, off: [0, g] },
+  ];
+}
+
+function setPose(card: HTMLElement, p: Pose): void {
+  card.dataset.hintPose = p.pose;
+  card.style.setProperty('--hint-spot-x', `${p.x}%`);
+  card.style.setProperty('--hint-spot-y', `${p.y}%`);
+  card.style.setProperty('--hint-off-x', `${p.off[0]}px`);
+  card.style.setProperty('--hint-off-y', `${p.off[1]}px`);
+  card.style.setProperty('--hint-r', `${p.r}deg`);
+}
+
+const hintBoxes = (hint: SVGSVGElement): DOMRect[] =>
+  Array.from(hint.querySelectorAll('.hint__frame'), (frame) => frame.getBoundingClientRect());
+
+function onScreen(boxes: DOMRect[]): boolean {
+  const w = document.documentElement.clientWidth;
+  const h = window.innerHeight;
+  const m = HINT_MARGIN;
+  return boxes.every((b) => b.left >= m && b.top >= m && b.right <= w - m && b.bottom <= h - m);
+}
+
+// The artwork's box, pulled in a little (the tip points just inside its corner), the
+// lines of its title and subtitle as set, and the page's corner buttons (padded).
+function obstacles(card: HTMLElement): DOMRect[] {
+  const art = card.getBoundingClientRect();
+  const ix = art.width * 0.08;
+  const iy = art.height * 0.08;
+  const rects = [new DOMRect(art.left + ix, art.top + iy, art.width - 2 * ix, art.height - 2 * iy)];
+  for (const el of document.querySelectorAll('.back-link, .lang-toggle')) {
+    const r = el.getBoundingClientRect();
+    const m = HINT_MARGIN;
+    rects.push(new DOMRect(r.left - m, r.top - m, r.width + 2 * m, r.height + 2 * m));
+  }
+  for (const el of card.querySelectorAll('.card__heading, .card__subtitle')) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    rects.push(...range.getClientRects());
+  }
+  return rects;
+}
+
+const overlaps = (a: DOMRect, b: DOMRect): boolean =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+function placeHint(card: HTMLElement): boolean {
+  const hint = card.querySelector<SVGSVGElement>('.hint');
+  if (!hint) return false;
+  const blocked = obstacles(card);
+  for (const pose of hintPoses(card)) {
+    setPose(card, pose);
+    const boxes = hintBoxes(hint);
+    if (onScreen(boxes) && !boxes.some((b) => blocked.some((o) => overlaps(b, o)))) return true;
+  }
+  return false;
+}
+
+function showHint(card: HTMLElement): void {
+  if (card.classList.contains('is-hinted') || !placeHint(card)) return;
+  card.classList.add('is-hinted');
+  hintTimers.set(
+    card,
+    window.setTimeout(() => card.classList.add('is-hint-gone'), HINT_LIFE),
+  );
+}
+
+function hideHint(card: HTMLElement): void {
+  window.clearTimeout(hintTimers.get(card));
+  hintTimers.delete(card);
+  card.classList.remove('is-hinted', 'is-hint-gone');
+}
 
 // A panel carrying a mouth overlay (the tiger chest) opens it while it swings toward the
 // viewer and shuts it again on the way out — so the piece comes at you growing *and*
@@ -79,7 +191,11 @@ function glide(worldDeg: number): number {
 // (240deg of spin, 700px lower — see the angle/drop coupling in panels.ts) and decelerates
 // to its resting point. The ladder is left alone: it just landed via the entry transition.
 // (Scene.astro pre-paints the same start pose inline so the resting spot never flashes.)
-function playIntro(spirals: HTMLElement[], onSpin: (spin: number) => void): void {
+function playIntro(
+  spirals: HTMLElement[],
+  onSpin: (spin: number) => void,
+  onRest: () => void,
+): void {
   if (!sessionStorage.getItem(INTRO_KEY)) return;
   sessionStorage.removeItem(INTRO_KEY);
   introPlaying = true;
@@ -98,6 +214,8 @@ function playIntro(spirals: HTMLElement[], onSpin: (spin: number) => void): void
       window.scrollTo(0, 0);
       introPlaying = false;
       startLenis();
+      onSpin(0);
+      onRest(); // the panels are at rest: the front one's hint shows right away
     },
   });
 }
@@ -157,7 +275,7 @@ function init(): void {
   // Per orbit tick: (a) move each panel to the card layer that puts it on the right side
   // of the ladder — the cut-off is the apparent-motion turning point, not z = 0, see
   // isFrontOfLadder; (b) show its title once its z crosses the "closer half of the size
-  // range" mark; (c) for a panel that is alive (the tiger), open its mouth as it turns to
+  // range" mark; (c) track whether it faces front, for its click hint (onRest); (d) for a panel that is alive (the tiger), open its mouth as it turns to
   // face us, and tilt it along its orbit.
   const onSpin = (spin: number): void => {
     for (const card of cards) {
@@ -169,12 +287,27 @@ function init(): void {
       if (card.parentElement !== layer) layer.appendChild(card);
       const nearZ = nearThresholdZ(perspective, radius);
       card.classList.toggle('is-near', radius * cos >= nearZ);
+      if (cos >= HINT_WINDOW) {
+        facing.add(card);
+        // scrolled while showing: once any of it leaves the screen it takes itself away
+        if (card.classList.contains('is-hinted') && !card.classList.contains('is-hint-gone')) {
+          const hint = card.querySelector<SVGSVGElement>('.hint');
+          if (hint && !onScreen(hintBoxes(hint))) card.classList.add('is-hint-gone');
+        }
+      } else if (facing.delete(card)) hideHint(card);
       card.classList.toggle('is-nearer', cos >= Math.cos(Math.acos(nearZ / radius) - SUBTITLE_LEAD));
       if (card.dataset.alive !== undefined) {
         card.style.setProperty('--mouth-open', mouthOpen(cos).toFixed(3));
         card.style.setProperty('--glide', `${glide(worldDeg).toFixed(2)}deg`);
       }
     }
+    window.clearTimeout(settleTimer);
+    if (!introPlaying) settleTimer = window.setTimeout(onRest, HINT_SETTLE);
+  };
+  // the spiral has stopped: hint the panel(s) facing front
+  const onRest = (): void => {
+    window.clearTimeout(settleTimer);
+    for (const card of facing) showHint(card);
   };
 
   // Spiral rotations across the whole scroll. With evenly spaced angles (120deg) and
@@ -202,8 +335,9 @@ function init(): void {
     },
   });
 
+  // intro first: it marks the spiral as moving, so the first sort shows no hint yet
+  playIntro(spirals, onSpin, onRest);
   onSpin(trigger.progress * 360 * turns);
-  playIntro(spirals, onSpin);
 }
 
 function teardown(): void {
@@ -213,6 +347,10 @@ function teardown(): void {
   trigger?.kill();
   trigger = null;
   introPlaying = false;
+  for (const timer of hintTimers.values()) window.clearTimeout(timer);
+  hintTimers.clear();
+  facing.clear();
+  window.clearTimeout(settleTimer);
   destroyLenis();
 }
 

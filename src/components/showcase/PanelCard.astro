@@ -3,6 +3,7 @@ import { mouthVars, type Panel } from '../../data/panels';
 import { withBase } from '../../data/routes';
 import { ratio, sized, sizesAttr, type Sizes } from '../../data/images';
 import { t, type Dict } from '../../data/i18n';
+import ClickHint from './ClickHint.astro';
 
 interface Props {
   panel: Panel;
@@ -10,13 +11,15 @@ interface Props {
 }
 const { panel, lang } = Astro.props;
 const { angleDeg, radius, dropY } = panel.spiral;
-const subtitle = t(lang).showcase.subtitles[panel.id as keyof Dict['showcase']['subtitles']];
+const dict = t(lang);
+const subtitle = dict.showcase.subtitles[panel.id as keyof Dict['showcase']['subtitles']];
 // Placement of this panel within the spiral (rotated/offset inside the spinning group).
 // Panels are cut-outs: each sets its own box from the artwork's proportions.
 const size = `--card-w:${panel.width}px;--card-h:${Math.round((panel.width * panel.image.h) / panel.image.w)}px;`;
 const mouthBox = panel.mouth ? mouthVars(panel.mouth) : '';
 const gap = panel.titleGap === undefined ? '' : `--title-gap:${panel.titleGap}px;`;
-const style = `--angle:${angleDeg}deg;--radius:${radius}px;--drop:${dropY}px;${size}${mouthBox}${gap}`;
+const sub = panel.subtitlePhoneWidth ? `--subtitle-phone-w:${panel.subtitlePhoneWidth}px;` : '';
+const style = `--angle:${angleDeg}deg;--radius:${radius}px;--drop:${dropY}px;${size}${mouthBox}${gap}${sub}`;
 // Drawn at its width ×--scene-scale (tokens.css), and up to ×1.45 more facing front, where
 // the perspective brings it nearest. The mouth strips are sized with the artwork (one group).
 const drawn: Sizes = [
@@ -32,6 +35,7 @@ const ref = Math.max(panel.image.w, panel.image.h);
   href={withBase(panel.href[lang])}
   style={style}
   data-panel={panel.id}
+  data-hint={panel.hint ? JSON.stringify(panel.hint) : undefined}
   data-angle={angleDeg}
   data-radius={radius}
   data-alive={panel.mouth ? '' : undefined}
@@ -79,6 +83,7 @@ const ref = Math.max(panel.image.w, panel.image.h);
       )
     }
   </span>
+  <ClickHint label={dict.showcase.hint} seed={angleDeg + 7} />
   <!-- Revealed by showcase.ts (.is-near) only while the panel sits in the closer half
        of its apparent-size range — i.e. while it reads as "near the viewer". The
        subtitle has a narrower window of its own (.is-nearer), nested inside the title's. -->
@@ -280,10 +285,10 @@ const ref = Math.max(panel.image.w, panel.image.h);
     transition: opacity 1.2s var(--ease-out) 0.25s;
   }
   /* Phones: the title box runs past the viewport edge at the panel's closest point, so the
-     subtitle gets smaller and wraps short of it. */
+     subtitle gets smaller and wraps short of it, at a width set per panel (panels.ts). */
   @media (max-width: 640px) {
     .card__subtitle {
-      width: 70%;
+      width: var(--subtitle-phone-w, 70%);
       font-size: 12px;
       letter-spacing: 0.06em;
     }
