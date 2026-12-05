@@ -54,10 +54,15 @@ idle spin** (20s linear) catches the eye, and the **`nav.contacts` label** centr
 it, in the ladder label's type treatment, names the destination.
 
 The label is invisible at rest. It **peeks once** when the page appears
-(`starburst-label-peek`, 4.4s after a 0.6s delay): 0.6em below its place at opacity 0, it
-slides up and fades to full opacity (the same as hover) over ~2.2s on a symmetric `cubic-bezier(0.42, 0, 0.58, 1)`
-(deliberately not `--ease-out` — that expo curve front-loads the rise, so its tail crawls
-and reads as extra hold), holds ~0.5s, then sinks back down and out over ~1.7s. The peek is suppressed while `html.is-loading` is set, so its delay starts
+(`starburst-label-peek`, 2.8s after a 0.6s delay): from 0.6em below at opacity 0 it springs
+up with an overshoot and two damped bounces, holds ~0.8s, then hops and drops (ease-in) 1em
+out of sight. Along that drop a **spray-painted arrow** (`.starburst__arrow`, same paint and
+3-frame boil as the showcase click hints, its own `starburst-spray-*` filters) shoots
+straight down at the star: the shaft draws from tail to tip, the barbs sprout, then it
+erases the same way (dashoffset 0 → −1, tail first) and the barbs fold into the tip. The
+arrow's keyframes share the label's clock and hang off `.starburst__label.is-peeking ~`, so
+the handoff below also removes it. The label's `padding-bottom` (2.6em) leaves the gap the
+arrow sits in. The peek is suppressed while `html.is-loading` is set, so its delay starts
 when the first-paint gate lifts rather than playing to a hidden page. **Hover/focus** brings it back — 0.45s up to full
 opacity, against a slower 1.1s fall on the way out (the two halves live on the `:hover`
 and base `transition` respectively) — freezes the spin (`animation-play-state: paused`)
@@ -73,7 +78,7 @@ out. The handoff also has to freeze the peek's current `opacity`/`translate` inl
 flush, then release them: Chrome does not interpolate out of a *cancelled* animation, so
 without that pin the label snaps to the hover pose instead of rising into it.
 
-One last detail: the label's `padding-bottom` bridges the gap down to the star, so a
+One last detail: that `padding-bottom` also bridges the gap down to the star, so a
 pointer travelling from glyph to label never leaves the link.
 
 The glyph is **two transparent layers on one crop**: `starburst.png` is the star
@@ -82,7 +87,7 @@ over it and left out of the rotation — so the badge spins while its lettering 
 upright. Only the star's `<img>` and its `.starburst__spin` wrapper move; the `<a>` and
 the label must stay untransformed, or the label would ride along.
 
-Under reduced motion the spin and the pop are dropped and the label sits at 0.75 opacity,
+Under reduced motion the spin, the pop and the arrow are dropped and the label sits at 0.75 opacity,
 carrying the affordance alone.
 
 ## Landing entry composition — `LadderEntry.astro`

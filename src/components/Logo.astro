@@ -5,6 +5,8 @@
 // one split into two transparent layers — a spinning star and a static TM (see below).
 import layout from '../data/logo-layout.json';
 import { withBase } from '../data/routes';
+import { mulberry32 } from '../data/random';
+import SprayFilter from './SprayFilter.astro';
 
 interface Props {
   /** Where the starburst-TM glyph links (Contacts page for the current locale). */
@@ -19,9 +21,32 @@ const boxStyle = (g: (typeof glyphs)[number]) =>
   `left:${pct(g.x, width)};top:${pct(g.y, height)};width:${pct(g.w, width)}`;
 // Same crop as the star, holding only the white TM counter-glyphs.
 const TM_SRC = '/assets/logo/starburst-tm.png';
+
+// The arrow the label drops along the peek: straight down at the star, in the showcase
+// click hints' spray paint, drawn three times with slightly different hands and swapped
+// like a flipbook so the line boils (see ClickHint.astro). viewBox units ≈ px at 16px.
+const ARROW = { w: 28, h: 40 };
+const f = (n: number) => +n.toFixed(1);
+const rand = mulberry32(7);
+const arrowFrames = Array.from({ length: 3 }, () => {
+  const j = (a: number) => (rand() - 0.5) * 2 * a;
+  const cx = ARROW.w / 2;
+  const tip = [cx + j(0.6), ARROW.h - 3] as const;
+  const shaft = `M${f(cx + j(0.8))} 3Q${f(cx + j(1.2))} ${f(ARROW.h / 2)} ${f(tip[0])} ${f(tip[1])}`;
+  // two short strokes back up from the tip, either side of straight down
+  const barb = (side: number) => {
+    const a = ((90 + side * (148 + j(7))) * Math.PI) / 180;
+    const l = 11 + j(1.2);
+    return `M${f(tip[0])} ${f(tip[1])}L${f(tip[0] + l * Math.cos(a))} ${f(tip[1] + l * Math.sin(a))}`;
+  };
+  return { shaft, barbs: [barb(1), barb(-1)] };
+});
 ---
 
 <div class="logo" style={`aspect-ratio:${width} / ${height}`}>
+  <svg class="defs" aria-hidden="true" focusable="false">
+    {[0, 1, 2].map((i) => <SprayFilter id={`starburst-spray-${i}`} wobbleSeed={9 + i * 11} grainSeed={3 + i * 5} />)}
+  </svg>
   {
     glyphs.map((g) =>
       g.key === 'starburst' ? (
@@ -39,6 +64,21 @@ const TM_SRC = '/assets/logo/starburst-tm.png';
           <span class="starburst__label is-peeking" aria-hidden="true" data-starburst-label>
             {contactsLabel}
           </span>
+          <svg
+            class="starburst__arrow"
+            viewBox={`0 0 ${ARROW.w} ${ARROW.h}`}
+            aria-hidden="true"
+            focusable="false"
+          >
+            {arrowFrames.map((fr, i) => (
+              <g class="arrow__frame" style={`--i:${i}`} filter={`url(#starburst-spray-${i})`}>
+                <path class="arrow__line arrow__shaft" d={fr.shaft} pathLength="1" />
+                {fr.barbs.map((d) => (
+                  <path class="arrow__line arrow__barb" d={d} pathLength="1" />
+                ))}
+              </g>
+            ))}
+          </svg>
         </a>
       ) : (
         <span class="glyph" style={boxStyle(g)} data-glyph={g.key}>
@@ -54,6 +94,11 @@ const TM_SRC = '/assets/logo/starburst-tm.png';
     position: relative;
     width: var(--logo-w);
     margin-inline: auto;
+  }
+  .defs {
+    position: absolute;
+    width: 0;
+    height: 0;
   }
   .glyph {
     position: absolute;
@@ -103,15 +148,15 @@ const TM_SRC = '/assets/logo/starburst-tm.png';
     transform: rotate(-18deg) scale(1.1);
   }
   /* Names the destination, in the ladder label's type treatment: centred over the star,
-     and normally INVISIBLE. It peeks once when the page appears — rising briskly into
-     place, holding for a beat, then sinking back out over a slower fall —
-     and comes back on hover/focus. Its bottom padding bridges the gap down to the star,
+     and normally INVISIBLE. It peeks once when the page appears — bouncing up into place,
+     holding for a beat, then hopping and dropping out while an arrow shoots down from it
+     to the star — and comes back on hover/focus. Its bottom padding bridges the gap down to the star,
      so the pointer can travel from one to the other without dropping the hover. */
   .starburst__label {
     position: absolute;
     left: 50%;
     bottom: 100%;
-    padding-bottom: 1em;
+    padding-bottom: 2.6em; /* room for the arrow */
     transform: translateX(-50%);
     translate: 0 0.6em;
     opacity: 0;
@@ -127,35 +172,143 @@ const TM_SRC = '/assets/logo/starburst-tm.png';
      ends or the pointer arrives, which hands the label to the transitions above — that is
      what lets a hover *during* the peek take it over mid-flight. */
   .starburst__label.is-peeking {
-    animation: starburst-label-peek 4.4s var(--ease-out) 0.6s backwards;
+    animation: starburst-label-peek 2.8s linear 0.6s backwards;
   }
   /* Hold the peek back until the first-paint gate lifts, or it plays to an invisible page.
      Removing .is-loading is what starts it. */
-  :global(html.is-loading) .starburst__label.is-peeking {
+  :global(html.is-loading) .starburst__label.is-peeking,
+  :global(html.is-loading) .starburst__label.is-peeking ~ .starburst__arrow .arrow__line {
     animation: none;
   }
+  /* Up with an overshoot and two damped bounces, a hold, then a little hop and a quick
+     fall (ease-in) out of sight — the arrow below is drawn along that fall. */
   @keyframes starburst-label-peek {
     0% {
       opacity: 0;
       translate: 0 0.6em;
-      /* NOT --ease-out: that curve is expo-like and lands ~90% of the way in its first
-         second, so the tail of the rise crawls and reads as a hold. A gentle symmetric
-         curve keeps the whole rise legible as motion. */
-      animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
     }
-    50% {
+    13% {
       opacity: 1;
-      translate: 0 0;
-      animation-timing-function: linear;
-    }
-    61% {
-      opacity: 1;
-      translate: 0 0;
+      translate: 0 -0.35em;
       animation-timing-function: ease-in-out;
+    }
+    22% {
+      translate: 0 0.1em;
+      animation-timing-function: ease-in-out;
+    }
+    30%,
+    58% {
+      opacity: 1;
+      translate: 0 0;
+      animation-timing-function: ease-out;
+    }
+    64% {
+      opacity: 1;
+      translate: 0 -0.2em;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+    }
+    80%,
+    100% {
+      opacity: 0;
+      translate: 0 1em;
+    }
+  }
+  /* The arrow: centred in the gap between the label and the star, pointing down. Only
+     shown during the peek (the label's .is-peeking drives it, so a hover that hands the
+     label over also takes the arrow away). Same clock as the label: drawn from its tail
+     down to the tip as the label falls (64%→76%), barbs sprout (75%→80%), then it goes
+     the same way it came — the shaft from the tail into the tip, the barbs last. */
+  .starburst__arrow {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.05em);
+    translate: -50% 0;
+    width: 1.75em;
+    height: 2.5em;
+    font-size: var(--step--1);
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .arrow__line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  .starburst__label.is-peeking ~ .starburst__arrow .arrow__shaft {
+    animation: starburst-arrow-shaft 2.8s linear 0.6s backwards;
+  }
+  .starburst__label.is-peeking ~ .starburst__arrow .arrow__barb {
+    animation: starburst-arrow-barb 2.8s linear 0.6s backwards;
+  }
+  @keyframes starburst-arrow-shaft {
+    0%,
+    63.9% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+    }
+    64% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.5);
+    }
+    76%,
+    84% {
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+    }
+    /* 0 → -1 slides the dash off the path's end: hidden from the tail down */
+    96% {
+      opacity: 1;
+      stroke-dashoffset: -1;
+    }
+    96.1%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -1;
+    }
+  }
+  @keyframes starburst-arrow-barb {
+    0%,
+    74.9% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+    }
+    75% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: ease-out;
+    }
+    80%,
+    94% {
+      stroke-dashoffset: 0;
+      animation-timing-function: ease-in;
+    }
+    99.9% {
+      opacity: 1;
+      stroke-dashoffset: 1;
     }
     100% {
       opacity: 0;
-      translate: 0 0.6em;
+      stroke-dashoffset: 1;
+    }
+  }
+  /* The flipbook: one frame on show at a time, held — about 7 a second. */
+  .arrow__frame {
+    animation: arrow-boil 0.42s steps(1, end) infinite;
+    animation-delay: calc(var(--i) * -0.14s);
+  }
+  @keyframes arrow-boil {
+    0% {
+      opacity: 1;
+    }
+    33.333% {
+      opacity: 0;
     }
   }
   .glyph--starburst:hover .starburst__label,
@@ -177,6 +330,9 @@ const TM_SRC = '/assets/logo/starburst-tm.png';
     }
     /* No motion cue left, so the label just stays put and carries the affordance alone.
        Listed with .is-peeking too, or that class would out-specify the reset. */
+    .starburst__arrow {
+      display: none;
+    }
     .starburst__label,
     .starburst__label.is-peeking {
       opacity: 0.75;
