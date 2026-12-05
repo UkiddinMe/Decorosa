@@ -6,6 +6,7 @@ import BackLink from '../BackLink.astro';
 import ArtifactCard from '../works/ArtifactCard.astro';
 import EndCard from '../works/EndCard.astro';
 import DuneScene from '../works/DuneScene.astro';
+import ScrollHint from '../ScrollHint.astro';
 import { artifacts } from '../../data/artifacts';
 import { t } from '../../data/i18n';
 import { sizedImageSet } from '../../data/images';
@@ -42,6 +43,7 @@ const CARD = 300;
         />
       </div>
     </div>
+    <ScrollHint label={dict.scrollHint} />
   </main>
 
   <script>

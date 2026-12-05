@@ -32,7 +32,9 @@ export type Dict = {
   /** small line under each showcase panel title, keyed by panel id (panels.ts) */
   /** hint: the caption on the arrows that point at the panels */
   showcase: { hint: string; subtitles: { bio: string; works: string; 'dark-side': string } };
-  bio: { heading: string; hint: string };
+  bio: { heading: string };
+  /** the caption on the lateral runs' arrow (bio, works) */
+  scrollHint: string;
   works: { heading: string; tiles: string; backToShowcase: string };
   /** an artifact's detail page: the link to the next one that closes it */
   artifact: { next: string; keepScrolling: string };
@@ -93,8 +95,8 @@ export const it: Dict = {
   },
   bio: {
     heading: 'I AM',
-    hint: 'Scorri lateralmente',
   },
+  scrollHint: 'scorri lateralmente',
   works: {
     heading: 'MY',
     tiles: 'Ne vuoi ancora?',

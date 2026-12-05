@@ -1,0 +1,326 @@
+---
+// The "scroll on" hint, a spray-painted arrow at the page's bottom corner. With a `label`
+// (bio, works, bottom-right): a big right-pointing arrow — short tail, big head, a slight bow — with
+// its caption above. Without (detail pages): a small straight arrow, no caption, in a 3:2
+// box at the bottom-left, pointing right — or down on portrait screens, where those pages develop downwards.
+// Same paint and 3-frame flipbook boil as the showcase click hints (ClickHint.astro):
+// drawn three times with slightly different hands, each frame its own SprayFilter seed.
+// Plays once per page view, pure CSS (see ANIMATIONS.md): the tail draws to the head, the
+// barbs sprout, it holds, then goes the way it came.
+// `once`: shown on the first such page of the visit only (an in-memory flag, which the
+// ClientRouter keeps across navigations; a full reload starts over).
+import { mulberry32 } from '../data/random';
+import SprayFilter from './SprayFilter.astro';
+
+interface Props {
+  label?: string;
+  /** background the hint sits on: 'dark' paints it light */
+  tone?: 'light' | 'dark';
+  /** the same on portrait screens, where the page and so the corner differ (default: `tone`) */
+  portraitTone?: 'light' | 'dark';
+  once?: boolean;
+  seed?: number;
+}
+const { label, tone = 'light', portraitTone = tone, once = false, seed = 5 } = Astro.props;
+
+type Pt = [number, number];
+type Frame = { shaft: string; barbs: string[]; text?: { x: number; y: number; rot: number } };
+const f = (n: number) => +n.toFixed(1);
+const at = ([x, y]: Pt) => `${f(x)} ${f(y)}`;
+
+const rand = mulberry32(seed);
+const j = (a: number) => (rand() - 0.5) * 2 * a;
+/** two strokes back from the tip, either side of its heading */
+const barbs = (tip: Pt, heading: number, len: number, flip = false) =>
+  [1, -1].map((side) => {
+    const a = heading + side * ((146 + j(5)) * Math.PI) / 180;
+    const end: Pt = [tip[0] + (len + j(2)) * Math.cos(a), tip[1] + (len + j(2)) * Math.sin(a)];
+    return `M${at(flip ? [tip[1], tip[0]] : tip)}L${at(flip ? [end[1], end[0]] : end)}`;
+  });
+
+/** the captioned, bowed arrow (viewBox units = px) */
+const BIG = { w: 130, h: 84 };
+const big = (): Frame => {
+  const tail: Pt = [26 + j(1.5), 62 + j(1.5)];
+  const tip: Pt = [BIG.w - 10 + j(0.8), 58 + j(0.8)];
+  // a slight upward bow, as a hand sweeping right would draw it
+  const ctrl: Pt = [(tail[0] + tip[0]) / 2 + j(4), 53 + j(2.5)];
+  return {
+    shaft: `M${at(tail)}Q${at(ctrl)} ${at(tip)}`,
+    barbs: barbs(tip, Math.atan2(tip[1] - ctrl[1], tip[0] - ctrl[0]), 40),
+    // the caption, right-aligned over the head, hand-tilted
+    text: { x: f(BIG.w - 4 + j(1.5)), y: f(22 + j(1.5)), rot: f(-5 + j(1.6)) },
+  };
+};
+
+/** the straight, captionless arrow: 3:2 pointing right; `down` mirrors it across the
+    diagonal (x ↔ y) into a 2:3 box */
+const SMALL = { w: 90, h: 60 };
+const small = (down: boolean): Frame => {
+  const sw = (p: Pt): Pt => (down ? [p[1], p[0]] : p);
+  const tail: Pt = [10 + j(1), 30 + j(0.6)];
+  const tip: Pt = [82 + j(0.6), 30 + j(0.6)];
+  return {
+    shaft: `M${at(sw(tail))}L${at(sw(tip))}`,
+    barbs: barbs(tip, Math.atan2(tip[1] - tail[1], tip[0] - tail[0]), 42, down),
+  };
+};
+
+const frames = (draw: () => Frame) => Array.from({ length: 3 }, draw);
+const arrows = label
+  ? [{ dir: 'right', box: BIG, frames: frames(big) }]
+  : [
+      { dir: 'right', box: SMALL, frames: frames(() => small(false)) },
+      { dir: 'down', box: { w: SMALL.h, h: SMALL.w }, frames: frames(() => small(true)) },
+    ];
+---
+
+<div
+  class="scroll-hint"
+  data-small={label ? undefined : ''}
+  data-tone={tone}
+  data-tone-portrait={portraitTone}
+  data-once={once || undefined}
+  aria-hidden="true"
+>
+  {[0, 1, 2].map((i) => (
+    <svg class="scroll-hint__defs" focusable="false">
+      <SprayFilter id={`scroll-hint-spray-${i}`} wobbleSeed={9 + i * 11} grainSeed={3 + i * 5} />
+    </svg>
+  ))}
+  {
+    arrows.map((arrow) => (
+      <svg
+        class={`scroll-hint__arrow scroll-hint__arrow--${arrow.dir}`}
+        viewBox={`0 0 ${arrow.box.w} ${arrow.box.h}`}
+        focusable="false"
+      >
+        {arrow.frames.map((fr, i) => (
+          <g class="scroll-hint__frame" style={`--i:${i}`}>
+            <g filter={`url(#scroll-hint-spray-${i})`}>
+              <path class="scroll-hint__line scroll-hint__shaft" d={fr.shaft} pathLength="1" />
+              {fr.barbs.map((d) => (
+                <path class="scroll-hint__line scroll-hint__barb" d={d} pathLength="1" />
+              ))}
+            </g>
+            {/* left out of the paint, which would make it unreadable: it boils by its tilt alone */}
+            {fr.text && (
+              <text
+                class="scroll-hint__label"
+                x={fr.text.x}
+                y={fr.text.y}
+                style={`transform-origin:${fr.text.x}px ${fr.text.y}px;rotate:${fr.text.rot}deg`}
+              >
+                {label}
+              </text>
+            )}
+          </g>
+        ))}
+      </svg>
+    ))
+  }
+</div>
+
+<script>
+  // `once`: the first page carrying it keeps it; on every later one it is taken out right
+  // after the swap, before it can paint. Module state lives as long as the ClientRouter
+  // session — nothing is stored on the device.
+  let shown = false;
+  function keepFirst(): void {
+    const hint = document.querySelector('.scroll-hint[data-once]');
+    if (!hint) return;
+    if (shown) hint.remove();
+    else shown = true;
+  }
+  keepFirst();
+  document.addEventListener('astro:after-swap', keepFirst);
+</script>
+
+<style>
+  /* Bottom-right of the page (its nearest positioned ancestor), over the run. */
+  .scroll-hint {
+    position: absolute;
+    right: clamp(1rem, 5vw, 4.5rem);
+    bottom: clamp(1rem, 6svh, 3.5rem);
+    z-index: 3;
+    width: 170px;
+    color: var(--c-black);
+    pointer-events: none;
+  }
+  .scroll-hint[data-tone='dark'] {
+    color: #eef1ff;
+  }
+  @media (orientation: portrait) {
+    .scroll-hint[data-tone-portrait='light'] {
+      color: var(--c-black);
+    }
+    .scroll-hint[data-tone-portrait='dark'] {
+      color: #eef1ff;
+    }
+  }
+  /* filter definitions only — never painted */
+  .scroll-hint__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .scroll-hint__arrow {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  @media (max-width: 640px) {
+    .scroll-hint {
+      width: 136px;
+    }
+  }
+  /* the small arrow: tucked into the bottom-left corner, right on landscape, down on portrait */
+  .scroll-hint[data-small] {
+    right: auto;
+    left: clamp(0.9rem, 2.5vw, 2rem);
+    bottom: clamp(0.9rem, 2.5vw, 2rem);
+    width: 96px;
+  }
+  .scroll-hint__arrow--down {
+    display: none;
+  }
+  @media (orientation: portrait) {
+    .scroll-hint[data-small] {
+      width: 54px;
+    }
+    .scroll-hint__arrow--down {
+      display: block;
+    }
+    .scroll-hint__arrow--right:has(+ .scroll-hint__arrow--down) {
+      display: none;
+    }
+  }
+  .scroll-hint__line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 6.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  .scroll-hint__barb {
+    stroke-width: 6;
+  }
+  .scroll-hint__label {
+    text-anchor: end;
+    font-family: 'Permanent Marker', var(--font-display);
+    font-size: 15px;
+    fill: currentColor;
+    opacity: 0;
+  }
+  /* One clock for every part. */
+  .scroll-hint__shaft {
+    animation: scroll-hint-shaft 4s linear 0.9s backwards;
+  }
+  .scroll-hint__barb {
+    animation: scroll-hint-barb 4s linear 0.9s backwards;
+  }
+  .scroll-hint__label {
+    animation: scroll-hint-label 4s linear 0.9s backwards;
+  }
+  /* Held back until the first-paint gate lifts, or it plays to an invisible page. */
+  :global(html.is-loading) .scroll-hint * {
+    animation: none;
+  }
+  /* The tail draws to the tip, holds, then slides off into the tip (0 → -1 hides the
+     dash from the path's start). */
+  @keyframes scroll-hint-shaft {
+    0% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+    }
+    16%,
+    76% {
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+    }
+    90% {
+      opacity: 1;
+      stroke-dashoffset: -1;
+    }
+    90.1%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -1;
+    }
+  }
+  /* The barbs sprout from the tip once the shaft is there, and fold back into it last. */
+  @keyframes scroll-hint-barb {
+    0%,
+    14.9% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+    }
+    15% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+      animation-timing-function: ease-out;
+    }
+    22%,
+    88% {
+      stroke-dashoffset: 0;
+      animation-timing-function: ease-in;
+    }
+    95.9% {
+      opacity: 1;
+      stroke-dashoffset: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes scroll-hint-label {
+    0%,
+    18% {
+      opacity: 0;
+    }
+    28%,
+    80% {
+      opacity: 1;
+    }
+    94%,
+    100% {
+      opacity: 0;
+    }
+  }
+  /* The flipbook: one frame on show at a time, held — about 7 a second. */
+  .scroll-hint__frame {
+    animation: scroll-hint-boil 0.42s steps(1, end) infinite;
+    animation-delay: calc(var(--i) * -0.14s);
+  }
+  @keyframes scroll-hint-boil {
+    0% {
+      opacity: 1;
+    }
+    33.333% {
+      opacity: 0;
+    }
+  }
+  /* No motion: one frame, drawn and left on show. */
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-hint * {
+      animation: none;
+    }
+    .scroll-hint__frame:not(:first-of-type) {
+      display: none;
+    }
+    .scroll-hint__line {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+    .scroll-hint__label {
+      opacity: 1;
+    }
+  }
+</style>

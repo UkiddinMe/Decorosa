@@ -332,8 +332,9 @@ holds the parts they share and each page's controller supplies the rest. All thr
 lifecycle-safe (listeners collected in a `cleanup` array, dropped on `astro:before-swap`)
 and Lenis is not involved — these pages don't scroll vertically at all.
 
-- `wheelToHorizontal` — vertical wheel becomes `scrollLeft`; trackpad `deltaX` passes
-  straight through to the browser.
+- `wheelToHorizontal` — every wheel event is consumed and its dominant delta (`deltaY`
+  or trackpad `deltaX`) added to `scrollLeft`. Not left native: once a gesture's first
+  event is cancelled, the browser won't scroll natively for the rest of it.
 - `onScrollFrame` — scroll + resize coalesced to one callback per animation frame.
 - `writeCentreProximity` — writes `--near` (1 at the viewport's centre along the axis,
   0 half a viewport away) so CSS decides what "closer" looks like. All rects are measured before
@@ -341,6 +342,21 @@ and Lenis is not involved — these pages don't scroll vertically at all.
 - `applyDepthParallax` — every `[data-depth]` layer gets
   `translateX(scrollLeft × (1 − depth))` (`translateY`/`scrollTop` on the `y` axis): depth 1 moves with the content (reads as fixed
   to the world), depth ≈ 0 stays with the viewport.
+
+**Scroll hint** (`ScrollHint.astro`, bio, works, detail pages). A big right-pointing arrow (short
+shaft, long barbs) with its `scrollHint` caption, bottom-right of the page, in the click
+hints' paint and 3-frame boil (`scroll-hint-spray-0..2`, `scroll-hint-boil`). Pure CSS,
+once per page view, all parts on one 4s clock (0.9s delay, held back by `html.is-loading`):
+the shaft draws tail → tip, the barbs sprout from the tip, the caption fades in; it holds,
+then the shaft slides off into the tip (dashoffset 0 → −1), the barbs fold in last, the
+caption fades. Reduced motion: one frame, drawn and left on show. Detail pages pass no
+`label`: a small straight arrow instead (short tail, 3:2 box, no caption), tucked into the
+bottom-left corner, pointing right — down on portrait (the same arrow mirrored across
+the diagonal) — plus `tone` / `portraitTone` (light paint on dark worlds, and on the stories listed in
+`darkCorner` in ArtifactPage, whose opening screen is dark in that corner) and `once`: a
+module-level flag keeps it on the first detail page of the visit only — later ones drop
+it on `astro:after-swap`, before it paints. Nothing is stored on the device (no consent
+needed); a full reload starts over.
 
 **Bio timeline** (`bio.ts`, `BioPage.astro`). A ruler of spray-can strokes, one group per
 event with the event's own (taller, tinted) stroke dead centre of its slot; the track's

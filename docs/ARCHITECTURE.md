@@ -65,7 +65,10 @@ src/
                           words a row holds, and the rows are broken to fit those budgets
                           — so the block is the same height (and never wraps) in every
                           locale
-    SprayFilter.astro     The spray-paint SVG filter (bio ruler ticks, click hints)
+    SprayFilter.astro     The spray-paint SVG filter (bio ruler ticks, click/scroll hints)
+    ScrollHint.astro      The spray-painted "scroll on" arrow at the bottom-right of the bio
+                          and works runs (caption `scrollHint` in i18n); small and
+                          captionless on the first detail page opened
     LangToggle.astro      Fixed IT/EN pill (top right, light/dark tone)
     BackLink.astro        Fixed "back" pill (light/dark tone), used by every section
     showcase/

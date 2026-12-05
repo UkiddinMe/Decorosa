@@ -8,6 +8,7 @@ import { sized } from '../../data/images';
 import { t } from '../../data/i18n';
 import { mulberry32 } from '../../data/random';
 import SprayFilter from '../SprayFilter.astro';
+import ScrollHint from '../ScrollHint.astro';
 
 interface Props {
   lang: 'it' | 'en';
@@ -132,7 +133,7 @@ const layout = bioEvents.map((_, index) => {
       </ol>
     </div>
 
-    <p class="bio__hint" aria-hidden="true">{dict.bio.hint} →</p>
+    <ScrollHint label={dict.scrollHint} />
 
     <!-- One dialog per event that has artwork, outside the scroller (so the timeline's
          wheel-to-horizontal never fires under an open lightbox). A card is far too small
@@ -183,26 +184,18 @@ const layout = bioEvents.map((_, index) => {
 </BaseLayout>
 
 <style>
-  /* ruler band / hint band */
   .bio {
+    position: relative;
     height: 100svh;
     overflow: hidden;
     display: grid;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: minmax(0, 1fr);
   }
   /* filter definition only — never painted */
   .bio__defs {
     position: absolute;
     width: 0;
     height: 0;
-  }
-  .bio__hint {
-    margin: 0;
-    padding: 0 var(--space-m) var(--space-m);
-    justify-self: end;
-    font-family: var(--font-display);
-    font-size: var(--step--1);
-    color: var(--c-grey);
   }
 
   /* The scroller, filling the middle band; the ruler runs off both edges. */

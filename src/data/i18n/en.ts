@@ -45,8 +45,8 @@ export const en: Dict = {
   },
   bio: {
     heading: 'I AM',
-    hint: 'Scroll sideways',
   },
+  scrollHint: 'Scroll laterally',
   works: {
     heading: 'MY',
     tiles: 'Would you like something else?',

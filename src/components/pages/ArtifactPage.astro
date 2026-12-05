@@ -14,6 +14,7 @@ import TigreStory from '../stories/TigreStory.astro';
 import LloronaStory from '../stories/LloronaStory.astro';
 import DragoStory from '../stories/DragoStory.astro';
 import NextWork from '../works/NextWork.astro';
+import ScrollHint from '../ScrollHint.astro';
 import type { Artifact } from '../../data/artifacts';
 import { t } from '../../data/i18n';
 
@@ -33,6 +34,14 @@ const stories: Partial<Record<string, typeof TigreStory>> = {
 };
 const Story = stories[artifact.id];
 const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';
+/** stories whose opening screen is dark in the scroll hint's corner (bottom-left), on
+    landscape / portrait: the hint is painted light there */
+const darkCorner: Partial<Record<string, { landscape?: true; portrait?: true }>> = {
+  'tigre-contro-tigre': { portrait: true },
+  drago: { landscape: true, portrait: true },
+};
+const corner = darkCorner[artifact.id];
+const hintTone = (dark?: true) => (dark ? 'dark' : tone);
 ---
 
 <BaseLayout lang={lang} title={`${txt.title} — DECOROSA`}>
@@ -67,6 +76,7 @@ const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';
       </div>
     </div>
     <span class="artifact__progress" data-progress aria-hidden="true"></span>
+    <ScrollHint tone={hintTone(corner?.landscape)} portraitTone={hintTone(corner?.portrait)} once />
   </main>
 
   <script>
@@ -120,6 +130,7 @@ const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';
 
 <style>
   .artifact {
+    position: relative;
     height: 100svh;
     overflow: hidden;
     background: var(--c-black);
