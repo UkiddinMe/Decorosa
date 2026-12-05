@@ -111,7 +111,8 @@ src/
                           full-height slices (after justinesoulie.fr's work pages; a
                           column of full-width ones on portrait screens), registered in the `stories` map in ArtifactPage.astro.
                           TigreStory: the artist's ink-drawn room with the live chest on
-                          its desk, then photos, teaser and demo videos, a colour lens
+                          its desk, then photos (the last ones full-height windows),
+                          teaser and demo videos
                           LloronaStory: the stone wall the desk was shot against (its
                           terrazzo floor only under the opening scene, its end hidden
                           under the first text panel; its wall's stones drawn smaller, softly shaded at its foot, a broad shadow under the piece), lit by a broad
@@ -129,14 +130,13 @@ src/
                           restaurant at night, a deliberate kitsch of the Italian high
                           street — no mock-oriental type or made-up characters. Red-lit
                           boards, an eave of blue LED rope and swinging paper lanterns,
-                          photos as lit shop windows, neon title, frosted window,
-                          laminated menu, details on a lazy Susan, the brown cabinet
-                          wiped into the painted one, a pinned walk backwards into the
-                          room — and the piece's scaled body snaking behind it all; last,
-                          the moodboard itself, full height. On portrait nothing but the
-                          pin crosses the page: no boards, the rope down both edges,
-                          lanterns on wall brackets; `data-lane` sets a window against
-                          one edge, leaving a narrow lane (the rest are centred);
+                          photos and films full height, frameless, cutting through the
+                          eave (`.shots`), neon title, details on a lazy
+                          Susan, the brown cabinet wiped into the painted one, the
+                          drawing in a gilt frame — and the piece's scaled body snaking
+                          behind it all; last, the moodboard itself, full height. On
+                          portrait: no boards, the rope down both edges,
+                          lanterns on wall brackets, the shots full-width squares;
                           the Susan runs off both edges; dragged, it spins (desktop too)
     worlds/               One component per artifact aesthetic (Disco / Jungle / Desert);
                           pure scenery, the artifact page slots its hero + caption in
@@ -323,13 +323,10 @@ evened out across and repeating where its tile grid best meets itself (`floor.we
 page's floor); the roll-top being pulled shut, from the side (IMG_2699) and face-on
 (IMG_2698).
 `scrittoio_OK copia.jpg` (the ink staging) is deliberately unused.
-For the Drago (`MY/5. Drago/l_anno del drago di legno/…`): the photos (`wall-far` cropped onto
-the piece, `DRAGO_CROPS`), the moodboard and the ink drawing to webp; the painted one (`drago.jpeg`) with the cut-out's rose retouch laid back
+For the Drago (`MY/5. Drago/l_anno del drago di legno/…`): the photos, the moodboard and the ink drawing to webp; the painted one (`drago.jpeg`) with the cut-out's rose retouch laid back
 on it (`drago_retouch.py`, shared with `build-image-assets.py`; `DRAGO_CUT` is where the
 cut-out lies on the photo, so re-measure it if the cut-out is re-trimmed); the brown cabinet (IMG_9829) warped onto it from
-hand-measured points; square detail crops for the plates (`DRAGO_PLATES`); the three paint
-swatches from IMG_0575; the walk backwards (IMG_0902/4/6), each located by its door's
-orange frame — it prints the boxes and zoom origin `.zoom` in DragoStory.astro takes; the
+hand-measured points; square detail crops for the plates (`DRAGO_PLATES`); the
 turning piece (IMG_0535) and the door opening (IMG_0538). Run it per story:
 `python scripts/build-story-assets.py tigre|llorona|drago`.
 

@@ -1,9 +1,8 @@
 // Artifact detail page: the page develops to the right — vertical wheel becomes
 // horizontal scroll — or, on portrait screens (`PORTRAIT`), plainly downwards; every
 // measure below follows that axis, and turning the device re-inits on the other one. Worlds drift their [data-depth] layers; stories (stories/*) read
-// `--near` ([data-wake], 1 at the middle of the screen) and `--pan` ([data-pan], -1..1 as
-// the slice crosses the screen), play their [data-play] videos while on screen, aim
-// their [data-lens] at the pointer, and carry their [data-lamp] after it; the Drago's street runs in drago.ts. Every page ends on NextWork: scrolling (or dragging) on
+// `--pan` ([data-pan], -1..1 as the slice crosses the screen), play their [data-play]
+// videos while on screen, and carry their [data-lamp] after the pointer; the Drago's street runs in drago.ts. Every page ends on NextWork: scrolling (or dragging) on
 // past the end fills its bar and goes there. Lifecycle-safe for View-Transition navigation.
 import { navigate } from 'astro:transitions/client';
 import { prefersReduced } from './motion';
@@ -14,7 +13,6 @@ import {
   wheelToHorizontal,
   onScrollFrame,
   applyDepthParallax,
-  writeCentreProximity,
 } from './hscroll';
 
 const HERO = 'artifact-hero';
@@ -70,34 +68,6 @@ function playWhenSeen(viewport: HTMLElement): void {
     seen.observe(video);
   }
   cleanup.push(() => seen.disconnect());
-}
-
-/** The lens follows the pointer while it is over the picture; otherwise CSS drifts it.
- *  Left behind, it rests a beat, fades out, and fades back in on its drift. */
-const LENS_REST = 400;
-const LENS_FADE = 1200; // = the .lens fade transition
-
-function lenses(viewport: HTMLElement): void {
-  if (!matchMedia('(hover: hover)').matches) return;
-  for (const lens of viewport.querySelectorAll<HTMLElement>('[data-lens]')) {
-    let timer: number | undefined;
-    cleanup.push(() => clearTimeout(timer));
-    listen(lens, 'pointermove', (event) => {
-      const { clientX, clientY } = event as PointerEvent;
-      const box = lens.getBoundingClientRect();
-      clearTimeout(timer);
-      lens.classList.remove('is-faded');
-      lens.classList.add('is-aimed');
-      lens.style.setProperty('--lx', `${((clientX - box.left) / box.width) * 100}%`);
-      lens.style.setProperty('--ly', `${((clientY - box.top) / box.height) * 100}%`);
-    });
-    listen(lens, 'pointerleave', () => {
-      timer = window.setTimeout(() => {
-        lens.classList.add('is-faded');
-        timer = window.setTimeout(() => lens.classList.remove('is-aimed', 'is-faded'), LENS_FADE);
-      }, LENS_REST);
-    });
-  }
 }
 
 /** The lantern trails the pointer (eased, so it swings after it like a carried light);
@@ -228,7 +198,6 @@ function init(): void {
   });
   if (axis === 'x') cleanup.push(wheelToHorizontal(viewport));
   const bar = document.querySelector<HTMLElement>('[data-progress]');
-  const wakes = Array.from(viewport.querySelectorAll<HTMLElement>('[data-wake]'));
   const pans = Array.from(viewport.querySelectorAll<HTMLElement>('[data-pan]'));
   const still = prefersReduced();
   cleanup.push(
@@ -240,12 +209,10 @@ function init(): void {
       bar?.style.setProperty('--progress', max > 0 ? (at / max).toFixed(4) : '1');
       if (still) return;
       applyDepthParallax(viewport, axis);
-      writeCentreProximity(wakes, axis);
       writePan(pans, axis);
     }),
   );
   playWhenSeen(viewport);
-  lenses(viewport);
   lamps(viewport);
   cleanup.push(dragoStreet(viewport, axis));
   nextWork(viewport, axis);

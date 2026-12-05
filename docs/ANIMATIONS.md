@@ -527,9 +527,6 @@ pictures over their own floor line, `--pan` motions run on the other axis, world
 `220svh` tall with re-placed focals. `artifact.ts` picks the axis at init and re-inits
 when the orientation flips; every measure below follows it. It writes, per frame:
 
-- `--near` on every `[data-wake]` (`writeCentreProximity`) — story photos are ink-grey
-  and a little harsh at the edges of the screen and colour up as they reach its middle
-  (`grayscale`/`contrast` off `--near`; no `--near` under reduced motion = full colour);
 - `--pan` on every `[data-pan]` slice: −1..1 as it crosses the screen (1 entering right /
   bottom, 0 centred). Slices read it locally — two shots sliding past each other vertically, the
   stripe backdrop drifting, an image moving inside its window. Bounded, unlike
@@ -538,11 +535,7 @@ when the orientation flips; every measure below follows it. It writes, per frame
 
 `[data-play]` videos play only while a quarter of them is on screen (controls instead,
 under reduced motion); videos swapped in by the ClientRouter (DOMParser-built,
-source selection failed) get `load()` first. `[data-lens]`: a colour copy of the photo clipped to a circle at
-`--lx/--ly` over an ink copy, plus an ink ring; with a pointer the lens follows it
-(`.is-aimed`), otherwise a 14s CSS drift animates the two registered `@property`s. On
-pointer leave it rests 0.4s, fades out (`.is-faded`, 1.2s), then drops both classes so it
-fades back in on the drift.
+source selection failed) get `load()` first.
 TigreStory's other moves are CSS only: the info panel's wave draws itself (dash offset).
 The tiger chest on the scene's desk is the live `TigerPiece` and the page's view-
 transition hero.
@@ -581,16 +574,11 @@ with a slight breeze; halos breathe in stepped opacity. *LED rope*: three bulb l
 lit in turn (0.72s, stepped opacity, so compositor only). *Neon title*: per-letter stepped
 flicker, the letters picked by `(word length + index) % 9` stutter. On `--pan`: the
 *wipe* clips the painted shot over the brown one behind a bright line (done just past the
-middle); the *lazy Susan* turns ±150° (on portrait ±40°, a hint; it can also be dragged, see below);
-the menu's gloss slides. *Spinning the Susan* (`spinSusan` in `drago.ts`, both orientations,
+middle); the *lazy Susan* turns ±150° (on portrait ±40°, a hint; it can also be dragged, see below).
+*Spinning the Susan* (`spinSusan` in `drago.ts`, both orientations,
 finger or mouse): `touch-action: none` on the round table, so a touch that starts on it never scrolls; the
 pointer's angle about the centre adds to `--spin` either way round, and letting go glides on
-(exponential decay, 900ms; none if the finger had rested 80ms). *The walk backwards*: a slice
-three screens long whose stage is `sticky` for two of them, where `--pan` runs 0.5..-0.5,
-so `--t` is 0..1 across the pin. `.zoom__world` scales `pow(6.433, 1 - --t)` about the point
-that brings the nearest shot exactly to the frame at the start, and the far shot at the end,
-the three shots placed so the door's frame coincides; the near two dissolve as they stop
-filling the window.
+(exponential decay, 900ms; none if the finger had rested 80ms).
 
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past

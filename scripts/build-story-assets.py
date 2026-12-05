@@ -21,12 +21,11 @@ Llorona (`MY/6. llorona/llorona-detail/...`):
     muted at 720px, each with a poster.
 
 Drago (`MY/5. Drago/l_anno del drago di legno/...`):
-  * the photos, straight to webp (the far wall shot cropped closer), and for the page's wipe the painted one with the cut-out's
+  * the photos, straight to webp, and for the page's wipe the painted one with the cut-out's
     rose retouch laid back on it, and the brown cabinet as it was (IMG_9829) warped onto
     it from hand-measured points;
-  * square crops of the details, for the turntable's plates; the three paint swatches;
-  * the walk backwards (IMG_0902/4/6). Prints where each sits in the farthest one's frame;
-  * the piece turning (IMG_0535) and the door opening (IMG_0538), muted at 720px.
+  * square crops of the details, for the turntable's plates;
+  * the piece turning (IMG_0535) and the door opening (IMG_0538), muted at 1080px.
 
 Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago` — then
 the smaller copies of every picture are remade (image_sizes.py).
@@ -53,14 +52,7 @@ TIGRE_SRC = os.path.join(DATA, 'MY', '1. Tigre', 'tigre contro tigre UNA TIGRE C
 TIGRE_PHOTOS = {
     'IMG_2383.jpeg': 'shut',
     'IMG_2384.jpeg': 'open',
-    'IMG_2388.jpeg': 'lid-up',
-    'IMG_2389.jpeg': 'inside',
-    'IMG_2397.JPG': 'detail-flower',
-    'IMG_2398.JPG': 'detail-drawer',
-    'IMG_2399.JPG': 'detail-mirror',
-    'IMG_2400.JPG': 'detail-contro',
     'IMG_2524.jpeg': 'top',
-    'IMG_2552.jpeg': 'back',
     'IMG_2571.jpeg': 'tongue',
 }
 
@@ -269,15 +261,9 @@ DRAGO_SRC = os.path.join(DATA, 'MY', '5. Drago', 'l_anno del drago di legno')
 
 DRAGO_PHOTOS = {
     'IMG_0550 2.jpeg': 'wall-near',
-    'IMG_0549 2.jpeg': 'wall-far',
-    'IMG_0908.jpeg': 'held',
-    'IMG_0909.jpeg': 'peek',
     'Draghetto_OK copia.jpg': 'drawing',
     'moodboard.jpg': 'street',
 }
-# shot with the piece low in a lot of empty wall: published name -> box (px), still 3:4, the
-# piece a touch off centre; the bottom edge stays, the shop's frosted band hides only wall
-DRAGO_CROPS = {'wall-far': (465, 1344, 2481, 4032)}
 # The same points on the brown cabinet (IMG_9829) and on the painted one (drago.jpeg), as
 # fractions of each frame: shelf tips, finials, feet, hinges, handle, crest and door.
 DRAGO_OLD = [(.184, .420), (.827, .420), (.149, .900), (.864, .900), (.315, .975), (.705, .975), (.335, .352),
@@ -295,14 +281,6 @@ DRAGO_PLATES = {
     'scales': (620, 2270, 300),
     'teeth': (1050, 2180, 270),
     'foot': (790, 2470, 200),
-}
-# the paint swatches at the foot of IMG_0575: name -> box (px)
-DRAGO_SWATCHES = {'blue': (78, 1225, 300, 1470), 'orange': (487, 1225, 702, 1470), 'yellow': (897, 1225, 1112, 1470)}
-# the walk backwards, nearest first: raw -> where to look for the door's orange frame (px)
-DRAGO_ZOOM = {
-    'IMG_0902.jpeg': (1100, 1200, 2100, 2700),
-    'IMG_0904.jpeg': (1250, 1550, 1750, 2200),
-    'IMG_0906.jpeg': (1330, 1700, 1620, 2000),
 }
 # the turning piece, and the door opening: raw -> published name
 DRAGO_FILMS = {'IMG_0535.MOV': 'turn', 'IMG_0538.MOV': 'door'}
@@ -328,7 +306,7 @@ def drago_painted() -> Image.Image:
 
 def drago_photos() -> None:
     for raw, name in DRAGO_PHOTOS.items():
-        save_webp(load(DRAGO_SRC, raw).crop(DRAGO_CROPS.get(name)), name)
+        save_webp(load(DRAGO_SRC, raw), name)
     save_webp(drago_painted(), 'after')
     # The brown cabinet as it was, warped onto the painted one, for the page's wipe.
     old, new = load(DRAGO_SRC, 'IMG_9829.jpeg'), load(DRAGO_SRC, 'drago.jpeg')
@@ -340,43 +318,17 @@ def drago_photos() -> None:
     save_webp(Image.fromarray(warped), 'before')
     for name, (x, y, r) in DRAGO_PLATES.items():
         save_webp(new.crop((x - r, y - r, x + r, y + r)).resize((640, 640), Image.LANCZOS), f'plate-{name}')
-    swatches = load(DRAGO_SRC, 'IMG_0575 2.jpeg')
-    for name, box in DRAGO_SWATCHES.items():
-        save_webp(swatches.crop(box), f'swatch-{name}')
-
-
-def drago_zoom() -> None:
-    """The walk backwards: three shots (all 3:4), placed in the farthest one's frame so
-    the door's frame coincides. Prints the numbers DragoStory.astro's `.zoom` takes."""
-    frames = []
-    for i, (raw, (x0, y0, x1, y1)) in enumerate(DRAGO_ZOOM.items()):
-        img = load(DRAGO_SRC, raw)
-        save_webp(img, f'zoom-{i + 1}')
-        hsv = cv2.cvtColor(np.asarray(img.crop((x0, y0, x1, y1))), cv2.COLOR_RGB2HSV)
-        paint = (hsv[..., 0] < 16) & (hsv[..., 1] > 110) & (hsv[..., 2] > 120)
-        lab, n = ndimage.label(paint)
-        door = lab == (np.argmax(ndimage.sum(paint, lab, range(1, n + 1))) + 1)
-        ys, xs = np.where(door)
-        frames.append((img.size, x0 + (xs.min() + xs.max()) / 2, y0 + (ys.min() + ys.max()) / 2, xs.max() - xs.min()))
-        print(raw, f'door centre {frames[-1][1]:.0f},{frames[-1][2]:.0f} width {frames[-1][3]}')
-    (W, H), cx, cy, width = frames[-1]
-    for i, ((w, h), x, y, door) in enumerate(frames):
-        s = width / door * w / W
-        left, top = (cx - x * width / door) / W, (cy - y * width / door) / H
-        print(f'zoom-{i + 1}: left {100 * left:.2f}%  top {100 * top:.2f}%  width {100 * s:.2f}%')
-        if i == 0:
-            z = 1 / s
-            print(f'start scale {z:.3f}, about {100 * z * left / (z - 1):.2f}% {100 * z * top / (z - 1):.2f}%')
 
 
 def drago_film() -> None:
     for raw, name in DRAGO_FILMS.items():
         raw = os.path.join(DRAGO_SRC, raw)
-        encode(['-i', raw], name, 720, crf=30)
+        # full screen height on the page: as sharp as the 1080 source allows
+        encode(['-i', raw], name, 1080, crf=28)
         cap = cv2.VideoCapture(raw)
         ok, frame = cap.read()
         poster = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-        poster.thumbnail((720, 720))
+        poster.thumbnail((1080, 1080))
         poster.save(os.path.join(OUT, name + '.webp'), quality=78)
 
 
@@ -398,7 +350,7 @@ if __name__ == '__main__':
     jobs = {
         'tigre': (photos, scene, teaser, demo),
         'llorona': (llorona_photos, llorona_wall, llorona_floor, llorona_film),
-        'drago': (drago_photos, drago_zoom, drago_film),
+        'drago': (drago_photos, drago_film),
     }
     if story not in jobs:
         sys.exit(f'usage: build-story-assets.py {"|".join(jobs)}')
