@@ -38,12 +38,24 @@ const SUBTITLE_LEAD = (14 * Math.PI) / 180;
 // facing front: within HINT_WINDOW of its frontal point (wide, so a panel resting a little
 // off its mark still gets one), with the spiral still for HINT_SETTLE (or the entrance
 // intro just over). It takes itself away (.is-hint-gone) HINT_LIFE after it appeared, and
-// is reset once the panel leaves the window.
+// is reset once the panel leaves the window. Once started, its reveal always plays out:
+// anything that would cut it short (retireHint) waits for HINT_REVEAL.
 const HINT_LIFE = 2000; // ms
+const HINT_REVEAL = 1500; // ms: the caption, last in, is in (ClickHint.astro)
 const HINT_SETTLE = 220; // ms without an orbit tick that counts as "at rest"
 const HINT_WINDOW = Math.cos((40 * Math.PI) / 180);
 const HINT_MARGIN = 8; // px the whole drawing keeps from the screen's edges
-const hintTimers = new Map<HTMLElement, number>();
+const hints = new Map<HTMLElement, { revealed: number; timer: number }>();
+
+// A panel once clicked through (its section opened) is never hinted again, on later
+// visits too (localStorage).
+const OPENED_KEY = 'decorosa:hint-opened';
+const openedPanels = (): string[] => JSON.parse(localStorage.getItem(OPENED_KEY) ?? '[]');
+function markOpened(card: HTMLElement): void {
+  const id = card.dataset.panel ?? '';
+  const opened = openedPanels();
+  if (!opened.includes(id)) localStorage.setItem(OPENED_KEY, JSON.stringify([...opened, id]));
+}
 const facing = new Set<HTMLElement>(); // panels within HINT_WINDOW of front
 let settleTimer = 0;
 
@@ -53,7 +65,7 @@ let settleTimer = 0;
 // one, then the mirrored one); then above / below the artwork, turned to point straight
 // down / up (the tail heads ~42° below the horizontal, so 48° turns it to vertical).
 // Where none fits it is not shown (the next rest tries again). Placed once, at rest; if
-// a scroll then carries it off screen, it retires.
+// a scroll then carries it more than HINT_MARGIN off screen, it retires.
 type Pose = { pose: string; x: number; y: number; r: number; off: [number, number] };
 const HINT_GAP = 14; // scene px the tip stops short of its spot
 
@@ -88,10 +100,10 @@ function setPose(card: HTMLElement, p: Pose): void {
 const hintBoxes = (hint: SVGSVGElement): DOMRect[] =>
   Array.from(hint.querySelectorAll('.hint__frame'), (frame) => frame.getBoundingClientRect());
 
-function onScreen(boxes: DOMRect[]): boolean {
+// m: px kept from the screen's edges (negative: px it may run past them)
+function onScreen(boxes: DOMRect[], m = HINT_MARGIN): boolean {
   const w = document.documentElement.clientWidth;
   const h = window.innerHeight;
-  const m = HINT_MARGIN;
   return boxes.every((b) => b.left >= m && b.top >= m && b.right <= w - m && b.bottom <= h - m);
 }
 
@@ -131,18 +143,31 @@ function placeHint(card: HTMLElement): boolean {
 }
 
 function showHint(card: HTMLElement): void {
-  if (card.classList.contains('is-hinted') || !placeHint(card)) return;
+  if (card.classList.contains('is-hinted') || openedPanels().includes(card.dataset.panel ?? '')) return;
+  if (!placeHint(card)) return;
   card.classList.add('is-hinted');
-  hintTimers.set(
-    card,
-    window.setTimeout(() => card.classList.add('is-hint-gone'), HINT_LIFE),
-  );
+  hints.set(card, {
+    revealed: performance.now() + HINT_REVEAL,
+    timer: window.setTimeout(() => card.classList.add('is-hint-gone'), HINT_LIFE),
+  });
 }
 
 function hideHint(card: HTMLElement): void {
-  window.clearTimeout(hintTimers.get(card));
-  hintTimers.delete(card);
+  window.clearTimeout(hints.get(card)?.timer);
+  hints.delete(card);
   card.classList.remove('is-hinted', 'is-hint-gone');
+}
+
+// Take it away early, once its reveal is over: it winds back if the panel still faces
+// front (scrolled off screen), or is reset if the panel has turned away meanwhile.
+function retireHint(card: HTMLElement): void {
+  const h = hints.get(card);
+  if (!h) return;
+  window.clearTimeout(h.timer);
+  h.timer = window.setTimeout(
+    () => (facing.has(card) ? card.classList.add('is-hint-gone') : hideHint(card)),
+    Math.max(0, h.revealed - performance.now()),
+  );
 }
 
 // A panel carrying a mouth overlay (the tiger chest) opens it while it swings toward the
@@ -263,6 +288,9 @@ function init(): void {
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-panel]'));
   if (!driver || !scene || !ladder || spirals.length !== 2 || prefersReduced()) return;
 
+  // listeners go with the cards on the next page swap
+  for (const card of cards) card.addEventListener('click', () => markOpened(card));
+
   initLenis();
   restoreScroll();
   window.addEventListener('pagehide', saveScroll);
@@ -289,12 +317,13 @@ function init(): void {
       card.classList.toggle('is-near', radius * cos >= nearZ);
       if (cos >= HINT_WINDOW) {
         facing.add(card);
-        // scrolled while showing: once any of it leaves the screen it takes itself away
+        // scrolled while showing: it may run up to HINT_MARGIN past the screen's edges
+        // (a nudge, or a phone's address bar, shouldn't cut it short); beyond, it retires
         if (card.classList.contains('is-hinted') && !card.classList.contains('is-hint-gone')) {
           const hint = card.querySelector<SVGSVGElement>('.hint');
-          if (hint && !onScreen(hintBoxes(hint))) card.classList.add('is-hint-gone');
+          if (hint && !onScreen(hintBoxes(hint), -HINT_MARGIN)) retireHint(card);
         }
-      } else if (facing.delete(card)) hideHint(card);
+      } else if (facing.delete(card)) retireHint(card);
       card.classList.toggle('is-nearer', cos >= Math.cos(Math.acos(nearZ / radius) - SUBTITLE_LEAD));
       if (card.dataset.alive !== undefined) {
         card.style.setProperty('--mouth-open', mouthOpen(cos).toFixed(3));
@@ -347,8 +376,8 @@ function teardown(): void {
   trigger?.kill();
   trigger = null;
   introPlaying = false;
-  for (const timer of hintTimers.values()) window.clearTimeout(timer);
-  hintTimers.clear();
+  for (const h of hints.values()) window.clearTimeout(h.timer);
+  hints.clear();
   facing.clear();
   window.clearTimeout(settleTimer);
   destroyLenis();

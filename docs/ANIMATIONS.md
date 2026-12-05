@@ -186,12 +186,16 @@ top-left (`hint` in panels.ts, % of the box), bottom-right turned 180° (`hint.f
 the mirrored spot), above / below the artwork turned to point straight down / up. A pose
 is `data-hint-pose` + `--hint-spot-*` (the spot), `--hint-off-*` (the tip held short of
 it) and `--hint-r` (the box turns about its tip; the caption counter-turns, so it stays
-upright). None fits: no hint (the next rest retries); a scroll that carries it off screen
-retires it (`.is-hint-gone`). `.is-hinted` is added only to a panel at
+upright). None fits: no hint (the next rest retries); placed 8px inside the screen's
+edges, it may then run up to 8px past them; a scroll that carries it further retires it
+(`.is-hint-gone`). `.is-hinted` is added only to a panel at
 rest facing front: within `HINT_WINDOW` (40°) of its frontal point, once no orbit tick
 has come for `HINT_SETTLE` (220ms) — so never mid-swing, nor during Lenis's glide-out. The
 intro's `onComplete` calls `onRest` directly, so the first panel's appears the moment the
-intro settles; leaving the window clears it. The reveal is CSS transitions, staggered: the dot pops, the curl draws
+intro settles; leaving the window clears it. Once started the reveal always plays out:
+both early exits (off screen, leaving the window) wait for `HINT_REVEAL` (1.5s,
+`retireHint`). A panel clicked through is never hinted again, on later visits too (its id
+goes in localStorage `decorosa:hint-opened`). The reveal is CSS transitions, staggered: the dot pops, the curl draws
 round clockwise (`stroke-dashoffset` on `pathLength=1`), the two barbs sprout from the
 tip, then the caption fades in; on the way out everything fades and resets after the
 fade. `HINT_LIFE` (2s) after it appeared it adds `.is-hint-gone`: the
@@ -345,11 +349,16 @@ and Lenis is not involved — these pages don't scroll vertically at all.
 
 **Scroll hint** (`ScrollHint.astro`, bio, works, detail pages). A big right-pointing arrow (short
 shaft, long barbs) with its `scrollHint` caption, bottom-right of the page, in the click
-hints' paint and 3-frame boil (`scroll-hint-spray-0..2`, `scroll-hint-boil`). Pure CSS,
-once per page view, all parts on one 4s clock (0.9s delay, held back by `html.is-loading`):
+hints' paint and 3-frame boil (`scroll-hint-spray-0..2`, `scroll-hint-boil`). One play is
+pure CSS, all parts on one 4s clock (0.9s delay, held back by `html.is-loading`):
 the shaft draws tail → tip, the barbs sprout from the tip, the caption fades in; it holds,
 then the shaft slides off into the tip (dashoffset 0 → −1), the barbs fold in last, the
-caption fades. Reduced motion: one frame, drawn and left on show. Detail pages pass no
+caption fades. It loops: on the shaft's `animationend` a timer restarts the play 3s later
+(`.is-reset` = one frame of `animation: none`). The visitor's first scroll of `scroller`
+(wheel / touchmove / scroll keys — not programmatic scrolls) fades it out for good
+(`.is-done`) and fades in `.scroll-label`, a grey pill "↔ caption" at the bottom-right corner
+in the LangToggle/BackLink look; the page's key goes in an in-memory set, so later visits
+show only the pill. Reduced motion: one frame, drawn and left on show until that scroll. Detail pages pass no
 `label`: a small straight arrow instead (short tail, 3:2 box, no caption), tucked into the
 bottom-left corner, pointing right — down on portrait (the same arrow mirrored across
 the diagonal) — plus `tone` / `portraitTone` (light paint on dark worlds, and on the stories listed in

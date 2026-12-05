@@ -26,7 +26,7 @@
      draws tofu boxes unless the colour-emoji font is named explicitly. The *installed*
      system faces are versioned with the OS, so recent glyphs (mirror ball U+1FAA9,
      beaver U+1F9AB, potted plant U+1FAB4) are simply missing on Windows 10 and render
-     as tofu. Noto Color Emoji is therefore loaded as a webfont (BaseLayout) and put
+     as tofu. Noto Color Emoji is therefore self-hosted (BaseLayout, Fontsource) and put
      first, so the artwork is identical — and present — on every platform. */
   --font-emoji:
     "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;

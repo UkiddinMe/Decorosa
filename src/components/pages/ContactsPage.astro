@@ -6,6 +6,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
 import { t } from '../../data/i18n';
+import { withBase } from '../../data/routes';
 
 interface Props {
   lang: 'it' | 'en';
@@ -101,6 +102,10 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
         </button>
         <p class="contacts__status" data-contact-status role="status" aria-live="polite"></p>
       </div>
+      {/* the notice must be reachable where the data is collected */}
+      <a class="contacts__privacy" href={withBase(lang === 'it' ? '/privacy' : '/en/privacy')}>
+        {dict.contacts.form.privacy}
+      </a>
     </form>
   </main>
 
@@ -339,6 +344,19 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
     font-size: var(--step--1);
     font-style: italic;
     color: var(--c-grey);
+  }
+  .contacts__privacy {
+    width: fit-content;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c-grey);
+    text-underline-offset: 0.3em;
+  }
+  .contacts__privacy:hover,
+  .contacts__privacy:focus-visible {
+    color: var(--c-black);
   }
   .contacts__status[data-state='error'] {
     color: var(--accent);

@@ -133,7 +133,7 @@ const layout = bioEvents.map((_, index) => {
       </ol>
     </div>
 
-    <ScrollHint label={dict.scrollHint} />
+    <ScrollHint label={dict.scrollHint} scroller="[data-bio]" />
 
     <!-- One dialog per event that has artwork, outside the scroller (so the timeline's
          wheel-to-horizontal never fires under an open lightbox). A card is far too small

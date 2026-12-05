@@ -5,15 +5,21 @@
 // box at the bottom-left, pointing right — or down on portrait screens, where those pages develop downwards.
 // Same paint and 3-frame flipbook boil as the showcase click hints (ClickHint.astro):
 // drawn three times with slightly different hands, each frame its own SprayFilter seed.
-// Plays once per page view, pure CSS (see ANIMATIONS.md): the tail draws to the head, the
-// barbs sprout, it holds, then goes the way it came.
-// `once`: shown on the first such page of the visit only (an in-memory flag, which the
-// ClientRouter keeps across navigations; a full reload starts over).
+// Pure CSS play (see ANIMATIONS.md): the tail draws to the head, the barbs sprout, it holds,
+// then goes the way it came.
+// With a label it loops, 3s apart, until the visitor first scrolls `scroller`: then it fades
+// for good and a discreet pill caption fades in at the bottom-right corner — and on later
+// visits to the page only the pill shows.
+// `once` (detail pages): plays once, on the first such page of the visit only.
+// Both memories are in-memory, kept by the ClientRouter across navigations; a full reload
+// starts over.
 import { mulberry32 } from '../data/random';
 import SprayFilter from './SprayFilter.astro';
 
 interface Props {
   label?: string;
+  /** with `label`: the element whose first scroll retires the arrow (also its memory key) */
+  scroller?: string;
   /** background the hint sits on: 'dark' paints it light */
   tone?: 'light' | 'dark';
   /** the same on portrait screens, where the page and so the corner differ (default: `tone`) */
@@ -21,7 +27,7 @@ interface Props {
   once?: boolean;
   seed?: number;
 }
-const { label, tone = 'light', portraitTone = tone, once = false, seed = 5 } = Astro.props;
+const { label, scroller, tone = 'light', portraitTone = tone, once = false, seed = 5 } = Astro.props;
 
 type Pt = [number, number];
 type Frame = { shaft: string; barbs: string[]; text?: { x: number; y: number; rot: number } };
@@ -81,6 +87,7 @@ const arrows = label
   data-tone={tone}
   data-tone-portrait={portraitTone}
   data-once={once || undefined}
+  data-scroller={label ? scroller : undefined}
   aria-hidden="true"
 >
   {[0, 1, 2].map((i) => (
@@ -120,20 +127,75 @@ const arrows = label
     ))
   }
 </div>
+{label && <p class="scroll-label" data-tone={tone} aria-hidden="true">↔ {label}</p>}
 
 <script>
-  // `once`: the first page carrying it keeps it; on every later one it is taken out right
-  // after the swap, before it can paint. Module state lives as long as the ClientRouter
-  // session — nothing is stored on the device.
-  let shown = false;
-  function keepFirst(): void {
-    const hint = document.querySelector('.scroll-hint[data-once]');
-    if (!hint) return;
-    if (shown) hint.remove();
-    else shown = true;
+  // Module state lives as long as the ClientRouter session — nothing is stored on the
+  // device. Runs on load and right after every swap, before the new page paints.
+  /** the pause between two plays of the looping arrow */
+  const PAUSE = 3000;
+  /** the play's own delay (the CSS `0.9s`), which a restart sits through again */
+  const DELAY = 900;
+  /** what counts as the visitor scrolling (programmatic scrolls, e.g. works.ts centring
+      the card one came back from, must not) */
+  const INTENT = ['wheel', 'touchmove', 'keydown'] as const;
+
+  let onceShown = false;
+  const scrolled = new Set<string>();
+  let teardown: (() => void) | undefined;
+
+  function init(): void {
+    teardown?.();
+    teardown = undefined;
+
+    // `once`: the first page carrying it keeps it, every later one drops it unpainted.
+    const once = document.querySelector('.scroll-hint[data-once]');
+    if (once) {
+      if (onceShown) once.remove();
+      else onceShown = true;
+    }
+
+    const hint = document.querySelector<HTMLElement>('.scroll-hint[data-scroller]');
+    const label = document.querySelector<HTMLElement>('.scroll-label');
+    const key = hint?.dataset.scroller;
+    const scroller = key ? document.querySelector<HTMLElement>(key) : null;
+    if (!hint || !label || !key || !scroller) return;
+    if (scrolled.has(key)) {
+      hint.remove();
+      label.dataset.shown = '';
+      return;
+    }
+
+    // Loop: every part ends together, so one shaft's end stands for the whole play.
+    let timer = 0;
+    const onEnd = (event: AnimationEvent): void => {
+      if (event.animationName !== 'scroll-hint-shaft') return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        hint.classList.add('is-reset');
+        void hint.offsetWidth; // commit `animation: none` so the play starts over
+        hint.classList.remove('is-reset');
+      }, PAUSE - DELAY);
+    };
+    // The first scroll: the arrow fades out for good, the pill fades in after it.
+    const onIntent = (event: Event): void => {
+      if (event instanceof KeyboardEvent && !/^(Arrow|Page|Home|End| )/.test(event.key)) return;
+      scrolled.add(key);
+      hint.classList.add('is-done');
+      label.dataset.shown = '';
+      stop();
+    };
+    const stop = (): void => {
+      clearTimeout(timer);
+      hint.removeEventListener('animationend', onEnd);
+      INTENT.forEach((type) => scroller.removeEventListener(type, onIntent));
+    };
+    hint.addEventListener('animationend', onEnd);
+    INTENT.forEach((type) => scroller.addEventListener(type, onIntent, { passive: true }));
+    teardown = stop;
   }
-  keepFirst();
-  document.addEventListener('astro:after-swap', keepFirst);
+  init();
+  document.addEventListener('astro:after-swap', init);
 </script>
 
 <style>
@@ -157,6 +219,41 @@ const arrows = label
     .scroll-hint[data-tone-portrait='dark'] {
       color: #eef1ff;
     }
+  }
+  /* the loop's restart: one frame without animations */
+  .scroll-hint.is-reset * {
+    animation: none;
+  }
+  /* retired by the first scroll */
+  .scroll-hint.is-done {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  /* The discreet caption that takes over: the corner pills' look (LangToggle, BackLink),
+     greyed, as it is not a control. */
+  .scroll-label {
+    position: fixed;
+    right: var(--space-s);
+    bottom: var(--space-s);
+    z-index: 50;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    padding: 0.35em 0.6em;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--c-grey);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.4s;
+  }
+  .scroll-label[data-tone='dark'] {
+    background: transparent;
+    color: #eef1ff;
+  }
+  .scroll-label[data-shown] {
+    opacity: 1;
   }
   /* filter definitions only — never painted */
   .scroll-hint__defs {

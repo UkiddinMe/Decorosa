@@ -1,0 +1,82 @@
+---
+// Shared privacy notice for both locales — the thin files in src/pages/ only pick `lang`.
+// A plain reading page in the contacts page's vocabulary (Futura title, letterspaced
+// micro-labels, the same faint washes), one narrow column on every screen. Linked from
+// under the contact form; its back link returns there.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackLink from '../BackLink.astro';
+import { t } from '../../data/i18n';
+
+interface Props {
+  lang: 'it' | 'en';
+}
+const { lang } = Astro.props;
+const dict = t(lang);
+---
+
+<BaseLayout lang={lang} title={`${dict.privacy.heading} — DECOROSA`}>
+  <BackLink href={lang === 'it' ? '/contatti' : '/en/contact'} label={dict.nav.contacts} />
+
+  <div class="privacy__wash" aria-hidden="true"></div>
+
+  <main class="privacy">
+    <h1 class="privacy__title">{dict.privacy.heading}</h1>
+    {
+      dict.privacy.sections.map((s) => (
+        <section class="privacy__section">
+          <h2 class="privacy__label">{s.title}</h2>
+          <p>{s.body}</p>
+        </section>
+      ))
+    }
+  </main>
+</BaseLayout>
+
+<style>
+  .privacy__wash {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(58% 52% at 86% 10%, rgb(244 196 86 / 0.2), transparent 70%),
+      radial-gradient(52% 48% at 4% 94%, rgb(154 131 198 / 0.16), transparent 70%);
+  }
+
+  /* Clear of the fixed back pill on top; a comfortable measure on desktop, the full
+     width (minus the page margin) on a phone. */
+  .privacy {
+    position: relative;
+    z-index: 1;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: calc(var(--space-l) + var(--space-s)) var(--space-m) var(--space-l);
+  }
+  .privacy__title {
+    font-family: var(--font-futura);
+    font-size: var(--step-2);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
+    text-transform: uppercase;
+    text-wrap: balance;
+    margin-bottom: var(--space-m);
+  }
+  .privacy__section {
+    padding-block: var(--space-s);
+    border-top: 1px solid rgb(20 20 20 / 0.14);
+  }
+  .privacy__label {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c-grey);
+    margin-bottom: 0.6em;
+  }
+  .privacy__section p {
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+</style>
