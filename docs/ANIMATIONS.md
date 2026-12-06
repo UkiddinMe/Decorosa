@@ -580,6 +580,11 @@ finger or mouse): `touch-action: none` on the round table, so a touch that start
 pointer's angle about the centre adds to `--spin` either way round, and letting go glides on
 (exponential decay, 900ms; none if the finger had rested 80ms).
 
+AttacchiniStory's moves, CSS only on `--pan` (each lens its own `[data-pan]`): a lens's crop
+scales up to its `--z` about its centre as it reaches the middle of the screen and stays
+there (gently, 1.2–1.25x: the photo is small); the frieze slides a little sideways in its
+pill. Under reduced motion `--pan` is never written: lenses show zoomed.
+
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past
 the end also goes there: wheel delta past the end fills `--pull` (1400px to fill, drains

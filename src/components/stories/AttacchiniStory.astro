@@ -1,0 +1,310 @@
+---
+// Gli attacchini's detail page, told — like every story — as a sideways run of full-height
+// slices (a column on portrait screens). There is one photo of the piece and the artist's
+// staged ink drawing, nothing more, so the page plays with zooming into the photo: its
+// details sit in round lenses that close in on them as they cross the screen (`--pan`).
+// The ground is the guinea fowls' own plumage: black, dotted in chalk and powder blue.
+// Assets: scripts/build-story-assets.py attacchini -> public/assets/stories/attacchini/.
+import ArtifactPiece from '../works/ArtifactPiece.astro';
+import { sized } from '../../data/images';
+import type { Artifact } from '../../data/artifacts';
+
+interface Props {
+  artifact: Artifact;
+  lang: 'it' | 'en';
+}
+const { artifact, lang } = Astro.props;
+const txt = artifact.i18n[lang];
+const alt = txt.title;
+const photo = (name: string, w: number, h: number) => sized(`/assets/stories/attacchini/${name}.webp`, w, h);
+
+/** the round lenses: crop, its size, how far it zooms, where it sits (landscape x/y/size in
+    svh; portrait in vw) */
+const heads = [
+  { name: 'head-l', side: 840, z: 1.25, at: '--x:4;--y:50;--s:36;--px:6;--py:4;--ps:48' },
+  { name: 'head-m', side: 840, z: 1.25, at: '--x:38;--y:10;--s:46;--px:40;--py:40;--ps:56' },
+  { name: 'head-r', side: 1020, z: 1.2, at: '--x:86;--y:32;--s:60;--px:6;--py:98;--ps:80' },
+];
+---
+
+<div class="attacchini">
+  <!-- The piece, in front of one of its own dots -->
+  <section class="s hero">
+    <i class="hero__dot"></i>
+    <div class="hero__piece" data-page-hero>
+      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+    </div>
+  </section>
+
+  <section class="s text">
+    <div class="words">
+      <h1 class="words__title">{txt.title}</h1>
+      {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
+      <p class="words__body">{txt.body}</p>
+    </div>
+  </section>
+
+  <!-- The three heads, each in a lens, as high as the birds stand -->
+  <section class="s heads">
+    {
+      heads.map(({ name, side, z, at }) => (
+        <figure class="lens" style={`${at};--z:${z}`} data-pan>
+          <img {...photo(name, side, side)} sizes="(orientation: portrait) 80vw, 60svh" alt={alt} loading="lazy" />
+        </figure>
+      ))
+    }
+  </section>
+
+  <!-- The whole photo, the screen's height -->
+  <section class="s whole">
+    <figure class="pic">
+      <img {...photo('whole', 864, 1109)} sizes="(orientation: portrait) 100vw, 78svh" alt={alt} loading="lazy" />
+    </figure>
+  </section>
+
+  <!-- The cornice's frieze sliding past, the flowers and the leaves in lenses -->
+  <section class="s flora">
+    <figure class="strip" data-pan>
+      <img {...photo('frieze', 1347, 489)} sizes="(orientation: portrait) 92vw, 62svh" alt={alt} loading="lazy" />
+    </figure>
+    <figure class="lens green" style="--x:4;--y:38;--s:52;--px:4;--py:42;--ps:62;--z:1.2" data-pan>
+      <img {...photo('flowers', 1140, 1140)} sizes="(orientation: portrait) 62vw, 54svh" alt={alt} loading="lazy" />
+    </figure>
+    <figure class="lens green" style="--x:62;--y:40;--s:40;--px:50;--py:100;--ps:46;--z:1.2" data-pan>
+      <img {...photo('leaves', 1020, 1020)} sizes="(orientation: portrait) 46vw, 42svh" alt={alt} loading="lazy" />
+    </figure>
+  </section>
+
+  <!-- The artist's staged drawing, the screen's height -->
+  <section class="s room">
+    <figure class="pic">
+      <img {...photo('room', 1800, 1800)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
+    </figure>
+  </section>
+</div>
+
+<style>
+  .attacchini {
+    /* the piece's paints: the plumage, the cornice's greens, the beaks */
+    --u: 1svh;
+    --ink: #141414;
+    --chalk: #efebe3;
+    --powder: #9cc0c5;
+    --beak: #c8473a;
+    --sage: #6f8a5e;
+
+    display: flex;
+    gap: calc(var(--u) * 6);
+    height: 100%;
+    padding-right: calc(var(--u) * 6);
+    color: var(--ink);
+    /* plumage: chalk dots, and powder-blue ones between them */
+    background:
+      radial-gradient(circle, rgb(239 235 227 / 0.22) 0 18%, transparent 20%) 0 0 / calc(var(--u) * 5)
+        calc(var(--u) * 5),
+      radial-gradient(circle, rgb(156 192 197 / 0.18) 0 26%, transparent 28%) calc(var(--u) * 2.5)
+        calc(var(--u) * 2.5) / calc(var(--u) * 5) calc(var(--u) * 5),
+      var(--ink);
+  }
+  .s {
+    position: relative;
+    flex: 0 0 auto;
+    height: 100%;
+  }
+  figure {
+    margin: 0;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Hero: the piece standing on the bottom edge, a big powder dot behind it */
+  .hero {
+    width: calc(var(--u) * 92);
+    max-width: 100vw;
+  }
+  .hero__dot {
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    width: calc(var(--u) * 80);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--powder);
+    translate: -50% -50%;
+  }
+  .hero__piece {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    height: 86%;
+    aspect-ratio: 597 / 1043;
+    translate: -50% 0;
+    filter: drop-shadow(calc(var(--u) * 1) calc(var(--u) * 1.2) calc(var(--u) * 1.6) rgb(0 0 0 / 0.5));
+    /* the run's card stamps the same name on itself on click, so it morphs into this */
+    view-transition-name: artifact-hero;
+  }
+
+  /* The words, on a chalk card */
+  .text {
+    display: flex;
+    align-items: center;
+    width: clamp(320px, 34vw, 560px);
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    width: 100%;
+    padding: var(--space-l) var(--space-m);
+    border-radius: calc(var(--u) * 3);
+    background: var(--chalk);
+    container-type: inline-size;
+  }
+  .words__title {
+    font-family: var(--font-futura);
+    font-size: clamp(2rem, 13cqi, 4.6rem);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .words__sub {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--beak);
+  }
+  .words__body {
+    max-width: 36ch;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  /* Lenses: round crops of the photo, ringed in chalk like the painted outlines, closing in
+     on their detail as they reach the middle of the screen (and staying there after) */
+  .lens {
+    position: absolute;
+    left: calc(var(--u) * var(--x));
+    top: calc(var(--u) * var(--y));
+    width: calc(var(--u) * var(--s));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 calc(var(--u) * 0.8) var(--chalk),
+      0 calc(var(--u) * 1.5) calc(var(--u) * 3) rgb(0 0 0 / 0.5);
+  }
+  .lens img {
+    scale: calc(1 + (var(--z) - 1) * clamp(0, (1 - var(--pan, 0)) * 1.4, 1));
+  }
+  .lens.green {
+    box-shadow:
+      0 0 0 calc(var(--u) * 0.8) var(--sage),
+      0 calc(var(--u) * 1.5) calc(var(--u) * 3) rgb(0 0 0 / 0.5);
+  }
+  .heads {
+    width: calc(var(--u) * 150);
+  }
+
+  /* The whole photo, the screen's height */
+  .whole {
+    width: calc(100svh * 864 / 1109);
+  }
+  .whole .pic {
+    height: 100%;
+  }
+
+  /* The frieze in a long pill, sliding sideways; the flowers and leaves under it */
+  .flora {
+    width: calc(var(--u) * 108);
+  }
+  .strip {
+    position: absolute;
+    left: calc(var(--u) * 4);
+    top: calc(var(--u) * 10);
+    width: calc(var(--u) * 62);
+    aspect-ratio: 96 / 30;
+    border-radius: calc(var(--u) * 15);
+    overflow: hidden;
+    box-shadow: 0 0 0 calc(var(--u) * 0.8) var(--sage);
+  }
+  .strip img {
+    scale: 1.08;
+    translate: calc(var(--pan, 0) * 3.5%) 0;
+  }
+
+  .room {
+    width: 100svh;
+  }
+  .room .pic {
+    height: 100%;
+  }
+
+  /* The fixed pills: chalk on the plumage; the bar is a beak's red. */
+  :global(html:has(.attacchini) :is(.back-link, .lang-toggle)) {
+    mix-blend-mode: normal;
+    background: #efebe3;
+    color: #141414;
+  }
+  :global(html:has(.attacchini) .artifact__progress) {
+    background: #c8473a;
+  }
+
+  /* Portrait: the same run read downwards, sized to the width; the lenses re-placed. */
+  @media (orientation: portrait) {
+    .attacchini {
+      --u: 1vw;
+      flex-direction: column;
+      gap: 10vw;
+      height: auto;
+      padding: 0 0 10vw;
+    }
+    .s {
+      width: 100%;
+      height: auto;
+    }
+    .lens {
+      left: calc(var(--u) * var(--px));
+      top: calc(var(--u) * var(--py));
+      width: calc(var(--u) * var(--ps));
+    }
+    .hero {
+      max-width: none;
+      height: min(100svh, 175vw);
+    }
+    .hero__piece {
+      height: 80%;
+    }
+    .hero__dot {
+      width: 88vw;
+      top: 50%;
+    }
+    .text {
+      padding: 0 6vw;
+    }
+    .words {
+      padding: 12vw 8vw;
+    }
+    .heads {
+      height: 182vw;
+    }
+    .whole .pic {
+      aspect-ratio: 864 / 1109;
+    }
+    .flora {
+      height: 150vw;
+    }
+    .strip {
+      width: 92vw;
+      top: 4vw;
+    }
+    .room .pic {
+      aspect-ratio: 1;
+    }
+  }
+</style>

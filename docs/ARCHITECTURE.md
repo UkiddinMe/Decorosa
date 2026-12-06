@@ -142,6 +142,10 @@ src/
                           (the grids' gaps over a black ground), cells in its drawers'
                           inside colours and its outside's cream; photos, film and words
                           are cells
+                          AttacchiniStory: one photo and the ink drawing, so it zooms —
+                          the heads (ringed in chalk), the photo whole, then flowers,
+                          leaves and a small frieze pill (ringed in sage); all on a
+                          ground of the fowls' dotted plumage
     worlds/               One component per artifact aesthetic (Disco / Jungle / Desert);
                           pure scenery, the artifact page slots its hero + caption in
   scripts/                Client-side TS (see ANIMATIONS.md)
@@ -229,7 +233,8 @@ Every artifact detail page follows **justinesoulie.fr's work pages**
 drawn from that piece's material: the tiger is black-and-white ink with the tiger's
 colours; the Llorona is the rough stone wall it was photographed against; the Drago is
 the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *Metto il becco* is a Mondrian of the colours
-painted inside its compartments, the text in the cream of its outside.
+painted inside its compartments, the text in the cream of its outside; *Gli attacchini*
+is the guinea fowls' dotted plumage, with details of its only photo zoomed in lenses.
 
 ## Content model
 
@@ -335,8 +340,10 @@ hand-measured points; square detail crops for the plates (`DRAGO_PLATES`); the
 turning piece (IMG_0535) and the door opening (IMG_0538).
 For Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/…`): only
 the files the artist renamed for the page, `Img<n>` (to webp) and `Vid.mov` (the drawers
-being opened, muted at 720px). Run it per story:
-`python scripts/build-story-assets.py tigre|llorona|drago|becco`.
+being opened, muted at 720px).
+For the Attacchini (`MY/2. Attacchini/…`): the photo and the ink drawing to webp, plus
+crops of the photo (`ATTACCHINI_CROPS`, enlarged 3x — the photo is small). Run it per story:
+`python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini`.
 
 `scripts/build-artifact-motion.py` (by hand; Pillow + SciPy + OpenCV + scikit-image) runs
 *after* it, on the published cut-outs, so every layer shares its cut-out's pixel grid:

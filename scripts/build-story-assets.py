@@ -32,7 +32,13 @@ files the artist marked for the page, `Img<n>` and `Vid` (the rest are left alon
   * the photos, straight to webp;
   * the drawers being opened (Vid.mov), muted at 720px, with a poster.
 
-Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|becco` — then
+Attacchini (`MY/2. Attacchini/...`): one photo and the staged ink drawing, nothing more:
+  * both to webp;
+  * square crops of the details the page zooms into (the three heads, the flowers, the
+    leaves) and the cornice's frieze — the photo is small, so each is enlarged 3x
+    (Lanczos + a light unsharp mask) rather than left for the browser to smear.
+
+Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini` — then
 the smaller copies of every picture are remade (image_sizes.py).
 """
 import os
@@ -42,7 +48,7 @@ import tempfile
 
 import cv2
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage
 
 import image_sizes
@@ -357,6 +363,32 @@ def becco_film() -> None:
     poster.save(os.path.join(OUT, 'drawers.webp'), quality=78)
 
 
+ATTACCHINI_SRC = os.path.join(DATA, 'MY', '2. Attacchini')
+# name -> box on the photo (864x1109)
+ATTACCHINI_CROPS = {
+    'head-l': (268, 300, 548, 580),
+    'head-m': (365, 298, 645, 578),
+    'head-r': (501, 168, 841, 508),
+    'flowers': (420, 553, 800, 933),
+    'leaves': (274, 739, 614, 1079),
+    'frieze': (316, 139, 765, 302),
+}
+
+
+def attacchini() -> None:
+    photo = load(ATTACCHINI_SRC, 'gli attacchini.jpeg')
+    save_webp(photo, 'whole')
+    room = Image.open(os.path.join(ATTACCHINI_SRC, 'Attacchini_OK.png')).convert('RGBA')
+    paper = Image.new('RGBA', room.size, 'white')
+    paper.alpha_composite(room)
+    save_webp(paper.convert('RGB'), 'room')
+    for name, box in ATTACCHINI_CROPS.items():
+        crop = photo.crop(box)
+        crop = crop.resize((crop.width * 3, crop.height * 3), Image.LANCZOS)
+        crop = crop.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
+        save_webp(crop, name, quality=82)
+
+
 def encode(inputs: list, name: str, width: int, fps: int | None = None, crf: int = 26) -> None:
     """H.264 baseline-friendly mp4: muted, yuv420p, moov atom up front so it starts
     streaming at once."""
@@ -377,6 +409,7 @@ if __name__ == '__main__':
         'llorona': (llorona_photos, llorona_wall, llorona_floor, llorona_film),
         'drago': (drago_photos, drago_film),
         'becco': (becco_photos, becco_film),
+        'attacchini': (attacchini,),
     }
     if story not in jobs:
         sys.exit(f'usage: build-story-assets.py {"|".join(jobs)}')
