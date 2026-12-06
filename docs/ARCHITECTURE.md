@@ -138,6 +138,10 @@ src/
                           portrait: no boards, the rope down both edges,
                           lanterns on wall brackets, the shots full-width squares;
                           the Susan runs off both edges; dragged, it spins (desktop too)
+                          BeccoStory: a Mondrian in the dresser's paints — black lines
+                          (the grids' gaps over a black ground), cells in its drawers'
+                          inside colours and its outside's cream; photos, film and words
+                          are cells
     worlds/               One component per artifact aesthetic (Disco / Jungle / Desert);
                           pure scenery, the artifact page slots its hero + caption in
   scripts/                Client-side TS (see ANIMATIONS.md)
@@ -224,7 +228,8 @@ Every artifact detail page follows **justinesoulie.fr's work pages**
 *and* mobile versions — but each one gets its **own, very different style and moodboard**,
 drawn from that piece's material: the tiger is black-and-white ink with the tiger's
 colours; the Llorona is the rough stone wall it was photographed against; the Drago is
-the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice).
+the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *Metto il becco* is a Mondrian of the colours
+painted inside its compartments, the text in the cream of its outside.
 
 ## Content model
 
@@ -327,8 +332,11 @@ For the Drago (`MY/5. Drago/l_anno del drago di legno/…`): the photos, the moo
 on it (`drago_retouch.py`, shared with `build-image-assets.py`; `DRAGO_CUT` is where the
 cut-out lies on the photo, so re-measure it if the cut-out is re-trimmed); the brown cabinet (IMG_9829) warped onto it from
 hand-measured points; square detail crops for the plates (`DRAGO_PLATES`); the
-turning piece (IMG_0535) and the door opening (IMG_0538). Run it per story:
-`python scripts/build-story-assets.py tigre|llorona|drago`.
+turning piece (IMG_0535) and the door opening (IMG_0538).
+For Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/…`): only
+the files the artist renamed for the page, `Img<n>` (to webp) and `Vid.mov` (the drawers
+being opened, muted at 720px). Run it per story:
+`python scripts/build-story-assets.py tigre|llorona|drago|becco`.
 
 `scripts/build-artifact-motion.py` (by hand; Pillow + SciPy + OpenCV + scikit-image) runs
 *after* it, on the published cut-outs, so every layer shares its cut-out's pixel grid:

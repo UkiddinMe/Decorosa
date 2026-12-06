@@ -22,7 +22,7 @@ from skimage.morphology import convex_hull_image
 
 import image_sizes
 
-ROOT = 'D:/MyStuff/Websites/Decorosa'
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ART = os.path.join(ROOT, 'public/assets/artifacts')
 OUT = os.path.join(ART, 'motion')
 GEOMETRY = {}

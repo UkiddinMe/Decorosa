@@ -27,7 +27,12 @@ Drago (`MY/5. Drago/l_anno del drago di legno/...`):
   * square crops of the details, for the turntable's plates;
   * the piece turning (IMG_0535) and the door opening (IMG_0538), muted at 1080px.
 
-Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago` — then
+Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/...`): only the
+files the artist marked for the page, `Img<n>` and `Vid` (the rest are left alone):
+  * the photos, straight to webp;
+  * the drawers being opened (Vid.mov), muted at 720px, with a poster.
+
+Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|becco` — then
 the smaller copies of every picture are remade (image_sizes.py).
 """
 import os
@@ -43,8 +48,9 @@ from scipy import ndimage
 import image_sizes
 from drago_retouch import drago_without_roses
 
-DATA = 'E:/MyStuff/Websites/Decorosa Data'
-PUB = 'E:/MyStuff/Websites/Decorosa/public/assets/stories'
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+DATA = os.path.join(os.path.dirname(ROOT), 'Decorosa Data')
+PUB = os.path.join(ROOT, 'public', 'assets', 'stories')
 
 TIGRE_SRC = os.path.join(DATA, 'MY', '1. Tigre', 'tigre contro tigre UNA TIGRE CHE PORTA GIOIE')
 
@@ -118,7 +124,7 @@ def scene() -> None:
 
     # The live chest: the showcase cut-out, as wide as the painted chest, standing on the
     # same base line. Percentages of the scene, for TigreStory.astro.
-    art_w, art_h = Image.open('E:/MyStuff/Websites/Decorosa/public/assets/showcase/my.webp').size
+    art_w, art_h = Image.open(os.path.join(ROOT, 'public', 'assets', 'showcase', 'my.webp')).size
     w = right - left
     h = w * art_h / art_w
     size = rgb.shape[1]
@@ -332,6 +338,25 @@ def drago_film() -> None:
         poster.save(os.path.join(OUT, name + '.webp'), quality=78)
 
 
+BECCO_SRC = os.path.join(DATA, 'MY', '7. Metto il becco', 'metto il becco nelle vostre credenze')
+BECCO_PHOTOS = {'Img2.jpeg': 'whole', 'Img3.jpg': 'open', 'Img6.jpeg': 'top'}
+
+
+def becco_photos() -> None:
+    for raw, name in BECCO_PHOTOS.items():
+        save_webp(load(BECCO_SRC, raw), name)
+
+
+def becco_film() -> None:
+    raw = os.path.join(BECCO_SRC, 'Vid.mov')
+    encode(['-i', raw], 'drawers', 720, crf=30)
+    cap = cv2.VideoCapture(raw)
+    ok, frame = cap.read()
+    poster = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    poster.thumbnail((720, 1280))
+    poster.save(os.path.join(OUT, 'drawers.webp'), quality=78)
+
+
 def encode(inputs: list, name: str, width: int, fps: int | None = None, crf: int = 26) -> None:
     """H.264 baseline-friendly mp4: muted, yuv420p, moov atom up front so it starts
     streaming at once."""
@@ -351,6 +376,7 @@ if __name__ == '__main__':
         'tigre': (photos, scene, teaser, demo),
         'llorona': (llorona_photos, llorona_wall, llorona_floor, llorona_film),
         'drago': (drago_photos, drago_film),
+        'becco': (becco_photos, becco_film),
     }
     if story not in jobs:
         sys.exit(f'usage: build-story-assets.py {"|".join(jobs)}')

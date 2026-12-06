@@ -13,6 +13,7 @@ import DesertWorld from '../worlds/DesertWorld.astro';
 import TigreStory from '../stories/TigreStory.astro';
 import LloronaStory from '../stories/LloronaStory.astro';
 import DragoStory from '../stories/DragoStory.astro';
+import BeccoStory from '../stories/BeccoStory.astro';
 import NextWork from '../works/NextWork.astro';
 import ScrollHint from '../ScrollHint.astro';
 import type { Artifact } from '../../data/artifacts';
@@ -31,6 +32,7 @@ const stories: Partial<Record<string, typeof TigreStory>> = {
   'tigre-contro-tigre': TigreStory,
   llorona: LloronaStory,
   drago: DragoStory,
+  'metto-il-becco': BeccoStory,
 };
 const Story = stories[artifact.id];
 const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';

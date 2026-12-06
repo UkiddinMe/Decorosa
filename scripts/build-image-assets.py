@@ -9,9 +9,10 @@ from rembg import new_session, remove
 import image_sizes
 from drago_retouch import drago_without_roses
 
-DATA = 'E:/MyStuff/Websites/Decorosa Data'
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+DATA = os.path.join(os.path.dirname(ROOT), 'Decorosa Data')
 SRC = os.path.join(DATA, 'Pagina principale Scala')
-PUB = 'E:/MyStuff/Websites/Decorosa/public/assets'
+PUB = os.path.join(ROOT, 'public', 'assets')
 
 
 def flood_bg(rgb, sat_max, v_levels):
