@@ -13,7 +13,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Works end-card dune (falling cherry) | `src/components/works/DuneScene.astro` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
-| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro` |
 
 **Reduced motion:** everything below is skipped when `prefers-reduced-motion` is on
@@ -584,6 +584,15 @@ AttacchiniStory's moves, CSS only on `--pan` (each lens its own `[data-pan]`): a
 scales up to its `--z` about its centre as it reaches the middle of the screen and stays
 there (gently, 1.2–1.25x: the photo is small); the frieze slides a little sideways in its
 pill. Under reduced motion `--pan` is never written: lenses show zoomed.
+
+InvernoStory's leaves (`leaves.ts`): a fixed canvas (`z-index` 3, over the room) of
+sage-and-ink leaf sprites (three shapes, face and paler back) living in page coordinates,
+blown left to right by a gusty wind (two slow sines beating, ~0.16 screen widths/s). Each
+flutters, sinks a little, turns and flips (the flip squashes it across, past edge-on it
+shows its back); scrolling passes them by but also stirs them along the page's axis
+(`STIR`). One leaving the screen comes back in from the left. Count scales with screen
+area (10–34). Nothing under reduced motion. The table's own vein-drawing move is the
+piece's, as on its card.
 
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past

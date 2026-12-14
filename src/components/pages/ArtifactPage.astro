@@ -15,6 +15,7 @@ import LloronaStory from '../stories/LloronaStory.astro';
 import DragoStory from '../stories/DragoStory.astro';
 import BeccoStory from '../stories/BeccoStory.astro';
 import AttacchiniStory from '../stories/AttacchiniStory.astro';
+import InvernoStory from '../stories/InvernoStory.astro';
 import NextWork from '../works/NextWork.astro';
 import ScrollHint from '../ScrollHint.astro';
 import type { Artifact } from '../../data/artifacts';
@@ -35,6 +36,7 @@ const stories: Partial<Record<string, typeof TigreStory>> = {
   drago: DragoStory,
   'metto-il-becco': BeccoStory,
   attacchini: AttacchiniStory,
+  'si-sta-come': InvernoStory,
 };
 const Story = stories[artifact.id];
 const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';

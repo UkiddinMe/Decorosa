@@ -577,7 +577,9 @@ RETOUCH = {'drago': drago_without_roses}  # run on the published-size cut-out
 
 for folder, slug in RUN:
     d = os.path.join(DATA, 'MY', folder)
-    shot = ImageOps.exif_transpose(Image.open(os.path.join(d, os.listdir(d)[0]))).convert('RGB')
+    # the folder's first picture (some also hold the artist's zips and extracted folders)
+    raw = next(n for n in sorted(os.listdir(d)) if n.lower().endswith(('.jpg', '.jpeg', '.png')))
+    shot = ImageOps.exif_transpose(Image.open(os.path.join(d, raw))).convert('RGB')
     alpha = remove(shot, session=matte, only_mask=True)
     if slug in PATCH:
         ImageDraw.Draw(alpha).polygon(PATCH[slug], fill=255)

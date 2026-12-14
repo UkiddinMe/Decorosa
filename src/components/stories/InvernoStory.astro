@@ -1,0 +1,256 @@
+---
+// Si sta come d'inverno's detail page, told — like every story — as a sideways run of
+// full-height slices (a column on portrait screens). It opens on the artist's collage: the
+// black wall with its clock, the tile floor (redrawn as one, photo and drawing alike), the
+// table — the live piece, laid exactly over its own photo. The room then runs on: white wall, and the drawn floor carried on past
+// the collage's edge (right of it; below it on portrait screens, where the page is the floor
+// seen from above). Leaves blow across all of it, left to right (scripts/leaves.ts).
+// Assets: scripts/build-story-assets.py si-sta-come -> public/assets/stories/si-sta-come/.
+import ArtifactPiece from '../works/ArtifactPiece.astro';
+import { sized } from '../../data/images';
+import { withBase } from '../../data/routes';
+import type { Artifact } from '../../data/artifacts';
+
+interface Props {
+  artifact: Artifact;
+  lang: 'it' | 'en';
+}
+const { artifact, lang } = Astro.props;
+const txt = artifact.i18n[lang];
+const alt = txt.title;
+const dir = '/assets/stories/si-sta-come';
+const photo = (name: string, w: number, h: number) => sized(`${dir}/${name}.webp`, w, h);
+const svg = (name: string) => withBase(`${dir}/${name}.svg`);
+---
+
+<div class="inverno">
+  <canvas class="leaves" data-leaves aria-hidden="true"></canvas>
+  <!-- the floor below the collage (portrait): its lines bent into a lattice, then the lattice -->
+  <img class="seam-tall" src={svg('seam-tall')} alt="" aria-hidden="true" />
+  <i class="floor-tall" aria-hidden="true" style={`--tile:url(${svg('floor-tall')})`}></i>
+
+  <!-- The collage, the screen's height; the table is the live piece -->
+  <section class="s scene">
+    <img class="scene__picture" {...photo('scene', 2048, 2048)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} />
+    <!-- the floor past the collage's right edge (landscape), as redrawn on it, under the
+         skirting until that sinks out of the page -->
+    <img class="floor-wide" src={svg('floor-wide')} alt="" aria-hidden="true" />
+    <div class="scene__piece" data-page-hero>
+      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+    </div>
+  </section>
+
+  <!-- The words, on the wall -->
+  <section class="s text">
+    <div class="words">
+      <h1 class="words__title">{txt.title}</h1>
+      {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
+      <p class="words__body">{txt.body}</p>
+    </div>
+  </section>
+
+  <!-- The photo, framed, leaning on the wall -->
+  <section class="s photo">
+    <figure class="frame">
+      <img {...photo('photo', 1125, 1095)} sizes="(orientation: portrait) 80vw, 48svh" alt={alt} loading="lazy" />
+    </figure>
+  </section>
+</div>
+
+<style>
+  .inverno {
+    /* one px of the collage (2048 a side), and where its floor begins */
+    --k: calc(100svh / 2048);
+    --ink: #141414;
+    --sage: #b8c39e;
+
+    position: relative;
+    display: flex;
+    height: 100%;
+    padding-right: 30svh;
+    color: var(--ink);
+    background: #fff;
+  }
+  .s {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    height: 100%;
+  }
+  figure {
+    margin: 0;
+  }
+  img {
+    display: block;
+  }
+
+  .leaves {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* The floors, behind everything on them. Landscape: on from the collage's right edge, in
+     the box the build script printed (collage px) */
+  .floor-wide,
+  .seam-tall,
+  .floor-tall {
+    position: absolute;
+    z-index: 0;
+    max-width: none;
+    pointer-events: none;
+  }
+  .floor-wide {
+    left: calc(var(--k) * 2048);
+    top: calc(var(--k) * 1302);
+    width: calc(var(--k) * 2914);
+    height: calc(var(--k) * 746);
+  }
+  .seam-tall,
+  .floor-tall {
+    display: none;
+  }
+
+  /* The collage, and the piece exactly over its own photo (where the build script found it) */
+  .scene {
+    width: calc(var(--k) * 2048);
+  }
+  .scene__picture {
+    width: 100%;
+    height: 100%;
+  }
+  .scene__piece {
+    position: absolute;
+    z-index: 1;
+    left: 33.29%;
+    top: 42.25%;
+    width: 59.42%;
+    aspect-ratio: 932 / 829;
+    transform-origin: 0 0;
+    rotate: 0.41deg;
+    /* the run's card stamps the same name on itself on click, so it morphs into this */
+    view-transition-name: artifact-hero;
+  }
+
+  /* The words, on the wall above the floor */
+  .text {
+    width: clamp(320px, 38vw, 620px);
+    padding: 9svh 0 0 8svh;
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    container-type: inline-size;
+  }
+  .words__title {
+    font-family: var(--font-futura);
+    font-size: min(clamp(2rem, 11cqi, 4.4rem), 8svh);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .words__sub {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .words__body {
+    max-width: 36ch;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  /* The photo in a black frame, standing on the floor against the wall */
+  .photo {
+    width: calc(var(--k) * 1500);
+  }
+  .frame {
+    position: absolute;
+    left: 50%;
+    bottom: 33svh;
+    width: 48svh;
+    aspect-ratio: 1125 / 1095;
+    translate: -50% 0;
+    padding: 2.4svh;
+    border: 0.9svh solid var(--ink);
+    background: #fff;
+    box-shadow: 0 2svh 3svh -1svh rgb(0 0 0 / 0.25);
+  }
+  .frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The fixed pills: white on the black wall, black on the white one; the bar is sage. */
+  :global(html:has(.inverno) :is(.back-link, .lang-toggle)) {
+    mix-blend-mode: normal;
+    background: #fff;
+    color: #141414;
+    box-shadow: 0 0 0 2px #141414;
+  }
+  :global(html:has(.inverno) .artifact__progress) {
+    background: #8fa375;
+  }
+
+  /* Portrait: the collage on top, and the rest of the page is its floor seen from above,
+     carried on below it; the words and the photo lie on it. */
+  @media (orientation: portrait) {
+    .inverno {
+      --k: calc(100vw / 2048);
+      flex-direction: column;
+      gap: 12vw;
+      height: auto;
+      padding: 0 0 16vw;
+    }
+    .s {
+      width: 100%;
+      height: auto;
+    }
+    .scene {
+      aspect-ratio: 1;
+    }
+    .floor-wide {
+      display: none;
+    }
+    /* below the collage: the seam, then the repeating lattice (its tile's origin is the
+       collage's top-left corner) */
+    .seam-tall {
+      display: block;
+      left: 0;
+      top: calc(var(--k) * 2048);
+      width: 100%;
+      height: calc(var(--k) * 1000);
+    }
+    .floor-tall {
+      display: block;
+      inset: calc(var(--k) * 3048) 0 0;
+      background: var(--tile) 0 calc(var(--k) * -3048) / calc(var(--k) * 4500) calc(var(--k) * 2250);
+    }
+    .text {
+      padding: 0 6vw;
+    }
+    .words {
+      padding: 10vw 7vw;
+      border: 2px solid var(--ink);
+      background: #fff;
+    }
+    .frame {
+      position: relative;
+      left: 0;
+      bottom: auto;
+      width: 80vw;
+      margin: 0 auto;
+      padding: 4vw;
+      border-width: 2vw;
+      translate: none;
+      box-shadow: 0 3vw 5vw -2vw rgb(0 0 0 / 0.3);
+    }
+  }
+</style>

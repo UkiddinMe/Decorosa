@@ -146,6 +146,13 @@ src/
                           the heads (ringed in chalk), the photo whole, then flowers,
                           leaves and a small frieze pill (ringed in sage); all on a
                           ground of the fowls' dotted plumage
+                          InvernoStory: the artist's collage (black wall, clock, drawn
+                          floor) with the live piece laid exactly over its table; the
+                          floor runs on right of the photo in its own perspective, under
+                          the skirting (the photo's top edge) until that sinks off the
+                          page (on portrait: below it, an SVG seam + repeating tile); the
+                          words on the white wall, the one photo framed; leaves blow
+                          across it all (leaves.ts)
     worlds/               One component per artifact aesthetic (Disco / Jungle / Desert);
                           pure scenery, the artifact page slots its hero + caption in
   scripts/                Client-side TS (see ANIMATIONS.md)
@@ -234,7 +241,8 @@ drawn from that piece's material: the tiger is black-and-white ink with the tige
 colours; the Llorona is the rough stone wall it was photographed against; the Drago is
 the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *Metto il becco* is a Mondrian of the colours
 painted inside its compartments, the text in the cream of its outside; *Gli attacchini*
-is the guinea fowls' dotted plumage, with details of its only photo zoomed in lenses.
+is the guinea fowls' dotted plumage, with details of its only photo zoomed in lenses;
+*Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves.
 
 ## Content model
 
@@ -342,8 +350,22 @@ For Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/�
 the files the artist renamed for the page, `Img<n>` (to webp) and `Vid.mov` (the drawers
 being opened, muted at 720px).
 For the Attacchini (`MY/2. Attacchini/…`): the photo and the ink drawing to webp, plus
-crops of the photo (`ATTACCHINI_CROPS`, enlarged 3x — the photo is small). Run it per story:
-`python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini`.
+crops of the photo (`ATTACCHINI_CROPS`, enlarged 3x — the photo is small).
+For Si sta come d'inverno (`MY/3. Si sta come d_inverno/…`): the collage
+(`Opera_senza_titolo.png`) with its pasted photo's cream square greyed to white around the
+table (the cut-out, registered on it by SIFT, keeps its colour; the script prints where it
+sits — the page's `.scene__piece` box), the photo, and the floor redrawn as one.
+The photo's tile grid as a homography — its grout lines (Hough) give the rows' and joints'
+vanishing points and spacings, refined by least squares — then, with all thin darks below
+the walls cleared (grout and drawn lines; the shadow stays), save the artist's left
+skirting: straight lines baked into `scene` off the table, carried on in `floor-wide` past
+its right edge until the right skirting sinks under the page (the script prints its box).
+The left skirting is carried on to the corner at her spacing and lean; the right one is the
+grid's top row, its joints at one lean; the floor's joints meet `JOINT_CALM` times further
+off than the photo's, so they lean less. `seam-tall` + the `floor-tall` tile (portrait,
+`TALL`): a lattice of slanted rows and brick joints, the redrawn lines at the collage's
+bottom edge bent into it over a seam. Run it per story:
+`python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come`.
 
 `scripts/build-artifact-motion.py` (by hand; Pillow + SciPy + OpenCV + scikit-image) runs
 *after* it, on the published cut-outs, so every layer shares its cut-out's pixel grid:
