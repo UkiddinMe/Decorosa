@@ -446,12 +446,20 @@ sprout; on `.is-hint-gone` the shaft erases tail first (dashoffset 0 → −1), 
 fold into the tip, the caption fades. It points at the drawn
 piece's top-left corner (computed at build time from the `meet` layout or the tiger's, set
 as `--work-hint-spot-*` in `--artifact-w` units). It sits in the card, outside the media, so it
-never rides the hero morph. A card plays it once per page visit, `HINT_SETTLE` (350ms, the
-swell is over) after an IntersectionObserver sees it 90% in view; `.is-hint-gone` follows
-`HINT_LIFE` (2s) later. Poses, first that fits (strokes and caption measured, 8px inside the
-screen, below the run's clipping top edge): dropping from the upper left, slid ≤24px;
-`data-hint-pose="top"`, turned 23° to drop straight down, slid as needed
-(`--work-hint-nudge-x`); from the upper left again, slid in over the piece (phone-wide pieces). The first click on any
+never rides the hero morph. A card plays it once per page visit, while an IntersectionObserver
+sees it 90% in view, once the row has been still for `HINT_SETTLE` (350ms, the swell has
+caught up) — never mid-scroll, where the placement would be measured for a spot the card is
+leaving; `.is-hint-gone` follows
+`HINT_LIFE` (2s) later. Never over the piece, the caption never over the arrow. Poses, first
+that fits (strokes and caption measured, 8px inside the screen, and 8px below the run's
+clipping top edge at the card's full ×1.2 swell, since the card may be scrolled to the centre
+while the hint is up): as drawn, dropping from the upper left, all of it left of the piece;
+`data-hint-pose="under"`, the caption (13px) under the arrow, ending below the tip (phones);
+both slide down the piece's left side to clear the top edge (`--work-hint-nudge-y`).
+`data-hint-pose="top"`, the box turned 40° about the tip to drop onto the corner from above,
+the caption right of the bow, all above the piece (the tiger on a phone), slid right along
+its top edge to stay on screen (`--work-hint-nudge-x`). If none fits, it waits: the card is
+retried each time the row settles. The first click on any
 artifact card sets localStorage `decorosa:hint-work-opened`: no more hints, later visits too.
 
 **Live pieces** (`ArtifactPiece.astro`, `motion.ts`, `pieces.ts`). Every artifact but the

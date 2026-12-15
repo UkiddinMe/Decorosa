@@ -116,12 +116,6 @@ const [cx, cy] = corner().map((n) => +n.toFixed(3));
     text-transform: uppercase;
     text-wrap: balance;
   }
-  /* too near the screen's side for that: turned to drop straight down (works.ts) */
-  .artifact-card[data-hint-pose='top'] {
-    --work-hint-r: 23deg;
-    --work-hint-off-x: 0px;
-    --work-hint-off-y: -4px;
-  }
   .artifact-card:hover .artifact-card__title {
     color: var(--accent);
   }
