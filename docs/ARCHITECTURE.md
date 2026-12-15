@@ -362,9 +362,9 @@ skirting: straight lines baked into `scene` off the table, carried on in `floor-
 its right edge until the right skirting sinks under the page (the script prints its box).
 The left skirting is carried on to the corner at her spacing and lean; the right one is the
 grid's top row, its joints at one lean; the floor's joints meet `JOINT_CALM` times further
-off than the photo's, so they lean less. `seam-tall` + the `floor-tall` tile (portrait,
-`TALL`): a lattice of slanted rows and brick joints, the redrawn lines at the collage's
-bottom edge bent into it over a seam. Run it per story:
+off than the photo's, so they lean less. `floor-tall` (portrait): the same lines below the
+collage, down to `TALL_BOTTOM`, tiles ever larger: its rows turn `ROW_CALM` times slower than the
+photo's, its joints as square to them as the photo's last (eased back by `JOINT_EASE` lower down; just below it they keep the photo's fan, turning over `JOINT_TURN`). Run it per story:
 `python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come`.
 
 `scripts/build-artifact-motion.py` (by hand; Pillow + SciPy + OpenCV + scikit-image) runs
