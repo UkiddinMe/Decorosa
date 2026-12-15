@@ -12,6 +12,8 @@ const FACE = '#b8c39e';
 const BACK = '#d6dcc4';
 /** sprite size (px), long side; drawn down from there */
 const SPRITE = 192;
+/** sprite height, as a share of its length: room for the widest leaf */
+const TALL = 0.7;
 /** one leaf per this many px² of screen, within bounds */
 const AREA_PER_LEAF = 42000;
 const MIN_LEAVES = 10;
@@ -41,9 +43,9 @@ function paintLeaf(shape: number): [HTMLCanvasElement, HTMLCanvasElement] {
   return [FACE, BACK].map((fill, side) => {
     const sprite = document.createElement('canvas');
     sprite.width = SPRITE;
-    sprite.height = SPRITE / 2;
+    sprite.height = SPRITE * TALL;
     const g = sprite.getContext('2d')!;
-    const mid = SPRITE / 4;
+    const mid = sprite.height / 2;
     const pad = 6;
     const tip = SPRITE - pad;
     // the outline: stalk end on the left, tip on the right, one side fuller than the other
@@ -56,11 +58,18 @@ function paintLeaf(shape: number): [HTMLCanvasElement, HTMLCanvasElement] {
     g.strokeStyle = INK;
     g.lineCap = 'round';
     g.lineJoin = 'round';
-    g.lineWidth = side ? 2.5 : 3.5;
-    g.stroke(outline);
-    // the stalk and the midrib
+    const edge = side ? 2.5 : 3.5;
+    // the stalk, the only line past the outline
+    g.lineWidth = edge;
     g.beginPath();
     g.moveTo(pad, mid + 2);
+    g.lineTo(pad + 10, mid);
+    g.stroke();
+    // midrib and veins, kept inside the outline
+    g.save();
+    g.clip(outline);
+    g.beginPath();
+    g.moveTo(pad + 10, mid);
     g.quadraticCurveTo(SPRITE * 0.5, mid - bend * width, tip - 8, mid + bend * width);
     g.stroke();
     // veins, sweeping towards the tip, a little uneven like the table's
@@ -76,6 +85,10 @@ function paintLeaf(shape: number): [HTMLCanvasElement, HTMLCanvasElement] {
         g.stroke();
       }
     }
+    g.restore();
+    // the outline last, over the vein ends
+    g.lineWidth = edge;
+    g.stroke(outline);
     return sprite;
   }) as [HTMLCanvasElement, HTMLCanvasElement];
 }
@@ -166,7 +179,7 @@ export function leafWind(viewport: HTMLElement, axis: Axis): () => void {
       const cos = Math.cos(l.angle) * dpr;
       const sin = Math.sin(l.angle) * dpr;
       ctx.setTransform(cos * fx, sin * fx, -sin, cos, sx * dpr, sy * dpr);
-      ctx.drawImage(sprite, -l.size / 2, -l.size / 4, l.size, l.size / 2);
+      ctx.drawImage(sprite, -l.size / 2, (-l.size * TALL) / 2, l.size, l.size * TALL);
     }
   }
 
