@@ -2,9 +2,9 @@
 // Si sta come d'inverno's detail page, told — like every story — as a sideways run of
 // full-height slices (a column on portrait screens). It opens on the artist's collage: the
 // black wall with its clock, the tile floor (redrawn as one, photo and drawing alike), the
-// table — the live piece, laid exactly over its own photo. The room then runs on: white wall, and the drawn floor carried on past
-// the collage's edge (right of it; below it on portrait screens, where the page is the floor
-// seen from above). Leaves blow across all of it, left to right (scripts/leaves.ts).
+// table — the live piece, laid exactly over its own photo. The room then runs on: white
+// wall, and the floor carried on past the collage's edge in its perspective (right of it;
+// below it on portrait screens, its tiles ever larger). Leaves blow across all of it, left to right (scripts/leaves.ts).
 // Assets: scripts/build-story-assets.py si-sta-come -> public/assets/stories/si-sta-come/.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
 import { sized } from '../../data/images';
@@ -25,9 +25,8 @@ const svg = (name: string) => withBase(`${dir}/${name}.svg`);
 
 <div class="inverno">
   <canvas class="leaves" data-leaves aria-hidden="true"></canvas>
-  <!-- the floor below the collage (portrait): its lines bent into a lattice, then the lattice -->
-  <img class="seam-tall" src={svg('seam-tall')} alt="" aria-hidden="true" />
-  <i class="floor-tall" aria-hidden="true" style={`--tile:url(${svg('floor-tall')})`}></i>
+  <!-- the floor below the collage (portrait), in its perspective -->
+  <i class="floor-tall" aria-hidden="true" style={`--floor:url(${svg('floor-tall')})`}></i>
 
   <!-- The collage, the screen's height; the table is the live piece -->
   <section class="s scene">
@@ -96,7 +95,6 @@ const svg = (name: string) => withBase(`${dir}/${name}.svg`);
   /* The floors, behind everything on them. Landscape: on from the collage's right edge, in
      the box the build script printed (collage px) */
   .floor-wide,
-  .seam-tall,
   .floor-tall {
     position: absolute;
     z-index: 0;
@@ -109,7 +107,6 @@ const svg = (name: string) => withBase(`${dir}/${name}.svg`);
     width: calc(var(--k) * 2914);
     height: calc(var(--k) * 746);
   }
-  .seam-tall,
   .floor-tall {
     display: none;
   }
@@ -219,19 +216,11 @@ const svg = (name: string) => withBase(`${dir}/${name}.svg`);
     .floor-wide {
       display: none;
     }
-    /* below the collage: the seam, then the repeating lattice (its tile's origin is the
-       collage's top-left corner) */
-    .seam-tall {
-      display: block;
-      left: 0;
-      top: calc(var(--k) * 2048);
-      width: 100%;
-      height: calc(var(--k) * 1000);
-    }
+    /* below the collage, the page's width */
     .floor-tall {
       display: block;
-      inset: calc(var(--k) * 3048) 0 0;
-      background: var(--tile) 0 calc(var(--k) * -3048) / calc(var(--k) * 4500) calc(var(--k) * 2250);
+      inset: calc(var(--k) * 2048) 0 0;
+      background: var(--floor) 0 0 / 100% auto no-repeat;
     }
     .text {
       padding: 0 6vw;
