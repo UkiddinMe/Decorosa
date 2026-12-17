@@ -8,7 +8,6 @@
 //  * eyes [data-eye] turn towards the pointer, as far as their `data-travel` allows;
 //  * the table's veins [data-draw] are wiped out, then drawn back in, along their time
 //    map, once per turn;
-//  * the water [data-trip] fades into a ripple that runs through every hue, held while live;
 //  * the thread [data-sway] sways all the time while on screen, more while live;
 //  * the flames [data-flames] take new roots, sizes and paces every turn, and burn out even
 //    if the turn ends first (`.is-burning`).
@@ -124,34 +123,6 @@ function draw(transfer: SVGFEComponentTransferElement): (on: boolean) => void {
   };
 }
 
-/** while live; faded in and out over FADE_MS */
-function trip(piece: Element, filter: SVGFilterElement): (on: boolean) => void {
-  const FADE_MS = 500;
-  const group = piece.querySelector<SVGGElement>('.m-trip')!;
-  const noise = filter.querySelector('feTurbulence')!;
-  const hue = filter.querySelector('feColorMatrix[type="hueRotate"]')!;
-  let on = false;
-  let k = 0;
-  let last = 0;
-  let frame = 0;
-  const step = (now: number): void => {
-    const dt = last ? now - last : 16;
-    last = now;
-    k = Math.min(1, Math.max(0, k + (on ? dt : -dt) / FADE_MS));
-    group.style.opacity = String(k);
-    // the noise drifts by breathing its two frequencies out of step; the hue turns once in 3s
-    noise.setAttribute('baseFrequency', `${0.012 + 0.005 * Math.sin(now / 900)} ${0.04 + 0.015 * Math.sin(now / 1300)}`);
-    hue.setAttribute('values', String((now * 0.12) % 360));
-    if (on || k > 0) frame = requestAnimationFrame(step);
-    else frame = last = 0;
-  };
-  cleanup.push(() => cancelAnimationFrame(frame));
-  return (v) => {
-    on = v;
-    frame ||= requestAnimationFrame(step);
-  };
-}
-
 /** the thread's bends (displacement scale, in the cut-out's px: the most a point moves is
     half of it), at rest and while live; eased between the two over ~0.6s */
 const SWAY_REST = 16;
@@ -249,9 +220,7 @@ function init(): void {
   for (const piece of document.querySelectorAll('svg.piece, .tiger')) {
     const moves: Array<(on: boolean) => void> = [];
     const transfer = piece.querySelector<SVGFEComponentTransferElement>('[data-draw]');
-    const water = piece.querySelector<SVGFilterElement>('[data-trip]');
     if (!still && transfer) moves.push(draw(transfer));
-    if (!still && water) moves.push(trip(piece, water));
     const thread = piece.querySelector<SVGFilterElement>('[data-sway]');
     if (!still && thread) moves.push(sway(piece, thread));
     const edges = Array.from(piece.querySelectorAll<SVGGElement>('[data-flames]'));

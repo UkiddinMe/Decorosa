@@ -283,7 +283,7 @@ cut-out until it gets an entry in `motion.ts`.
 **`src/data/motion.ts`** — per artifact id, the tree `ArtifactPiece` draws: the cut-out
 (`base`, or `crop`s of it), `layer`s from `build-artifact-motion.py`, and groups that
 `move` (a named CSS animation about an `origin`), follow the pointer (`eye`), `draw`,
-or `trip` (a layer warped and hue-cycled by a filter, clipped to a mask layer). All numbers are pixels of the cut-out. To animate another part: cut its layer (and
+`sway` or burn (`flames`). All numbers are pixels of the cut-out. To animate another part: cut its layer (and
 the patch behind it) in the script, re-run it, add the nodes here, and — for a new kind
 of move — a `m-<name>` rule + keyframes in `ArtifactPiece.astro`.
 
@@ -388,7 +388,7 @@ few cropped to the piece (`RICAMI_CROPS`).
 parts by colour rule inside hand-measured boxes (heads, hat, tail, irises, beak), flat
 patches of sampled colour for what they uncover, and for the leaf table the ink unmixed
 from the green, the top inpainted clean, and a time map (distance along the veins from the
-top's left tip); for the mangroves, the water band and its mask; for Ricami, the thread
+top's left tip); for Ricami, the thread
 (cut off the held spool and eye) and the rest, plus the two PNG displacement maps that
 bend it — per pixel, the bend of the nearest point of a hand-traced centreline. Re-cutting a cut-out means re-measuring this script's boxes.
 

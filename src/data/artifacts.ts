@@ -196,22 +196,6 @@ export const artifacts: Artifact[] = [
     },
   },
   {
-    id: 'mangrovie',
-    image: { w: 1188, h: 1125 },
-    world: 'jungle',
-    i18n: {
-      it: {
-        title: 'Le mangrovie',
-        subtitle: 'Lorem ipsum',
-        body: 'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum.',
-      },
-      en: {
-        title: 'Mangrovie',
-        subtitle: 'Lorem ipsum',
-        body: 'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum.',
-      },
-    },
-  },  {
     // A collection, not one piece: its card is the artist's drawing of a spool and needle;
     // its page (RicamiStory) shows the embroideries down a running stitch, one `chapters`
     // entry per work (its caption), in the order the story lays them out.
