@@ -9,6 +9,7 @@
 //  * the table's veins [data-draw] are wiped out, then drawn back in, along their time
 //    map, once per turn;
 //  * the water [data-trip] fades into a ripple that runs through every hue, held while live;
+//  * the thread [data-sway] sways all the time while on screen, more while live;
 //  * the flames [data-flames] take new roots, sizes and paces every turn, and burn out even
 //    if the turn ends first (`.is-burning`).
 // Lifecycle-safe for View-Transition navigation.
@@ -151,6 +152,38 @@ function trip(piece: Element, filter: SVGFilterElement): (on: boolean) => void {
   };
 }
 
+/** the thread's bends (displacement scale, in the cut-out's px: the most a point moves is
+    half of it), at rest and while live; eased between the two over ~0.6s */
+const SWAY_REST = 16;
+const SWAY_LIVE = 34;
+
+function sway(piece: Element, filter: SVGFilterElement): (on: boolean) => void {
+  const [bow, snake] = Array.from(filter.querySelectorAll('feDisplacementMap'));
+  let live = false;
+  let k = 0;
+  let frame = 0;
+  const step = (now: number): void => {
+    k += ((live ? 1 : 0) - k) * 0.06;
+    const amp = SWAY_REST + (SWAY_LIVE - SWAY_REST) * k;
+    // two periods that never line up, so it never quite repeats
+    bow.setAttribute('scale', (amp * (Math.sin(now / 1400) + 0.3 * Math.sin(now / 560 + 1))).toFixed(2));
+    snake.setAttribute('scale', (amp * 0.6 * Math.sin(now / 1900 + 2)).toFixed(2));
+    frame = requestAnimationFrame(step);
+  };
+  const seen = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame);
+    frame = entry.isIntersecting ? requestAnimationFrame(step) : 0;
+  });
+  seen.observe(piece);
+  cleanup.push(() => {
+    seen.disconnect();
+    cancelAnimationFrame(frame);
+  });
+  return (on) => {
+    live = on;
+  };
+}
+
 const between = (a: number, b: number): number => a + Math.random() * (b - a);
 
 /** re-rolls an edge's flames as each turn starts: a random few of them (the rest hidden),
@@ -219,6 +252,8 @@ function init(): void {
     const water = piece.querySelector<SVGFilterElement>('[data-trip]');
     if (!still && transfer) moves.push(draw(transfer));
     if (!still && water) moves.push(trip(piece, water));
+    const thread = piece.querySelector<SVGFilterElement>('[data-sway]');
+    if (!still && thread) moves.push(sway(piece, thread));
     const edges = Array.from(piece.querySelectorAll<SVGGElement>('[data-flames]'));
     if (!still && edges.length) moves.push(burn(piece, edges));
     drive(piece, moves);

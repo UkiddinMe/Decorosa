@@ -9,6 +9,8 @@
 //   eye    a group that turns towards the pointer, up to `travel` px each way
 //   draw   the veins of the table top, wiped out then drawn in along their time map once per turn
 //   trip   a layer warped and hue-cycled while live, clipped to a mask layer (the water)
+//   sway   a layer bent by two displacement `maps` (PNGs beside the layers), always gently,
+//          more while live (the thread)
 //   flames drawn flames licking off each `edge` (a root x, and the x they drift out to at a
 //          given y), `per` edge (a random count in that range), each `height` tall — re-rolled every turn (Flames.astro)
 // Every number is in the cut-out's pixels. Layer geometry: artifact-motion.json.
@@ -23,6 +25,7 @@ export type MotionNode =
   | { eye: [number, number]; travel: [number, number]; children: MotionNode[] }
   | { draw: { ink: string; time: string } }
   | { trip: { layer: string; mask: string } }
+  | { sway: { layer: string; maps: [string, string] } }
   | { flames: Flames };
 
 export type Flames = {
@@ -169,4 +172,8 @@ export const motion: Record<string, MotionNode[]> = {
 
   // the water ripples and runs through every hue, for as long as the pointer stays
   mangrovie: [{ base: true }, { trip: { layer: 'water', mask: 'water-mask' } }],
+
+  // the thread sways between the spool and the needle's eye, its loose end freest; under
+  // the rest of the drawing, so the spool and the eye hold it
+  ricami: [{ sway: { layer: 'thread', maps: ['sway-a', 'sway-b'] } }, layer('still')],
 };

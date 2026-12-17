@@ -1,6 +1,6 @@
 // DECOROSA — the single source of truth for the artist's artifacts ("MY" section).
 // They are shown as a finite lateral run on /opere (/en/works) and each one gets
-// its own horizontal-parallax detail page at /opere/<id> (/en/works/<id>).
+// its own detail page at /opere/<id> (/en/works/<id>) — sideways, or downwards for a collection.
 // Adding an artifact = append here + its cut-out at public/assets/artifacts/<id>.webp
 // (build-image-assets.py) + (only if it needs a new aesthetic) a worlds/* component
 // registered in ArtifactPage.
@@ -24,6 +24,11 @@ export interface Artifact {
    * in place of the card plate, opening its mouth while live (pieces.ts).
    */
   tiger?: boolean;
+  /**
+   * A collection of works rather than one piece: its page runs downwards on every screen
+   * (not sideways on landscape ones), to read as something other than a single work's.
+   */
+  collection?: boolean;
   /** intrinsic size of the cut-out (every artifact but the tiger has one) */
   image?: { w: number; h: number };
   /**
@@ -204,6 +209,48 @@ export const artifacts: Artifact[] = [
         title: 'Mangrovie',
         subtitle: 'Lorem ipsum',
         body: 'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum.',
+      },
+    },
+  },  {
+    // A collection, not one piece: its card is the artist's drawing of a spool and needle;
+    // its page (RicamiStory) shows the embroideries down a running stitch, one `chapters`
+    // entry per work (its caption), in the order the story lays them out.
+    id: 'ricami',
+    collection: true,
+    image: { w: 303, h: 850 },
+    world: 'jungle',
+    i18n: {
+      it: {
+        title: 'Ricami',
+        subtitle: 'Lorem ipsum',
+        body: 'Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime.',
+        chapters: [
+          { title: 'Lorem ipsum', body: 'Dolor sit amet' },
+          { title: 'Consectetur', body: 'Adipiscing elit' },
+          { title: 'Sed do eiusmod', body: 'Tempor incididunt' },
+          { title: 'Ut labore', body: 'Et dolore magna' },
+          { title: 'Aliqua enim', body: 'Ad minim veniam' },
+          { title: 'Quis nostrud', body: 'Exercitation ullamco' },
+          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
+          { title: 'Commodo', body: 'Consequat duis' },
+          { title: 'Aute irure', body: 'Dolor in reprehenderit' },
+        ],
+      },
+      en: {
+        title: 'Embroidery',
+        subtitle: 'Lorem ipsum',
+        body: 'Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime.',
+        chapters: [
+          { title: 'Lorem ipsum', body: 'Dolor sit amet' },
+          { title: 'Consectetur', body: 'Adipiscing elit' },
+          { title: 'Sed do eiusmod', body: 'Tempor incididunt' },
+          { title: 'Ut labore', body: 'Et dolore magna' },
+          { title: 'Aliqua enim', body: 'Ad minim veniam' },
+          { title: 'Quis nostrud', body: 'Exercitation ullamco' },
+          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
+          { title: 'Commodo', body: 'Consequat duis' },
+          { title: 'Aute irure', body: 'Dolor in reprehenderit' },
+        ],
       },
     },
   },

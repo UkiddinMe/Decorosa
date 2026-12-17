@@ -1,0 +1,416 @@
+---
+// Ricami's page: a collection, so it runs downwards on every screen (`collection` in
+// artifacts.ts) and reads as a gallery rather than one work's story. One plain ground, deep
+// navy, for the embroideries' colours to stand out on; the artist's spool and needle open it
+// (the live piece, its thread swaying) beside the title. Then the works, laid out on both
+// sides of the page at four sizes — the importance each is given — each coming in from its
+// own side as it rises into view and drifting at its own depth (`--pan`, artifact.ts). A
+// red running stitch is sewn from the needle's tip through every work, down the page, as it
+// is scrolled; a needle leads it (scripts/ricami.ts). Captions: `chapters`, in order.
+// Assets: scripts/build-story-assets.py ricami -> public/assets/stories/ricami/.
+import ArtifactPiece from '../works/ArtifactPiece.astro';
+import { sized } from '../../data/images';
+import type { Artifact } from '../../data/artifacts';
+
+interface Props {
+  artifact: Artifact;
+  lang: 'it' | 'en';
+}
+const { artifact, lang } = Astro.props;
+const txt = artifact.i18n[lang];
+const dir = '/assets/stories/ricami';
+
+type Size = 'xl' | 'l' | 'm' | 's';
+/**
+ * The works in page order: photo, its pixel size, how much it matters, and where it sits on
+ * a landscape page — left edge (`x`), top (`y`) and width (`w`), in units of a 100-unit-wide
+ * page (`--u`); the portrait layout is worked out from these below.
+ */
+const WORKS: { name: string; px: [number, number]; size: Size; x: number; y: number; w: number }[] = [
+  { name: 'monkey', px: [1332, 1800], size: 'xl', x: 5, y: 4, w: 44 },
+  { name: 'corva', px: [886, 886], size: 'l', x: 60, y: 16, w: 30 },
+  { name: 'mangroves', px: [1200, 1145], size: 'l', x: 61, y: 64, w: 31 },
+  { name: 'gorilla', px: [1396, 1800], size: 'xl', x: 8, y: 82, w: 42 },
+  { name: 'fish', px: [1125, 1420], size: 'm', x: 64, y: 116, w: 24 },
+  { name: 'leopard', px: [1800, 1129], size: 'xl', x: 13, y: 158, w: 74 },
+  { name: 'collar', px: [590, 940], size: 's', x: 6, y: 216, w: 17 },
+  { name: 'tarot', px: [677, 1038], size: 's', x: 75, y: 224, w: 18 },
+  { name: 'colours', px: [1248, 1800], size: 'xl', x: 29, y: 250, w: 43 },
+];
+/** room under each work for its caption, in units */
+const CAPTION = 7;
+const tall = (w: number, [pw, ph]: [number, number]) => (w * ph) / pw;
+const landscapeH = Math.max(...WORKS.map((p) => p.y + tall(p.w, p.px))) + CAPTION + 6;
+
+/** portrait (units = vw): each work at its size's width, on its landscape side — the
+    biggest bleeding off it; a work that fits beside the one before rises level with that
+    one's lower part, else it follows it */
+const PORTRAIT_W: Record<Size, number> = { xl: 90, l: 72, m: 58, s: 44 };
+const MARGIN = 5;
+const GAP = 20;
+let bottom = 8;
+let prev: { y: number; h: number; w: number; left: boolean } | null = null;
+const portrait = WORKS.map((p) => {
+  const w = PORTRAIT_W[p.size];
+  const left = p.x + p.w / 2 < 50;
+  const x = p.size === 'xl' ? (left ? 0 : 100 - w) : left ? MARGIN : 100 - MARGIN - w;
+  const h = tall(w, p.px);
+  const beside = prev && prev.left !== left && prev.w + w <= 100 - 2 * MARGIN;
+  const y = beside && prev ? prev.y + prev.h * 0.55 : bottom + GAP;
+  prev = { y, h, w, left };
+  bottom = Math.max(bottom, y + h);
+  return { x, y, w, left };
+});
+const portraitH = bottom + CAPTION + 10;
+
+const works = WORKS.map((p, i) => ({
+  ...p,
+  i,
+  left: p.x + p.w / 2 < 50,
+  m: portrait[i],
+  img: sized(`${dir}/${p.name}.webp`, p.px[0], p.px[1]),
+  sizes: `(orientation: portrait) ${portrait[i].w}vw, min(${p.w}vw, ${+(p.w * 1.75).toFixed(1)}svh)`,
+  chapter: txt.chapters?.[i],
+  num: String(i + 1).padStart(2, '0'),
+}));
+
+/** the title fills its column, whatever its length (Futura capitals ≈ 0.64em each) */
+const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.length * 0.64)).toFixed(2);
+---
+
+<div
+  class="ricami"
+  data-ricami
+  style={`--h:${landscapeH.toFixed(1)};--mh:${portraitH.toFixed(1)};--title:${fit(50, 15)};--m-title:${fit(86, 24)}`}
+>
+  <!-- the running stitch (scripts/ricami.ts draws its path through every work) -->
+  <svg class="stitch" data-stitch aria-hidden="true">
+    <defs>
+      <mask id="ricami-sewn" maskUnits="userSpaceOnUse">
+        <path class="stitch__sewn" data-stitch-sewn />
+      </mask>
+    </defs>
+    <path class="stitch__line" data-stitch-line mask="url(#ricami-sewn)" />
+    <!-- the needle leading it: drawn like the artist's, pointing along +x, its eye at 0 0 -->
+    <g class="stitch__needle" data-needle>
+      <path d="M-4 -4.6 C 10 -3.6, 34 -1.6, 58 0 C 34 1.6, 10 3.6, -4 4.6 C -9 4.4, -9 -4.4, -4 -4.6 Z" />
+      <ellipse cx="0.5" cy="0" rx="3.6" ry="1.3" />
+    </g>
+  </svg>
+
+  <header class="intro">
+    <div class="intro__piece" data-page-hero>
+      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+    </div>
+    <div class="intro__words">
+      <h1 class="intro__title">{txt.title}</h1>
+      {txt.subtitle && <p class="intro__sub">{txt.subtitle}</p>}
+      <p class="intro__body">{txt.body}</p>
+    </div>
+  </header>
+
+  <ol class="works">
+    {
+      works.map((p) => (
+        <li
+          class:list={['w', `w--${p.size}`, p.left ? 'w--left' : 'w--right', p.m.left ? 'w--m-left' : 'w--m-right']}
+          data-pan
+          data-work
+          style={[
+            `--x:${p.x}`,
+            `--y:${p.y}`,
+            `--w:${p.w}`,
+            `--mx:${p.m.x}`,
+            `--my:${p.m.y.toFixed(1)}`,
+            `--mw:${p.m.w}`,
+            `--ratio:${p.px[0]} / ${p.px[1]}`,
+          ].join(';')}
+        >
+          <figure class="w__in">
+            <img
+              {...p.img}
+              sizes={p.sizes}
+              alt={p.chapter?.title ?? txt.title}
+              loading={p.i < 2 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+            {p.chapter && (
+              <figcaption class="w__cap">
+                <span class="w__num">{p.num}</span>
+                <span class="w__title">{p.chapter.title}</span>
+                <span class="w__body">{p.chapter.body}</span>
+              </figcaption>
+            )}
+          </figure>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .ricami {
+    --navy: #131a2e;
+    --cream: #f3ead6;
+    --red: #e5331d;
+    /* one unit: a hundredth of the page's width, held to the screen's height on very wide
+       screens, so the biggest works still fit it */
+    --u: min(1vw, 1.75svh);
+
+    position: relative;
+    width: 100%;
+    color: var(--cream);
+    background: var(--navy);
+    overflow: hidden;
+  }
+
+  /* ---------- the stitch, under everything ---------- */
+  .stitch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .stitch__line {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: max(3px, calc(var(--u) * 0.32));
+    stroke-linecap: round;
+    stroke-dasharray: calc(var(--u) * 1.5) calc(var(--u) * 1.1);
+  }
+  /* the sewn stretch: written by ricami.ts as the dash offset of one dash as long as the path */
+  .stitch__sewn {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 40;
+  }
+  .stitch__needle {
+    fill: var(--cream);
+    stroke: #0b0f1c;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .stitch__needle ellipse {
+    fill: var(--navy);
+  }
+
+  /* ---------- the opening: the spool beside the title ---------- */
+  .intro {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: calc(var(--u) * 6);
+    max-width: calc(var(--u) * 100);
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 10svh calc(var(--u) * 10) 6svh calc(var(--u) * 8);
+  }
+  .intro__piece {
+    grid-column: 2;
+    grid-row: 1;
+    height: 78svh;
+    aspect-ratio: 303 / 850;
+    display: flex;
+    filter: drop-shadow(0 1.6svh 2.4svh rgb(0 0 0 / 0.45));
+    /* the run's card stamps the same name on itself on click, so it morphs into this */
+    view-transition-name: artifact-hero;
+  }
+  .intro__words {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 1.6);
+  }
+  .intro__title {
+    margin: 0;
+    font-family: var(--font-futura);
+    font-size: calc(var(--u) * var(--title));
+    line-height: 0.88;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .intro__sub {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .intro__body {
+    max-width: 40ch;
+    margin: 0;
+    font-size: var(--step-0);
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+
+  /* ---------- the works ---------- */
+  .works {
+    position: relative;
+    z-index: 1;
+    width: calc(var(--u) * 100);
+    height: calc(var(--u) * var(--h));
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+  .w {
+    /* how far (units) the work drifts as it crosses the screen: the big ones ride ahead of
+       the scroll, the small ones lag behind it — so they read as nearer and farther */
+    --drift: 0;
+    /* 1 just entering at the bottom, 0 once a quarter of the way up: it slides in from its side */
+    --enter: clamp(0, (var(--pan, 0) - 0.2) / 0.8, 1);
+
+    position: absolute;
+    left: calc(var(--u) * var(--x));
+    top: calc(var(--u) * var(--y));
+    width: calc(var(--u) * var(--w));
+  }
+  /* the side it comes in from: -1 left, 1 right */
+  .w--left {
+    --side: -1;
+  }
+  .w--right {
+    --side: 1;
+  }
+  .w--xl {
+    --drift: 5;
+    z-index: 1;
+  }
+  .w--l {
+    --drift: 2;
+    z-index: 2;
+  }
+  .w--m {
+    --drift: -5;
+    z-index: 3;
+  }
+  .w--s {
+    --drift: -9;
+    z-index: 3;
+  }
+  .w__in {
+    position: relative;
+    margin: 0;
+    translate: calc(var(--side) * var(--enter) * var(--u) * 26) calc(var(--pan, 0) * var(--drift) * var(--u));
+    rotate: calc(var(--side) * var(--enter) * 7deg);
+    opacity: calc(1 - var(--enter) * 0.85);
+    will-change: translate;
+  }
+  .w__in img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ratio);
+    box-shadow:
+      0 calc(var(--u) * 1.2) calc(var(--u) * 3) rgb(0 0 0 / 0.5),
+      0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+  /* the caption under the work, on the page's inner side */
+  .w__cap {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25em 0.8em;
+    padding-top: calc(var(--u) * 1.2);
+    font-size: var(--step--1);
+    line-height: 1.3;
+  }
+  .w--right .w__cap {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .w__num {
+    font-family: var(--font-futura);
+    color: var(--red);
+    letter-spacing: 0.06em;
+  }
+  .w__title {
+    font-family: var(--font-display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .w__body {
+    flex-basis: 100%;
+    opacity: 0.65;
+    font-style: italic;
+  }
+
+  /* The fixed pills: cream on the navy; the bar is the thread's red. */
+  :global(html:has(.ricami) :is(.back-link, .lang-toggle)) {
+    mix-blend-mode: normal;
+    background: #f3ead6;
+    color: #131a2e;
+    box-shadow: none;
+  }
+  :global(html:has(.ricami) .artifact__progress) {
+    background: #e5331d;
+  }
+
+  /* ---------- portrait: the same, in a column ---------- */
+  @media (orientation: portrait) {
+    .ricami {
+      --u: 1vw;
+    }
+    /* the words, then the spool under them on the right, its needle pointing on down */
+    .intro {
+      grid-template-columns: 1fr;
+      align-content: space-between;
+      gap: 4svh;
+      padding: 15svh 6vw 2svh;
+    }
+    .intro__title {
+      font-size: calc(var(--u) * var(--m-title));
+    }
+    .intro__piece {
+      grid-column: 1;
+      grid-row: 2;
+      justify-self: end;
+      height: min(52svh, 90vw);
+      margin-right: 8vw;
+    }
+    .intro__body {
+      font-size: var(--step--1);
+    }
+    .works {
+      height: calc(var(--u) * var(--mh));
+    }
+    .w {
+      left: calc(var(--u) * var(--mx));
+      top: calc(var(--u) * var(--my));
+      width: calc(var(--u) * var(--mw));
+    }
+    .w--m-left {
+      --side: -1;
+    }
+    .w--m-right {
+      --side: 1;
+    }
+    .w__in {
+      translate: calc(var(--side) * var(--enter) * var(--u) * 30) calc(var(--pan, 0) * var(--drift) * var(--u) * 0.6);
+    }
+    .w .w__cap {
+      justify-content: flex-start;
+      text-align: left;
+    }
+    .w--m-right .w__cap {
+      justify-content: flex-end;
+      text-align: right;
+    }
+    /* off the edge the biggest bleed past */
+    .w--xl .w__cap {
+      padding-inline: 5vw;
+    }
+  }
+</style>

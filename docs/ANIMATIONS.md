@@ -13,7 +13,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Works end-card dune (falling cherry) | `src/components/works/DuneScene.astro` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
-| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro` |
 
 **Reduced motion:** everything below is skipped when `prefers-reduced-motion` is on
@@ -523,6 +523,13 @@ poses open and fold. Per piece:
   clipped back to the water's own mask, so roots and outlines stay on top. `pieces.ts`
   runs it only while live: fades it in over 0.5s, breathes the noise's two
   frequencies out of step and turns the hue once every 3s; fades out after.
+- *Ricami* — `sway`: the drawing's thread (a `thread` layer under `still`, the rest of the
+  drawing, cut where the spool and the needle's eye hold it) goes through two chained
+  `feDisplacementMap`s, each fed a precomputed map (`sway-a`: a bow from spool to eye and
+  the loose end lifting; `sway-b`: an S-bend and the end curling — zero at the held points,
+  so the cuts never show; built 40px past the cut-out's sides and foot, and the filter
+  spans them — the `sway` box — so the thread swings out of it uncut). `pieces.ts` plays each map's `scale` on its own sines (1.4s +
+  0.56s, 1.9s), always while on screen, eased from 16 to 34 while live.
 
 All of it sits inside `prefers-reduced-motion: no-preference` (and `pieces.ts` bails out).
 
@@ -530,7 +537,8 @@ All of it sits inside `prefers-reduced-motion: no-preference` (and `pieces.ts` b
 sideways track: the artifact's story (or its world), then `NextWork`; a fixed orange bar
 along the bottom shows how far along it is (`--progress`). On portrait screens
 (`PORTRAIT` = `(orientation: portrait)`, same query in the components' CSS) the track is a
-column scrolled natively top-to-bottom: slices go full-width, wall slices stack their
+column scrolled natively top-to-bottom — so is a collection's page (`data-down`) on every
+screen, its `NextWork` and scroll hint laid out as on portrait: slices go full-width, wall slices stack their
 pictures over their own floor line, `--pan` motions run on the other axis, worlds are
 `220svh` tall with re-placed focals. `artifact.ts` picks the axis at init and re-inits
 when the orientation flips; every measure below follows it. It writes, per frame:
@@ -601,6 +609,15 @@ shows its back); scrolling passes them by but also stirs them along the page's a
 (`STIR`). One leaving the screen comes back in from the left. Count scales with screen
 area (10–34). Nothing under reduced motion. The table's own vein-drawing move is the
 piece's, as on its card.
+
+RicamiStory's moves: each work (`[data-pan]`) slides in from its side, tilted and faint,
+until a fifth of the way up the screen (`--enter`, from `--pan`), and drifts along the axis
+by `--pan` × its size's `--drift` — the big ones ahead of the scroll, the small behind it
+(×0.6 on portrait). The running stitch (`ricami.ts`): one Catmull-Rom path from the opening needle's tip through
+every work's centre (under them) and off the page's foot, rebuilt on resize; a mask's
+single dash, as long as the path, shows it down to 62% of the screen, and a small needle,
+turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
+place) and the stitch is shown whole, needle-less.
 
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past

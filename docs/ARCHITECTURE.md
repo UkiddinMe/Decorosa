@@ -153,6 +153,13 @@ src/
                           page (on portrait: below it, an SVG seam + repeating tile); the
                           words on the white wall, the one photo framed; leaves blow
                           across it all (leaves.ts)
+                          RicamiStory: a collection, so a gallery running downwards on
+                          every screen: plain deep navy, the live spool beside the title,
+                          then the embroideries on both sides at four sizes (their
+                          importance), sliding in from their side and drifting at their
+                          own depth; a red running stitch sewn from the needle through
+                          them all as it is scrolled (ricami.ts). On portrait one column,
+                          the small ones beside the one before where they fit
     worlds/               One component per artifact aesthetic (Disco / Jungle / Desert);
                           pure scenery, the artifact page slots its hero + caption in
   scripts/                Client-side TS (see ANIMATIONS.md)
@@ -163,6 +170,7 @@ src/
     showcase-return.ts    Hidden start pose of the showcase's return glide (BaseLayout)
     bio.ts  works.ts  artifact.ts    One controller per horizontal section
     drago.ts              The Drago page's dragon body (canvas), lantern swing, Susan spin
+    ricami.ts             The Ricami page's running stitch and the needle leading it
     pieces.ts             The pieces' `.is-live` switch (hover, or a touch cycle)
                           + scripted moves: eyes, drawn veins
     sized.ts              Points an SVG's pictures at the copy its drawn size needs
@@ -242,7 +250,9 @@ colours; the Llorona is the rough stone wall it was photographed against; the Dr
 the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *Metto il becco* is a Mondrian of the colours
 painted inside its compartments, the text in the cream of its outside; *Gli attacchini*
 is the guinea fowls' dotted plumage, with details of its only photo zoomed in lenses;
-*Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves.
+*Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves;
+*Ricami* (a collection: its page runs downwards on every screen, to set the collections
+apart from the single works) is a plain navy gallery sewn through by one red thread.
 
 ## Content model
 
@@ -259,7 +269,9 @@ name, `public/assets/artifacts/<id>.webp`), `image` (its intrinsic size), `world
 its detail scenery), an optional `available` flag (only flagged pieces make
 `availableArtifacts`, the list the dark-side page shows) and IT/EN `i18n`
 title/subtitle/body, plus optional `chapters` (the extra text blocks a story shows, in
-order). `title` is the one name used everywhere (works run, detail page, next-work link,
+order), and an optional `collection` flag (a set of works, not one: its page runs
+downwards on every screen — `.artifact--down` in ArtifactPage, `data-down` for
+artifact.ts, `down` on NextWork and ScrollHint). `title` is the one name used everywhere (works run, detail page, next-work link,
 dark-side list) — Italian noun titles carry their article, e.g. "Gli attacchini". `artifactPath(id, lang)` is the
 canonical URL builder — `routes.ts` derives its IT↔EN pairs from it. Adding an artifact =
 append an entry + its cut-out + (only for a new aesthetic) create a `worlds/*` component
@@ -322,7 +334,9 @@ slid right and down to centre the peak, with the word pasted back at its own mar
 The artifact cut-outs (`MY/2. …` to `MY/8. …`, folder number = run order) are the one
 job no colour rule can do — real rooms behind real furniture — so they go through a
 matting model (rembg's BiRefNet), with a hand-measured polygon patching back what it
-misses (the coat rack's white pillar on a white wall). Its numbers are tuned to *these* photos — re-tune, don't re-run blindly,
+misses (the coat rack's white pillar on a white wall). `9. Ricami`'s card is no shot but
+the artist's drawing (`Entrata.png`): the white round it flooded away from the border, kept
+as the ink's coverage; `build-image-assets.py ricami` remakes just that one. Its numbers are tuned to *these* photos — re-tune, don't re-run blindly,
 when the client sends replacements.
 
 `scripts/build-story-assets.py` (by hand; Pillow + SciPy + OpenCV + an ffmpeg with
@@ -365,14 +379,18 @@ grid's top row, its joints at one lean; the floor's joints meet `JOINT_CALM` tim
 off than the photo's, so they lean less. `floor-tall` (portrait): the same lines below the
 collage, down to `TALL_BOTTOM`, tiles ever larger: its rows turn `ROW_CALM` times slower than the
 photo's, its joints as square to them as the photo's last (eased back by `JOINT_EASE` lower down; just below it they keep the photo's fan, turning over `JOINT_TURN`). Run it per story:
-`python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come`.
+`python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come|ricami`.
+For Ricami (`MY/9. Ricami/ricami/…`): 9 of the 15 photos (no work twice) to webp, named for the page, a
+few cropped to the piece (`RICAMI_CROPS`).
 
 `scripts/build-artifact-motion.py` (by hand; Pillow + SciPy + OpenCV + scikit-image) runs
 *after* it, on the published cut-outs, so every layer shares its cut-out's pixel grid:
 parts by colour rule inside hand-measured boxes (heads, hat, tail, irises, beak), flat
 patches of sampled colour for what they uncover, and for the leaf table the ink unmixed
 from the green, the top inpainted clean, and a time map (distance along the veins from the
-top's left tip); for the mangroves, the water band and its mask. Re-cutting a cut-out means re-measuring this script's boxes.
+top's left tip); for the mangroves, the water band and its mask; for Ricami, the thread
+(cut off the held spool and eye) and the rest, plus the two PNG displacement maps that
+bend it — per pixel, the bend of the nearest point of a hand-traced centreline. Re-cutting a cut-out means re-measuring this script's boxes.
 
 **Every picture ships smaller copies — a rule for all new ones too.** The browser's own
 shrink of a big file breaks fine lines into dashes (the Llorona's roll-top slats) and a

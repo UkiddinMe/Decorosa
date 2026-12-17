@@ -1,5 +1,7 @@
-"""One-off: turn the raw shots in the sibling `Decorosa Data/` folder into web assets."""
+"""One-off: turn the raw shots in the sibling `Decorosa Data/` folder into web assets.
+`python scripts/build-image-assets.py ricami` remakes only the Ricami card (no model)."""
 import os
+import sys
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
@@ -146,6 +148,31 @@ def save(img, rel, **kw):
     img.save(p, 'WEBP', method=6, **kw)
     print(f'{rel}.webp  {img.size[0]}x{img.size[1]}  {os.path.getsize(p) / 1024:.0f} KB')
 
+
+def ricami():
+    """RICAMI — the ninth card is the artist's drawing, not a shot: a spool, its thread and
+    a needle, black ink on white. The white round the drawing goes (flooded in from the
+    border), kept as the ink's own coverage (1 - value: ink over white) so the lines stay
+    anti-aliased; the white enclosed by them — the spool, the thread — stays opaque.
+    Lossless: it is line art. Prints where the cut-out sits on the drawing, for `AT` in
+    build-artifact-motion.py."""
+    v = np.asarray(Image.open(os.path.join(DATA, 'MY', '9. Ricami', 'ricami', 'Entrata.png'))
+                   .convert('L')).astype(np.float32) / 255
+    lab, _ = ndimage.label(v > 0.5)
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    outside = np.isin(lab, edge[edge > 0])
+    alpha = np.where(outside, 1 - v, 1)
+    grey = np.where(outside, 0, v)
+    img = Image.fromarray((np.dstack([grey, grey, grey, alpha]) * 255).round().astype(np.uint8), 'RGBA')
+    box = img.getchannel('A').point(lambda p: 255 if p > 8 else 0).getbbox()
+    print(f'  ricami cut at {box[:2]} of the drawing')
+    save(img.crop(box), 'artifacts/ricami', lossless=True)
+
+
+if sys.argv[1:] == ['ricami']:
+    ricami()
+    image_sizes.build()
+    sys.exit()
 
 # SKY — the shared sky (--sky-bg in tokens.css), the whole of the owner's photo. The
 # original is small (587px wide) and grainy, so it is only Lanczos-upscaled 3x — enough
@@ -587,6 +614,8 @@ for folder, slug in RUN:
     k = min(1, 1200 / max(art.size))
     art = art.resize((round(art.width * k), round(art.height * k)), Image.LANCZOS)
     save(RETOUCH.get(slug, lambda img: img)(art), f'artifacts/{slug}', quality=88)
+
+ricami()
 
 # the smaller copies of every picture, remade from what was just written
 image_sizes.build()

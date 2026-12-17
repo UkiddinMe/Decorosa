@@ -1,13 +1,15 @@
 // Artifact detail page: the page develops to the right — vertical wheel becomes
-// horizontal scroll — or, on portrait screens (`PORTRAIT`), plainly downwards; every
+// horizontal scroll — or, on portrait screens (`PORTRAIT`) and for a collection
+// (`data-down`) on every screen, plainly downwards; every
 // measure below follows that axis, and turning the device re-inits on the other one. Worlds drift their [data-depth] layers; stories (stories/*) read
 // `--pan` ([data-pan], -1..1 as the slice crosses the screen), play their [data-play]
-// videos while on screen, and carry their [data-lamp] after the pointer; the Drago's street runs in drago.ts, the Inverno's leaves in leaves.ts. Every page ends on NextWork: scrolling (or dragging) on
+// videos while on screen, and carry their [data-lamp] after the pointer; the Drago's street runs in drago.ts, the Inverno's leaves in leaves.ts, the Ricami's stitch in ricami.ts. Every page ends on NextWork: scrolling (or dragging) on
 // past the end fills its bar and goes there. Lifecycle-safe for View-Transition navigation.
 import { navigate } from 'astro:transitions/client';
 import { prefersReduced } from './motion';
 import { dragoStreet } from './drago';
 import { leafWind } from './leaves';
+import { ricamiStitch } from './ricami';
 import {
   PORTRAIT,
   type Axis,
@@ -192,7 +194,7 @@ function init(): void {
   if (!viewport) return;
 
   const portrait = matchMedia(PORTRAIT);
-  const axis: Axis = portrait.matches ? 'y' : 'x';
+  const axis: Axis = portrait.matches || viewport.hasAttribute('data-down') ? 'y' : 'x';
   listen(portrait, 'change', () => {
     teardown();
     init();
@@ -217,6 +219,7 @@ function init(): void {
   lamps(viewport);
   cleanup.push(dragoStreet(viewport, axis));
   cleanup.push(leafWind(viewport, axis));
+  cleanup.push(ricamiStitch(viewport));
   nextWork(viewport, axis);
 }
 

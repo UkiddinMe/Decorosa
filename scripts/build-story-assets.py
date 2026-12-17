@@ -48,7 +48,11 @@ Si sta come d'inverno (`MY/3. Si sta come d_inverno/...`): the artist's collage 
     the box it goes in printed; below the
     collage (tall) a seam bending its lines into a lattice, then the lattice's tile.
 
-Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come` — then
+Ricami (`MY/9. Ricami/ricami/...`): a collection, so only photos — 9 of the 15 (the
+backpack's poster, and other shots of works already in: no work twice), named for the
+page; a few cropped to the piece (`RICAMI_CROPS`).
+
+Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come|ricami` — then
 the smaller copies of every picture are remade (image_sizes.py).
 """
 import os
@@ -85,6 +89,12 @@ TEASER_SKIP = range(6, 9)
 TEASER_STRIPES = 0
 
 
+def ricami() -> None:
+    for raw, name in RICAMI_PHOTOS.items():
+        img = load(RICAMI_SRC, raw)
+        save_webp(img.crop(RICAMI_CROPS[name]) if name in RICAMI_CROPS else img, name, quality=84)
+
+
 def ffmpeg() -> str:
     if os.environ.get('FFMPEG'):
         return os.environ['FFMPEG']
@@ -98,6 +108,29 @@ def ffmpeg() -> str:
 
 # the story being built: its published folder (set in main)
 OUT = ''
+
+
+RICAMI_SRC = os.path.join(DATA, 'MY', '9. Ricami', 'ricami')
+# raw name -> published name
+RICAMI_PHOTOS = {
+    'IMG_5165.jpeg': 'monkey',
+    'CC9BE229-A35E-4558-907B-0A6BA6C0430F_1_105_c.jpeg': 'corva',
+    'IMG_5337.jpeg': 'gorilla',
+    '211D0427-F14F-4B7C-8EA2-EA8C68EDF836_1_102_a.jpeg': 'mangroves',
+    'IMG_5333.jpeg': 'fish',
+    'IMG_4650.jpeg': 'leopard',
+    '2C4AD98F-60D1-404F-ACDB-868CE153C3CE_1_105_c.jpeg': 'collar',
+    '33C1F04F-9C92-468A-92E0-8F78D647F16F_1_105_c.jpeg': 'tarot',
+    'IMG_0882.jpeg': 'colours',
+}
+# (left, top, right, bottom) on the raw shot: the frame on its wall, the fish in its hoop,
+# the woven collar on the back it hangs down, the bag with its handles
+RICAMI_CROPS = {
+    'mangroves': (150, 455, 1350, 1600),
+    'fish': (0, 280, 1125, 1700),
+    'collar': (90, 60, 680, 1000),
+    'tarot': (0, 120, 677, 1158),
+}
 
 
 def save_webp(img: Image.Image, name: str, long_side: int = 1800, quality: int = 80) -> None:
@@ -687,6 +720,7 @@ if __name__ == '__main__':
         'becco': (becco_photos, becco_film),
         'attacchini': (attacchini,),
         'si-sta-come': (inverno,),
+        'ricami': (ricami,),
     }
     if story not in jobs:
         sys.exit(f'usage: build-story-assets.py {"|".join(jobs)}')

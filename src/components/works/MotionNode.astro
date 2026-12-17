@@ -4,6 +4,7 @@
 import Flames from './Flames.astro';
 import { cutPath, layerBox, type MotionNode } from '../../data/motion';
 import { sizedHref } from '../../data/images';
+import { withBase } from '../../data/routes';
 
 interface Props {
   node: MotionNode;
@@ -115,6 +116,34 @@ const children = 'children' in node ? node.children : [];
       <g class="m-trip" mask={`url(#${uid}-trip)`}>
         <image {...layer(node.trip.layer)} {...box(node.trip.layer)} filter={`url(#${uid}-trip-f)`} />
       </g>
+    </>
+  )
+}
+{
+  'sway' in node && (
+    <>
+      <!-- the bend of each map is played by pieces.ts, as its displacement's scale; the maps
+           (and so the filter) run past the cut-out, for the thread to swing out of it -->
+      <filter
+        id={`${uid}-sway`}
+        filterUnits="userSpaceOnUse"
+        primitiveUnits="userSpaceOnUse"
+        {...box('sway')}
+        color-interpolation-filters="sRGB"
+        data-sway
+      >
+        {node.sway.maps.map((map) => (
+          <feImage
+            href={withBase(`/assets/artifacts/motion/${id}-${map}.png`)}
+            {...box('sway')}
+            preserveAspectRatio="none"
+            result={map}
+          />
+        ))}
+        <feDisplacementMap in="SourceGraphic" in2={node.sway.maps[0]} scale="0" xChannelSelector="R" yChannelSelector="G" result="bent" />
+        <feDisplacementMap in="bent" in2={node.sway.maps[1]} scale="0" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <image {...layer(node.sway.layer)} {...box(node.sway.layer)} filter={`url(#${uid}-sway)`} />
     </>
   )
 }
