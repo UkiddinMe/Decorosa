@@ -1,6 +1,7 @@
 ---
 // Detail page of one artifact, developing to the right (downwards on portrait screens —
-// the `(orientation: portrait)` blocks here and in stories/worlds) and entered by the card flying in
+// the `(orientation: portrait)` blocks here and in stories/worlds — and, for a collection,
+// downwards on every screen: `.artifact--down`) and entered by the card flying in
 // from the "MY" run (view-transition-name: artifact-hero). An artifact with a story
 // component (stories/*) is told by it; the others still get a parallax world with their
 // hero + caption. Either way the page ends on the next artifact (NextWork).
@@ -13,7 +14,12 @@ import DesertWorld from '../worlds/DesertWorld.astro';
 import TigreStory from '../stories/TigreStory.astro';
 import LloronaStory from '../stories/LloronaStory.astro';
 import DragoStory from '../stories/DragoStory.astro';
+import BeccoStory from '../stories/BeccoStory.astro';
+import AttacchiniStory from '../stories/AttacchiniStory.astro';
+import InvernoStory from '../stories/InvernoStory.astro';
+import RicamiStory from '../stories/RicamiStory.astro';
 import NextWork from '../works/NextWork.astro';
+import ScrollHint from '../ScrollHint.astro';
 import type { Artifact } from '../../data/artifacts';
 import { t } from '../../data/i18n';
 
@@ -30,9 +36,24 @@ const stories: Partial<Record<string, typeof TigreStory>> = {
   'tigre-contro-tigre': TigreStory,
   llorona: LloronaStory,
   drago: DragoStory,
+  'metto-il-becco': BeccoStory,
+  attacchini: AttacchiniStory,
+  'si-sta-come': InvernoStory,
+  ricami: RicamiStory,
 };
+const down = !!artifact.collection;
 const Story = stories[artifact.id];
 const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';
+/** stories whose opening screen is dark in the scroll hint's corner (bottom-left), on
+    landscape / portrait: the hint is painted light there */
+const darkCorner: Partial<Record<string, { landscape?: true; portrait?: true }>> = {
+  'tigre-contro-tigre': { portrait: true },
+  drago: { landscape: true, portrait: true },
+  attacchini: { landscape: true, portrait: true },
+  ricami: { landscape: true, portrait: true },
+};
+const corner = darkCorner[artifact.id];
+const hintTone = (dark?: true) => (dark ? 'dark' : tone);
 ---
 
 <BaseLayout lang={lang} title={`${txt.title} — DECOROSA`}>
@@ -42,8 +63,8 @@ const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';
     tone={tone}
   />
 
-  <main class="artifact">
-    <div class="artifact__viewport" data-artifact tabindex="0" aria-label={txt.title}>
+  <main class:list={['artifact', { 'artifact--down': down }]}>
+    <div class="artifact__viewport" data-artifact data-down={down || undefined} tabindex="0" aria-label={txt.title}>
       <div class="artifact__track">
         {
           Story ? (
@@ -63,10 +84,11 @@ const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';
             </World>
           )
         }
-        <NextWork artifact={artifact} lang={lang} />
+        <NextWork artifact={artifact} lang={lang} down={down} />
       </div>
     </div>
     <span class="artifact__progress" data-progress aria-hidden="true"></span>
+    <ScrollHint tone={hintTone(corner?.landscape)} portraitTone={hintTone(corner?.portrait)} down={down} once />
   </main>
 
   <script>
@@ -120,6 +142,7 @@ const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';
 
 <style>
   .artifact {
+    position: relative;
     height: 100svh;
     overflow: hidden;
     background: var(--c-black);
@@ -152,6 +175,15 @@ const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';
       width: 100%;
       height: auto;
     }
+  }
+  .artifact--down .artifact__viewport {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .artifact--down .artifact__track {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
   }
   /* how far along the page is: --progress (0..1) is written by artifact.ts */
   .artifact__progress {

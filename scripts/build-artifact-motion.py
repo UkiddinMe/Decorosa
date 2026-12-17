@@ -22,7 +22,7 @@ from skimage.morphology import convex_hull_image
 
 import image_sizes
 
-ROOT = 'D:/MyStuff/Websites/Decorosa'
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ART = os.path.join(ROOT, 'public/assets/artifacts')
 OUT = os.path.join(ART, 'motion')
 GEOMETRY = {}
@@ -330,28 +330,82 @@ patch(slug, 'head-hole', a, ndimage.binary_dilation(head, iterations=1) & (rows 
 part(slug, 'plates', a, plates, 0.5)
 
 # ---------------------------------------------------------------------------------------
-# MANGROVIE — the purple water ripples and shifts hue. Two layers: `water`, the band with
-# the roots standing in it painted over with their nearest water, and `water-mask`, the water alone, which clips the warped
-# band back so the roots and their outlines stay on top. The water is a dull violet:
-# blue over green and level with red, off the black outlines, below the line the band starts on.
-print('mangrovie')
-slug = 'mangrovie'
+# RICAMI — the thread sways between the spool and the needle's eye, its loose end swinging
+# freest. `thread` is the drawing's thread (both its lines and the white between), cut off
+# where it meets the spool and inside the eye (those stay put on `still`, the rest of the
+# drawing, which is laid over it). The page warps it by two displacement maps, each a
+# shape the thread can bend into, played out of step (MotionNode, pieces.ts): `sway-a`
+# bows the run from spool to eye and lifts the loose end, `sway-b` snakes the run and
+# curls the end. Each map holds, per pixel, the bend of the nearest point of the thread's
+# centreline, across it (R = x, G = y, 0.5 = still; B unused). PNG: they are data, read
+# as is (no sized copies).
+print('ricami')
+slug = 'ricami'
 a = load(slug)
-rows, cols = np.ogrid[:a.shape[0], :a.shape[1]]
-rgb = a[..., :3]
-water = (rgb[..., 2] > rgb[..., 1] + 8) & (rgb[..., 2] > rgb[..., 0] - 3) & (rgb.max(2) > 60) & (rows > 690)
-water = biggest(ndimage.binary_opening(water, np.ones((3, 3))))
-# (two pixels wider than the water, so its blend into the outlines and the cream goes too)
-wide = ndimage.binary_dilation(water, iterations=2)
-# the band runs on past the mask by the ripple's reach (scale 22 in MotionNode: 11px each
-# way), so the warp never pulls in a transparent edge
-band = ndimage.binary_dilation(ndimage.binary_fill_holes(ndimage.binary_closing(wide, np.ones((25, 25)))), iterations=12)
-_, (gy, gx) = ndimage.distance_transform_edt(~water, return_indices=True)
-filled = cv2.GaussianBlur(np.ascontiguousarray(rgb[gy, gx]), (0, 0), 1.5)
-layer(slug, 'water', np.where(water[..., None], rgb, filled), soft(band, 0.6))
-layer(slug, 'water-mask', 255, soft(wide, 0.6) * a[..., 3] / 255)
+H, W = a.shape[:2]
+AT = (40, 4)  # where the cut-out sits on the drawing (build-image-assets.py prints it)
+# the centreline, in the drawing's pixels (near enough: it only says which bend a pixel
+# takes): from the spool to the eye, then on to the loose end
+RUN = [(257, 205), (275, 215), (290, 235), (300, 260), (310, 285), (315, 310), (320, 350),
+       (318, 400), (321, 450), (328, 480), (334, 510), (333, 550), (325, 580), (312, 605),
+       (295, 630), (278, 650), (255, 668), (235, 677), (218, 680)]
+END = [(218, 680), (200, 674), (178, 668), (160, 668), (145, 678), (130, 700), (115, 718),
+       (95, 730), (75, 735), (58, 745), (48, 760), (43, 772)]
 
-with open(os.path.join(ROOT, 'src/data/artifact-motion.json'), 'w') as f:
+
+def resample(points):
+    """The polyline at 1px steps: points, unit normals, arc length (from its first point)."""
+    p = np.float32(points) - AT
+    seg = np.hypot(*np.diff(p, axis=0).T)
+    s = np.concatenate([[0], np.cumsum(seg)])
+    t = np.arange(0, s[-1], 1.0)
+    xy = np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], 1)
+    d = np.gradient(ndimage.gaussian_filter1d(xy, 6, axis=0, mode='nearest'), axis=0)
+    d /= np.hypot(*d.T)[:, None]
+    return xy, np.stack([-d[:, 1], d[:, 0]], 1), t
+
+
+run, run_n, run_s = resample(RUN)
+end, end_n, end_s = resample(END)
+L1, L2 = run_s[-1], end_s[-1]
+u, v = run_s / L1, end_s / L2
+# the bends, zero where the thread is held (the spool, the eye), so the cuts never show
+bend_a = np.concatenate([np.sin(np.pi * u) ** 2, v ** 2])
+bend_b = np.concatenate([np.sin(2 * np.pi * u) * np.sin(np.pi * u), v ** 2 * np.cos(np.pi * v)])
+line = np.concatenate([run, end])
+normal = np.concatenate([run_n, end_n])
+
+# the maps run PAD px past the cut-out's sides and foot, so the thread can swing out of it
+# (it touches the right edge at rest); MotionNode spans the filter over them (`sway` box)
+PAD = 40
+rows, cols = np.mgrid[:H + PAD, -PAD:W + PAD]
+# nearest centreline point of every pixel
+dist = np.full(rows.shape, np.inf, np.float32)
+idx = np.zeros(rows.shape, np.int32)
+for i, (x, y) in enumerate(line):
+    d = (cols - x) ** 2 + (rows - y) ** 2
+    closer = d < dist
+    dist[closer], idx[closer] = d[closer], i
+
+held = (poly(a.shape, (0, 0), (263 - AT[0], 0), (263 - AT[0], 420 - AT[1]), (0, 420 - AT[1]))
+        | poly(a.shape, *[(x - AT[0], y - AT[1]) for x, y in
+                          [(197, 650), (236, 650), (237, 700), (201, 709), (194, 690)]]))
+# the thread: what of the drawing is joined to it once the held parts are taken away
+ink = (a[..., 3] > 0) & ~held
+lab, _ = ndimage.label(ink, np.ones((3, 3)))
+thread = np.isin(lab, [lab[y - AT[1], x - AT[0]] for x, y in ((321, 450), (95, 730))])
+layer(slug, 'thread', a[..., :3], thread * a[..., 3] / 255, lossless=True)
+layer(slug, 'still', a[..., :3], ~thread * a[..., 3] / 255, lossless=True)
+
+# the maps cover the whole filter region: off them, a displacement map reads as a full pull
+for name, bend in (('sway-a', bend_a), ('sway-b', bend_b)):
+    vec = normal[idx] * bend[idx][..., None]
+    rgb = np.dstack([0.5 + 0.5 * vec, np.full(rows.shape, 0.5)])
+    Image.fromarray((rgb * 255).round().astype(np.uint8), 'RGB').save(os.path.join(OUT, f'{slug}-{name}.png'))
+    print(f'  {slug}-{name}.png')
+GEOMETRY[slug]['sway'] = [-PAD, 0, W + 2 * PAD, H + PAD]
+
+with open(os.path.join(ROOT, 'src/data/artifact-motion.json'), 'w', newline='\n') as f:
     json.dump(GEOMETRY, f, indent=1)
 print('geometry -> src/data/artifact-motion.json')
 

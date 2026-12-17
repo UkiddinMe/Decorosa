@@ -13,8 +13,10 @@ import { t } from '../../data/i18n';
 interface Props {
   artifact: Artifact;
   lang: 'it' | 'en';
+  /** closes a page that runs downwards on every screen: laid out as on portrait ones */
+  down?: boolean;
 }
-const { artifact, lang } = Astro.props;
+const { artifact, lang, down = false } = Astro.props;
 const dict = t(lang);
 const next = artifacts[(artifacts.indexOf(artifact) + 1) % artifacts.length];
 const art = next.tiger ? tigerArt.image : next.image && { src: artifactImage(next), ...next.image };
@@ -24,7 +26,7 @@ const art = next.tiger ? tigerArt.image : next.image && { src: artifactImage(nex
 const img = art && (({ width, height, ...rest }) => rest)(sized(art.src, art.w, art.h));
 ---
 
-<a class="next-work" href={withBase(artifactPath(next.id, lang))} data-next>
+<a class:list={['next-work', { 'next-work--down': down }]} href={withBase(artifactPath(next.id, lang))} data-next>
   <span class="next-work__label">{dict.artifact.next}</span>
   <span class="next-work__media" data-next-media>
     {
@@ -126,5 +128,10 @@ const img = art && (({ width, height, ...rest }) => rest)(sized(art.src, art.w, 
     .next-work__media {
       width: min(62vw, 36svh);
     }
+  }
+  .next-work--down {
+    width: 100%;
+    height: auto;
+    min-height: 70svh;
   }
 </style>

@@ -11,6 +11,7 @@ export const routePairs: RoutePair[] = [
   { it: '/', en: '/en' },
   { it: '/showcase', en: '/en/showcase' },
   { it: '/contatti', en: '/en/contact' },
+  { it: '/privacy', en: '/en/privacy' },
   { it: '/bio', en: '/en/bio' },
   { it: '/opere', en: '/en/works' },
   { it: '/mosaico', en: '/en/mosaic' },

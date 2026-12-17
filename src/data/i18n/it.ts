@@ -27,12 +27,21 @@ export type Dict = {
       sent: string;
       error: string;
       fallback: string;
+      /** the link to the privacy notice, under the submit button */
+      privacy: string;
     };
   };
+  /** the privacy notice page: titled sections, one paragraph each */
+  privacy: { heading: string; sections: { title: string; body: string }[] };
   /** small line under each showcase panel title, keyed by panel id (panels.ts) */
-  showcase: { subtitles: { bio: string; works: string; 'dark-side': string } };
-  bio: { heading: string; hint: string };
-  works: { heading: string; tiles: string; backToShowcase: string };
+  /** hint: the caption on the arrows that point at the panels; descend: the coiled
+      arrow's caption, bottom-right */
+  showcase: { hint: string; descend: string; subtitles: { bio: string; works: string; 'dark-side': string } };
+  bio: { heading: string };
+  /** the caption on the lateral runs' arrow (bio, works) */
+  scrollHint: string;
+  /** hint: the caption on the cards' "click" arrows */
+  works: { heading: string; tiles: string; backToShowcase: string; hint: string };
   /** an artifact's detail page: the link to the next one that closes it */
   artifact: { next: string; keepScrolling: string };
   tiles: { heading: string };
@@ -80,9 +89,41 @@ export const it: Dict = {
       sent: 'Messaggio inviato. Ti rispondo presto!',
       error: 'Invio non riuscito. Riprova o scrivimi direttamente a ciao@decorosa.art.',
       fallback: 'Apro il tuo programma di posta…',
+      privacy: 'Informativa privacy',
     },
   },
+  privacy: {
+    heading: 'Informativa privacy',
+    sections: [
+      {
+        title: 'Lorem ipsum',
+        body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+      },
+      {
+        title: 'Dolor sit amet',
+        body: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+      },
+      {
+        title: 'Consectetur adipiscing',
+        body: 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.',
+      },
+      {
+        title: 'Sed do eiusmod',
+        body: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.',
+      },
+      {
+        title: 'Tempor incididunt',
+        body: 'Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.',
+      },
+      {
+        title: 'Ut labore',
+        body: 'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident.',
+      },
+    ],
+  },
   showcase: {
+    hint: 'clicca',
+    descend: 'scendi dalle nuvole',
     subtitles: {
       bio: 'Chi sono e le cose che ho fatto',
       works: 'Quello che creo',
@@ -91,12 +132,13 @@ export const it: Dict = {
   },
   bio: {
     heading: 'I AM',
-    hint: 'Scorri lateralmente',
   },
+  scrollHint: 'scorri lateralmente',
   works: {
     heading: 'MY',
     tiles: 'Ne vuoi ancora?',
     backToShowcase: 'Torna al menù',
+    hint: 'clicca',
   },
   artifact: {
     next: 'Prossima opera',

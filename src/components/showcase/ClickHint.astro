@@ -1,0 +1,255 @@
+---
+// The "click me" arrow at a showcase panel's top-left corner: a spray-painted curl (same
+// paint as the bio ruler's ticks) that loops once clockwise and points at the panel.
+// Drawn three times with slightly different hands and paint (FRAMES, each its own
+// SprayFilter seed — the filters live in Scene.astro), and the frames are swapped like a
+// flipbook so the line boils. Revealed by showcase.ts (.is-hinted on the card) and taken
+// away a few seconds later (.is-hint-gone); the drawing itself is CSS (see ANIMATIONS.md).
+// showcase.ts picks where it goes (top-left, bottom-right turned 180°, or above / below
+// the panel turned to point down / up): data-hint-pose on the card, and the spot it points
+// at as --hint-spot-*. The caption is turned back each time, so it always reads upright.
+import { mulberry32 } from '../../data/random';
+
+interface Props {
+  label: string;
+  seed: number;
+}
+const { label, seed } = Astro.props;
+
+const FRAMES = 3;
+/** where every frame's tip lands (viewBox units = scene px) — the SVG is placed by it */
+const TIP = { x: 100, y: 84 };
+
+type Pt = [number, number];
+const f = (n: number) => +n.toFixed(1);
+const at = ([x, y]: Pt) => `${f(x)} ${f(y)}`;
+
+function frame(rand: () => number) {
+  const j = (a: number) => (rand() - 0.5) * 2 * a;
+  const deg = Math.PI / 180;
+  // the curl: from a dot inside the loop, clockwise (+angle, y down), widening as it
+  // goes so its last stretch passes outside its start and leaves at the top-right
+  const from = -8 + j(5);
+  const to = 312 + j(4);
+  const [r0, r1] = [16 + j(1), 29 + j(1.2)];
+  const [p1, p2] = [rand() * 6.3, rand() * 6.3];
+  const pts: Pt[] = [];
+  const N = 44;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const a = (from + (to - from) * t) * deg;
+    const r = r0 + (r1 - r0) * t ** 0.8 + 1.1 * Math.sin(2 * a + p1) + 0.7 * Math.sin(3 * a + p2);
+    pts.push([r * Math.cos(a), r * Math.sin(a)]);
+  }
+  // the tail: on along the curl's last heading, bending a little toward the panel
+  const [ax, ay] = pts[N - 1];
+  const [bx, by] = pts[N];
+  const len = Math.hypot(bx - ax, by - ay);
+  const dir: Pt = [(bx - ax) / len, (by - ay) / len];
+  const tail = 44 + j(2.5);
+  const bend = 4 + j(2);
+  const ctrl: Pt = [bx + dir[0] * tail * 0.5 - dir[1] * bend, by + dir[1] * tail * 0.5 + dir[0] * bend];
+  const tipRaw: Pt = [bx + dir[0] * tail, by + dir[1] * tail];
+  // shift the whole frame so its tip sits on TIP (± a hair: the tip boils too)
+  const dx = TIP.x + j(0.8) - tipRaw[0];
+  const dy = TIP.y + j(0.8) - tipRaw[1];
+  const move = ([x, y]: Pt): Pt => [x + dx, y + dy];
+  const tip = move(tipRaw);
+  const curl = 'M' + pts.map((p) => at(move(p))).join('L') + `Q${at(move(ctrl))} ${at(tip)}`;
+  // the head: two short strokes back from the tip, either side of its heading
+  const hx = tip[0] - move(ctrl)[0];
+  const hy = tip[1] - move(ctrl)[1];
+  const h = Math.atan2(hy, hx);
+  const barb = (side: number) => {
+    const a = h + side * (148 + j(7)) * deg;
+    const l = 12 + j(1.5);
+    return `M${at(tip)}L${at([tip[0] + l * Math.cos(a), tip[1] + l * Math.sin(a)])}`;
+  };
+  return {
+    dot: move(pts[0]),
+    curl,
+    barbs: [barb(1), barb(-1)],
+    // the caption sits over the loop's top-left, hand-tilted
+    text: { x: f(dx - 14 + j(1)), y: f(dy - 30 + j(1)), rot: f(-10 + j(1.6)) },
+  };
+}
+
+const rand = mulberry32(seed);
+const frames = Array.from({ length: FRAMES }, () => frame(rand));
+---
+
+<svg
+  class="hint"
+  viewBox={`0 0 ${TIP.x} ${TIP.y}`}
+  style={`--tip-x:${TIP.x}px;--tip-y:${TIP.y}px`}
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    frames.map((fr, i) => (
+      <g class="hint__frame" style={`--i:${i}`}>
+        <g filter={`url(#hint-spray-${i})`}>
+          <circle class="hint__dot" cx={f(fr.dot[0])} cy={f(fr.dot[1])} r="3" />
+          <path class="hint__line hint__curl" d={fr.curl} pathLength="1" />
+          {fr.barbs.map((d) => (
+            <path class="hint__line hint__barb" d={d} pathLength="1" />
+          ))}
+        </g>
+        {/* left out of the paint, which would make it unreadable: it boils by its tilt alone */}
+        <text
+          class="hint__label"
+          x={fr.text.x}
+          y={fr.text.y}
+          style={`transform-origin:${fr.text.x}px ${fr.text.y}px;rotate:calc(${fr.text.rot}deg - var(--hint-r, 0deg))`}
+        >
+          {label}
+        </text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  /* Placed by its tip: showcase.ts sets --hint-spot-x/y (% of the panel's box), the spot
+     the arrow points at, and --hint-off-x/y, where the tip stops short of it (back along
+     its heading); the box turns by --hint-r about the tip. viewBox units are scene px, so
+     perspective grows it with the panel. */
+  .hint {
+    position: absolute;
+    left: calc(var(--hint-spot-x, 6%) - var(--tip-x) + var(--hint-off-x, -14px));
+    top: calc(var(--hint-spot-y, 6%) - var(--tip-y) + var(--hint-off-y, -14px));
+    rotate: var(--hint-r, 0deg);
+    transform-origin: 100% 100%;
+    width: var(--tip-x);
+    height: var(--tip-y);
+    max-width: none; /* the global svg cap would squeeze it to the panel's width */
+    overflow: visible;
+    pointer-events: none;
+    /* hidden at a hair above 0, on its own layer, so Chrome keeps the spray filters
+       painted and ready: from a true 0 it can flash the filters' region edges as lines
+       on the frame the hint first shows */
+    opacity: 0.001;
+    will-change: opacity;
+    transition: opacity 0.45s ease;
+  }
+  :global(.card.is-hinted) .hint {
+    opacity: 1;
+    transition: none;
+  }
+  /* Turned 180° (bottom-right) the caption, counter-turned about its anchor, would run
+     back over the loop: it runs rightward instead, a little lower (in the turned box). */
+  :global(.card[data-hint-pose='br']) .hint__label {
+    translate: 0 -12px;
+    text-anchor: start;
+  }
+  /* Below (turned −132°) it would graze the curl's end: 12px left, 5px down on screen,
+     written in the turned box's axes. */
+  :global(.card[data-hint-pose='bottom']) .hint__label {
+    translate: 4.3px -12.3px;
+  }
+  /* Above (turned 48°) likewise: 6px left, 8px up on screen. */
+  :global(.card[data-hint-pose='top']) .hint__label {
+    translate: -10px -0.9px;
+  }
+  .hint__dot {
+    fill: var(--c-black);
+    scale: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    /* reset only once the fade-out is over */
+    transition: scale 0s linear 0.45s;
+  }
+  .hint__line {
+    fill: none;
+    stroke: var(--c-black);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0s linear 0.45s,
+      opacity 0s linear 0.45s;
+  }
+  .hint__barb {
+    stroke-width: 4;
+  }
+  /* Permanent Marker: the hand that would hold the spray can */
+  .hint__label {
+    text-anchor: end;
+    font-family: 'Permanent Marker', var(--font-display);
+    font-size: 17px;
+    fill: var(--c-black);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  @media (max-width: 640px) {
+    /* the scene shrinks (--scene-scale), the caption less so */
+    .hint__label {
+      font-size: 21px;
+    }
+  }
+  /* The reveal: the dot lands, the line grows out of it round the loop, the two barbs
+     sprout from the tip, then the caption. */
+  :global(.card.is-hinted) .hint__dot {
+    scale: 1;
+    transition: scale 0.18s var(--ease-out);
+  }
+  :global(.card.is-hinted) .hint__curl {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset 0.85s cubic-bezier(0.45, 0, 0.3, 1) 0.12s,
+      opacity 0s linear 0.12s;
+  }
+  :global(.card.is-hinted) .hint__barb {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset 0.22s ease-out 0.95s,
+      opacity 0s linear 0.95s;
+  }
+  :global(.card.is-hinted) .hint__label {
+    opacity: 1;
+    transition: opacity 0.4s ease 1.1s;
+  }
+  /* The exit, from the end of the tail back: the barbs fold into the tip, the curl winds
+     back into its dot (dashoffset 0 → 1 hides from the path's end), the dot goes; the
+     caption just fades. Each part is hidden outright once spent, so no round cap lingers. */
+  :global(.card.is-hinted.is-hint-gone) .hint__barb {
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0.2s ease-in,
+      opacity 0s linear 0.2s;
+  }
+  :global(.card.is-hinted.is-hint-gone) .hint__curl {
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0.8s cubic-bezier(0.45, 0, 0.3, 1) 0.18s,
+      opacity 0s linear 0.98s;
+  }
+  :global(.card.is-hinted.is-hint-gone) .hint__dot {
+    scale: 0;
+    transition: scale 0.18s ease-in 0.95s;
+  }
+  :global(.card.is-hinted.is-hint-gone) .hint__label {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  /* The flipbook: one frame on show at a time, held (not blended) — about 7 a second. */
+  .hint__frame {
+    animation: hint-boil 0.42s steps(1, end) infinite;
+    animation-delay: calc(var(--i) * -0.14s);
+  }
+  @keyframes hint-boil {
+    0% {
+      opacity: 1;
+    }
+    33.333% {
+      opacity: 0;
+    }
+  }
+</style>

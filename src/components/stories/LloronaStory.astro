@@ -41,6 +41,8 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
   <section class="s hero">
     <LloronaDrip x={12} y={8} len={34} delay={1.5} seed={11} flat />
     <LloronaDrip x={81} y={4} len={46} delay={6.5} seed={23} flat />
+    <LloronaDrip x={94} y={36} len={26} delay={3.5} seed={29} flat />
+    <LloronaDrip x={2} y={52} len={20} delay={9} seed={31} flat />
     <div class="hero__piece" data-page-hero>
       {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
     </div>
@@ -60,25 +62,11 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     <figure class="niche arch grand" style="--ratio: 1539 / 1800">
       <img {...photo('snake', 1539, 1800)} sizes="(orientation: portrait) 84vw, 65svh" alt={alt} loading="lazy" />
     </figure>
-    <div class="col">
-      <figure class="niche square" data-pan>
-        <img {...photo('side', 1350, 1800)} sizes="(orientation: portrait) 44vw, 32svh" alt={alt} loading="lazy" />
-      </figure>
-      <figure class="niche square" data-pan>
-        <img {...photo('drawers', 1350, 1800)} sizes="(orientation: portrait) 44vw, 32svh" alt={alt} loading="lazy" />
-      </figure>
+    <div class="seam" aria-hidden="true">
+      <LloronaDrip x={0} y={10} len={44} delay={2} seed={37} sway={1.8} pace={2.2} />
+      <LloronaDrip x={0} y={70} len={22} delay={10} seed={39} sway={1.8} pace={2.2} />
     </div>
-    <div class="seam" aria-hidden="true"><LloronaDrip x={0} y={10} len={44} delay={2} seed={37} sway={1.8} pace={2.2} /></div>
     <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={26} len={30} delay={7} seed={137} sway={1.8} pace={2.2} only="portrait" /></div>
-  </section>
-
-  <!-- the open desk -->
-  <section class="s wall roll">
-    <figure class="niche deep" data-pan>
-      <img {...photo('drawers-open', 1350, 1800)} sizes="(orientation: portrait) 94vw, 62svh" alt={alt} loading="lazy" />
-    </figure>
-    <div class="seam" aria-hidden="true"><LloronaDrip x={0} y={30} len={40} delay={9} seed={41} sway={1.8} pace={2.2} /></div>
-    <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={8} len={44} delay={3} seed={141} sway={1.8} pace={2.2} only="portrait" /></div>
   </section>
 
   <!-- The shutter rolls up through the wall's whole height as the slice comes to the
@@ -102,7 +90,10 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
         preload="none"
         data-play></video>
     </figure>
-    <div class="seam" aria-hidden="true"><LloronaDrip x={0} y={4} len={52} delay={5} seed={67} sway={1.8} pace={2.2} /></div>
+    <div class="seam" aria-hidden="true">
+      <LloronaDrip x={0} y={4} len={52} delay={5} seed={67} sway={1.8} pace={2.2} />
+      <LloronaDrip x={0} y={76} len={18} delay={13} seed={69} sway={1.8} pace={2.2} />
+    </div>
     <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={30} len={40} delay={11} seed={167} sway={1.8} pace={2.2} only="portrait" /></div>
   </section>
 
@@ -111,25 +102,22 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     <figure class="niche whole">
       <img {...photo('front', 1800, 1230)} sizes="(orientation: portrait) 84vw, 126svh" alt={alt} loading="lazy" />
     </figure>
-    <div class="seam" aria-hidden="true"><LloronaDrip x={0} y={46} len={36} delay={12} seed={53} sway={1.8} pace={2.2} /></div>
+    <div class="seam" aria-hidden="true">
+      <LloronaDrip x={0} y={4} len={30} delay={2.5} seed={57} sway={1.8} pace={2.2} />
+      <LloronaDrip x={0} y={46} len={36} delay={12} seed={53} sway={1.8} pace={2.2} />
+    </div>
     <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={10} len={46} delay={6} seed={153} sway={1.8} pace={2.2} only="portrait" /></div>
   </section>
 
-  <!-- The frieze of beasts through a long slot, the top face-on below it; the stars
-       from above -->
+  <!-- the stars from above -->
   <section class="s wall">
-    <div class="col">
-      <figure class="niche slot" data-pan>
-        <img {...photo('frieze', 1800, 682)} sizes="(orientation: portrait) 94vw, 63svh" alt={alt} loading="lazy" />
-      </figure>
-      <figure class="niche wide" data-pan>
-        <img {...photo('top', 1800, 1350)} sizes="(orientation: portrait) 94vw, 63svh" alt={alt} loading="lazy" />
-      </figure>
-    </div>
     <figure class="niche arch tall" data-pan>
       <img {...photo('stars', 950, 1800)} sizes="(orientation: portrait) 94vw, 52svh" alt={alt} loading="lazy" />
     </figure>
-    <div class="seam" aria-hidden="true"><LloronaDrip x={0} y={14} len={48} delay={3.5} seed={71} sway={1.8} pace={2.2} /></div>
+    <div class="seam" aria-hidden="true">
+      <LloronaDrip x={0} y={14} len={48} delay={3.5} seed={71} sway={1.8} pace={2.2} />
+      <LloronaDrip x={0} y={80} len={14} delay={8.5} seed={73} sway={1.8} pace={2.2} />
+    </div>
     <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={36} len={38} delay={10} seed={171} sway={1.8} pace={2.2} only="portrait" /></div>
   </section>
 
@@ -159,29 +147,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
         preload="none"
         data-play></video>
     </figure>
-  </section>
-
-  <!-- the desk from above, beside the shutter shut, from the side -->
-  <section class="s wall">
-    <figure class="niche arch tall low" data-pan>
-      <img {...photo('above', 1350, 1800)} sizes="(orientation: portrait) 94vw, 52svh" alt={alt} loading="lazy" />
-    </figure>
-    <figure class="niche arch film" style="--focus: 15% 50%">
-      <img {...photo('shut-side', 1132, 1800)} sizes="(orientation: portrait) 70vw, 44svh" alt={alt} loading="lazy" />
-    </figure>
-    <div class="seam" aria-hidden="true"><LloronaDrip x={0} y={24} len={42} delay={8} seed={83} sway={1.8} pace={2.2} /></div>
-    <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={4} len={48} delay={1} seed={183} sway={1.8} pace={2.2} only="portrait" /></div>
-  </section>
-
-
-  <!-- Last, the desk alone in the stone hall, the wall's whole height — the mirror ball
-       and the beams in, the light switch and the chairs at the right edge cut off -->
-  <section class="s wall">
-    <figure class="niche full room">
-      <img {...photo('room', 1350, 1800)} sizes="(orientation: portrait) 121vw, 81svh" alt={alt} loading="lazy" />
-    </figure>
-    <div class="seam" aria-hidden="true"><LloronaDrip x={0} y={8} len={50} delay={14} seed={97} sway={1.8} pace={2.2} /></div>
-    <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={32} len={42} delay={5} seed={197} sway={1.8} pace={2.2} only="portrait" /></div>
   </section>
 </div>
 
@@ -324,10 +289,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     gap: var(--gap);
     padding: 0 10svh;
   }
-  .col {
-    display: grid;
-    gap: var(--gap);
-  }
   .tall {
     height: var(--wall-h);
     aspect-ratio: 3 / 4;
@@ -342,23 +303,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     height: 86svh;
     aspect-ratio: 1800 / 1230;
   }
-  .square {
-    width: calc((var(--wall-h) - var(--gap)) / 2);
-    aspect-ratio: 1;
-  }
-  .slot {
-    width: 56svh;
-    aspect-ratio: 1800 / 682;
-    border-radius: 999px;
-  }
-  .wide {
-    width: 56svh;
-    aspect-ratio: 4 / 3;
-  }
-  /* off the midline, for the rhythm: sunk low or set high in the wall */
-  .low {
-    translate: 0 10svh;
-  }
   /* a shaft cut through the wall's whole height (on portrait, its whole width): square */
   .full {
     flex: none;
@@ -366,15 +310,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     height: 100svh;
     aspect-ratio: var(--ratio, 3 / 4);
     border-radius: 0;
-  }
-  /* the room: a little taller than the opening, so the floor's edge goes too; the left
-     margin and the switch and chairs on the right fall outside */
-  .room {
-    --ratio: 2 / 3;
-  }
-  .room img {
-    height: 108%;
-    object-position: 25% 0;
   }
   /* a film shaft: wider than the 9:16 clip, cropped top and bottom about --focus */
   .reel {
@@ -538,13 +473,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
      in open.webp, so the handles seen at first are the ones that come down (--open: 0
      shut until the slice is well inside the screen, --pan 0.6, then rolled up by just
      past the middle). */
-  .roll {
-    padding-inline: 12svh;
-  }
-  .deep {
-    height: 74svh;
-    aspect-ratio: 3 / 4;
-  }
   .rt {
     --open: clamp(0, (0.6 - var(--pan, 0)) / 0.7, 1);
   }
@@ -602,24 +530,14 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
       padding: 16vw 8vw;
     }
 
-    .wall,
-    .roll {
+    .wall {
       flex-direction: column;
       align-items: stretch;
       padding: 12vw 8vw;
     }
-    .col {
-      grid-template-columns: 1fr 1fr;
-    }
-    .col:has(.slot) {
-      grid-template-columns: 1fr;
-    }
     .tall,
     .grand,
-    .whole,
-    .wide,
-    .slot,
-    .deep {
+    .whole {
       width: 100%;
       height: auto;
     }
@@ -636,12 +554,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     /* a column has the height to spare: the clip whole */
     .reel {
       --ratio: 9 / 16;
-    }
-    .square {
-      width: auto;
-    }
-    .low {
-      translate: none;
     }
     /* in the side margin, smaller to fit it; none beside a shaft, which spans the width */
     .seam {

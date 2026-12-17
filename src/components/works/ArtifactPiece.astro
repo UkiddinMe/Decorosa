@@ -6,7 +6,7 @@
 // plays its animation once per turn, or holds its pose while live (a few loop on their
 // own) — plus three moves
 // that need a script (scripts/pieces.ts): eyes that follow the pointer, the table's veins
-// drawing in, the mangroves' water tripping out, the dragon's flames re-rolled each turn. Fills its container; `meet` + bottom
+// drawing in, the dragon's flames re-rolled each turn. Fills its container; `meet` + bottom
 // alignment stand the piece on the box's floor, exactly as `object-fit: contain` did. Its
 // pictures are the smaller copies that fit how big it is drawn (scripts/sized.ts).
 import MotionNode from './MotionNode.astro';
@@ -55,7 +55,6 @@ const uid = `${artifact.id}-${Math.random().toString(36).slice(2, 7)}`;
   .piece :global(.m-blink) {
     scale: 1 0;
   }
-  .piece :global(.m-trip),
   .piece :global(.m-flame) {
     opacity: 0;
   }

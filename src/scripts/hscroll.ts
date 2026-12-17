@@ -7,11 +7,16 @@
 export const PORTRAIT = '(orientation: portrait)';
 export type Axis = 'x' | 'y';
 
-/** Vertical wheel input drives the horizontal scroll (trackpad deltaX passes through). */
+/**
+ * Wheel input on either axis drives the horizontal scroll: the dominant delta wins.
+ * Horizontal trackpad swipes are handled here too, not left to the browser: once the
+ * first event of a gesture is cancelled (a swipe that starts slightly vertical), the
+ * browser does no native scrolling for the rest of that gesture.
+ */
 export function wheelToHorizontal(el: HTMLElement): () => void {
   const onWheel = (event: WheelEvent): void => {
-    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-    el.scrollLeft += event.deltaY;
+    const { deltaX, deltaY } = event;
+    el.scrollLeft += Math.abs(deltaY) > Math.abs(deltaX) ? deltaY : deltaX;
     event.preventDefault();
   };
   el.addEventListener('wheel', onWheel, { passive: false });

@@ -1,5 +1,7 @@
-"""One-off: turn the raw shots in the sibling `Decorosa Data/` folder into web assets."""
+"""One-off: turn the raw shots in the sibling `Decorosa Data/` folder into web assets.
+`python scripts/build-image-assets.py ricami` remakes only the Ricami card (no model)."""
 import os
+import sys
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
@@ -9,9 +11,10 @@ from rembg import new_session, remove
 import image_sizes
 from drago_retouch import drago_without_roses
 
-DATA = 'E:/MyStuff/Websites/Decorosa Data'
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+DATA = os.path.join(os.path.dirname(ROOT), 'Decorosa Data')
 SRC = os.path.join(DATA, 'Pagina principale Scala')
-PUB = 'E:/MyStuff/Websites/Decorosa/public/assets'
+PUB = os.path.join(ROOT, 'public', 'assets')
 
 
 def flood_bg(rgb, sat_max, v_levels):
@@ -145,6 +148,31 @@ def save(img, rel, **kw):
     img.save(p, 'WEBP', method=6, **kw)
     print(f'{rel}.webp  {img.size[0]}x{img.size[1]}  {os.path.getsize(p) / 1024:.0f} KB')
 
+
+def ricami():
+    """RICAMI — the ninth card is the artist's drawing, not a shot: a spool, its thread and
+    a needle, black ink on white. The white round the drawing goes (flooded in from the
+    border), kept as the ink's own coverage (1 - value: ink over white) so the lines stay
+    anti-aliased; the white enclosed by them — the spool, the thread — stays opaque.
+    Lossless: it is line art. Prints where the cut-out sits on the drawing, for `AT` in
+    build-artifact-motion.py."""
+    v = np.asarray(Image.open(os.path.join(DATA, 'MY', '9. Ricami', 'ricami', 'Entrata.png'))
+                   .convert('L')).astype(np.float32) / 255
+    lab, _ = ndimage.label(v > 0.5)
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    outside = np.isin(lab, edge[edge > 0])
+    alpha = np.where(outside, 1 - v, 1)
+    grey = np.where(outside, 0, v)
+    img = Image.fromarray((np.dstack([grey, grey, grey, alpha]) * 255).round().astype(np.uint8), 'RGBA')
+    box = img.getchannel('A').point(lambda p: 255 if p > 8 else 0).getbbox()
+    print(f'  ricami cut at {box[:2]} of the drawing')
+    save(img.crop(box), 'artifacts/ricami', lossless=True)
+
+
+if sys.argv[1:] == ['ricami']:
+    ricami()
+    image_sizes.build()
+    sys.exit()
 
 # SKY — the shared sky (--sky-bg in tokens.css), the whole of the owner's photo. The
 # original is small (587px wide) and grainy, so it is only Lanczos-upscaled 3x — enough
@@ -559,16 +587,12 @@ RUN = [
     ('5. Drago', 'drago'),
     ('6. llorona', 'llorona'),
     ('7. Metto il becco', 'metto-il-becco'),
-    ('8. Mangrovie', 'mangrovie'),
 ]
 # Where the model misses part of the piece, a hand-measured polygon on the shot gives it
 # back. White on white, it loses the left pillar of the coat rack against the wall: the
 # frame is straight, so its body (below the cornice, down to the plinth) is filled in.
-# The mangrove embroidery comes back with a hole in the right of its mount: the frame
-# is a plain quad, so all of it is.
 PATCH = {
     'attacchini': [(289, 157), (440, 157), (440, 1050), (292, 1050), (292, 1035), (297, 1033)],
-    'mangrovie': [(165, 482), (1338, 467), (1347, 1577), (168, 1587)],
 }
 
 
@@ -576,7 +600,9 @@ RETOUCH = {'drago': drago_without_roses}  # run on the published-size cut-out
 
 for folder, slug in RUN:
     d = os.path.join(DATA, 'MY', folder)
-    shot = ImageOps.exif_transpose(Image.open(os.path.join(d, os.listdir(d)[0]))).convert('RGB')
+    # the folder's first picture (some also hold the artist's zips and extracted folders)
+    raw = next(n for n in sorted(os.listdir(d)) if n.lower().endswith(('.jpg', '.jpeg', '.png')))
+    shot = ImageOps.exif_transpose(Image.open(os.path.join(d, raw))).convert('RGB')
     alpha = remove(shot, session=matte, only_mask=True)
     if slug in PATCH:
         ImageDraw.Draw(alpha).polygon(PATCH[slug], fill=255)
@@ -584,6 +610,8 @@ for folder, slug in RUN:
     k = min(1, 1200 / max(art.size))
     art = art.resize((round(art.width * k), round(art.height * k)), Image.LANCZOS)
     save(RETOUCH.get(slug, lambda img: img)(art), f'artifacts/{slug}', quality=88)
+
+ricami()
 
 # the smaller copies of every picture, remade from what was just written
 image_sizes.build()

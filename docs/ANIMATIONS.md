@@ -13,7 +13,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Works end-card dune (falling cherry) | `src/components/works/DuneScene.astro` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
-| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro` |
 
 **Reduced motion:** everything below is skipped when `prefers-reduced-motion` is on
@@ -30,7 +30,7 @@ are untouched (the script is head-inline, so it doesn't re-run).
 
 ## Smooth scrolling — `lenis.ts`
 
-Lenis intercepts the wheel and eases the real scroll position toward it (lerp 0.1).
+Lenis intercepts the wheel **and touch** (`syncTouch`); a wrapped `scrollTo` shapes user input, told apart via Lenis's `virtual-scroll` event. **Wheel** (×0.6, lerp 0.06): the target is clamped to `WHEEL_LEAD` (0.6 viewport) ahead of the page, capping speed at ~2 viewports/s so repeated notches can't pile up. **Touch** (×1.3): drags follow the finger; on release our own fling replaces Lenis's (whose momentum is per-frame, i.e. weak on 120Hz phones) — finger speed (last 100ms, real time) × `FLING_TIME`, capped at `FLING_MAX`, eased out over a duration that keeps it under `FLING_SPEED` viewports/s; each flick starts from where the page is, so flicks don't stack. Scripted moves (`glideTo`/`jumpTo`) pass untouched.
 It is driven by GSAP's ticker and pings `ScrollTrigger.update` on every scroll, so the
 spiral animation stays in sync. `initLenis`/`destroyLenis` are idempotent because View
 Transitions re-run page scripts; `stopLenis`/`startLenis` pause it while a detail panel
@@ -54,10 +54,15 @@ idle spin** (20s linear) catches the eye, and the **`nav.contacts` label** centr
 it, in the ladder label's type treatment, names the destination.
 
 The label is invisible at rest. It **peeks once** when the page appears
-(`starburst-label-peek`, 4.4s after a 0.6s delay): 0.6em below its place at opacity 0, it
-slides up and fades to full opacity (the same as hover) over ~2.2s on a symmetric `cubic-bezier(0.42, 0, 0.58, 1)`
-(deliberately not `--ease-out` — that expo curve front-loads the rise, so its tail crawls
-and reads as extra hold), holds ~0.5s, then sinks back down and out over ~1.7s. The peek is suppressed while `html.is-loading` is set, so its delay starts
+(`starburst-label-peek`, 2.8s after a 0.6s delay): from 0.6em below at opacity 0 it springs
+up with an overshoot and two damped bounces, holds ~0.8s, then hops and drops (ease-in) 1em
+out of sight. Along that drop a **spray-painted arrow** (`.starburst__arrow`, same paint and
+3-frame boil as the showcase click hints, its own `starburst-spray-*` filters) shoots
+straight down at the star: the shaft draws from tail to tip, the barbs sprout, then it
+erases the same way (dashoffset 0 → −1, tail first) and the barbs fold into the tip. The
+arrow's keyframes share the label's clock and hang off `.starburst__label.is-peeking ~`, so
+the handoff below also removes it. The label's `padding-bottom` (2.6em) leaves the gap the
+arrow sits in. The peek is suppressed while `html.is-loading` is set, so its delay starts
 when the first-paint gate lifts rather than playing to a hidden page. **Hover/focus** brings it back — 0.45s up to full
 opacity, against a slower 1.1s fall on the way out (the two halves live on the `:hover`
 and base `transition` respectively) — freezes the spin (`animation-play-state: paused`)
@@ -73,7 +78,7 @@ out. The handoff also has to freeze the peek's current `opacity`/`translate` inl
 flush, then release them: Chrome does not interpolate out of a *cancelled* animation, so
 without that pin the label snaps to the hover pose instead of rising into it.
 
-One last detail: the label's `padding-bottom` bridges the gap down to the star, so a
+One last detail: that `padding-bottom` also bridges the gap down to the star, so a
 pointer travelling from glyph to label never leaves the link.
 
 The glyph is **two transparent layers on one crop**: `starburst.png` is the star
@@ -82,7 +87,7 @@ over it and left out of the rotation — so the badge spins while its lettering 
 upright. Only the star's `<img>` and its `.starburst__spin` wrapper move; the `<a>` and
 the label must stay untransformed, or the label would ride along.
 
-Under reduced motion the spin and the pop are dropped and the label sits at 0.75 opacity,
+Under reduced motion the spin, the pop and the arrow are dropped and the label sits at 0.75 opacity,
 carrying the affordance alone.
 
 ## Landing entry composition — `LadderEntry.astro`
@@ -145,7 +150,7 @@ Clicking the entry runs a GSAP timeline instead of a normal navigation:
 ## Showcase spiral — `Scene.astro` + `showcase.ts`
 
 **Scroll driver.** The scene is `position: sticky` inside a tall section
-(`(panels+1) × 130svh`). A single ScrollTrigger scrubs progress 0→1 across it; all
+(`(panels+1) × 300svh` — long on purpose, so the descent is slow on touch too). A single ScrollTrigger scrubs progress 0→1 across it; all
 motion derives from that one number, written to CSS custom properties:
 
 - `--spin` = `progress × 360° × turns` on the two card groups; `−spin` on the ladder
@@ -170,7 +175,38 @@ The small subtitle under it uses `.is-nearer`: the same window narrowed by
 `SUBTITLE_LEAD` (14° of spin) on each side, so it arrives after the title and starts
 leaving before it; its fade is longer (1.2s in after a 0.25s delay, 0.8s out). Its size
 is divided by `--scene-scale` so it stays legible on tablets; on phones (≤640px) it is
-a fixed, smaller size and wraps at 70% of the title's width, so it fits the viewport.
+a fixed, smaller size and wraps at 70% of the title's width, or at a panel's own
+`subtitlePhoneWidth` (panels.ts) where that would cross the screen's edge.
+
+**The click hints** (`ClickHint.astro` + `onRest`/`showHint` in `showcase.ts`). Each panel carries
+a spray-painted arrow pointing at it. At show time `placeHint` tries the poses of
+`hintPoses` in turn and keeps the first where the whole drawing is on screen and clear of
+the artwork (its box pulled in 8%), the title and subtitle lines and the corner buttons:
+top-left (`hint` in panels.ts, % of the box), bottom-right turned 180° (`hint.flip`, then
+the mirrored spot), above / below the artwork turned to point straight down / up. A pose
+is `data-hint-pose` + `--hint-spot-*` (the spot), `--hint-off-*` (the tip held short of
+it) and `--hint-r` (the box turns about its tip; the caption counter-turns, so it stays
+upright). None fits: no hint (the next rest retries); placed 8px inside the screen's
+edges, it may then run up to 8px past them; a scroll that carries it further retires it
+(`.is-hint-gone`). `.is-hinted` is added only to a panel at
+rest facing front: within `HINT_WINDOW` (40°) of its frontal point, once no orbit tick
+has come for `HINT_SETTLE` (220ms) — so never mid-swing, nor during Lenis's glide-out. The
+intro's `onComplete` calls `onRest` directly, so the first panel's appears the moment the
+intro settles; leaving the window clears it. Once started the reveal always plays out:
+both early exits (off screen, leaving the window) wait for `HINT_REVEAL` (1.5s,
+`retireHint`). A panel clicked through is never hinted again, on later visits too (its id
+goes in localStorage `decorosa:hint-opened`). The reveal is CSS transitions, staggered: the dot pops, the curl draws
+round clockwise (`stroke-dashoffset` on `pathLength=1`), the two barbs sprout from the
+tip, then the caption fades in; on the way out everything fades and resets after the
+fade. `HINT_LIFE` (2s) after it appeared it adds `.is-hint-gone`: the
+barbs fold into the tip, the curl winds back from its end into the dot (dashoffset
+0 → 1), the dot shrinks, the caption fades; it only replays once the panel has left the
+window and come back. The flipbook: the arrow is built three times at build time (seeded jitter on the
+curl's radius, angles, tail and barbs; caption tilt) and each frame gets its own
+`SprayFilter` seed (`hint-spray-0..2`, defined once in `Scene.astro`); `hint-boil` shows
+one frame at a time, `steps(1)`, ~7 swaps a second. The caption stays out of the filter
+so it remains legible. Hidden, the `.hint` sits at opacity 0.001 (`will-change: opacity`), not
+0, so Chrome keeps the filters painted and doesn't flash their region edges as lines on reveal.
 
 **The tiger's mouth** (`PanelCard.astro` + `mouthOpen` in `showcase.ts`). The "MY" artwork is
 the chest with its mouth shut; over one column of it (`panel.mouth.box`, in % of the artwork's
@@ -300,8 +336,9 @@ holds the parts they share and each page's controller supplies the rest. All thr
 lifecycle-safe (listeners collected in a `cleanup` array, dropped on `astro:before-swap`)
 and Lenis is not involved — these pages don't scroll vertically at all.
 
-- `wheelToHorizontal` — vertical wheel becomes `scrollLeft`; trackpad `deltaX` passes
-  straight through to the browser.
+- `wheelToHorizontal` — every wheel event is consumed and its dominant delta (`deltaY`
+  or trackpad `deltaX`) added to `scrollLeft`. Not left native: once a gesture's first
+  event is cancelled, the browser won't scroll natively for the rest of it.
 - `onScrollFrame` — scroll + resize coalesced to one callback per animation frame.
 - `writeCentreProximity` — writes `--near` (1 at the viewport's centre along the axis,
   0 half a viewport away) so CSS decides what "closer" looks like. All rects are measured before
@@ -309,6 +346,34 @@ and Lenis is not involved — these pages don't scroll vertically at all.
 - `applyDepthParallax` — every `[data-depth]` layer gets
   `translateX(scrollLeft × (1 − depth))` (`translateY`/`scrollTop` on the `y` axis): depth 1 moves with the content (reads as fixed
   to the world), depth ≈ 0 stays with the viewport.
+
+**Scroll hint** (`ScrollHint.astro`, bio, works, detail pages). A big right-pointing arrow (short
+shaft, long barbs) with its `scrollHint` caption, bottom-right of the page, in the click
+hints' paint and 3-frame boil (`scroll-hint-spray-0..2`, `scroll-hint-boil`). One play is
+pure CSS, all parts on one 4s clock (0.9s delay, held back by `html.is-loading`):
+the shaft draws tail → tip, the barbs sprout from the tip, the caption fades in; it holds,
+then the shaft slides off into the tip (dashoffset 0 → −1), the barbs fold in last, the
+caption fades. It loops: on the shaft's `animationend` a timer restarts the play 3s later
+(`.is-reset` = one frame of `animation: none`; the restart's pause is 3s minus `--delay`). Once
+the visitor has scrolled `scroller` (selector, or `window`) by `REACH` (3/4) of the screen
+along its axis, counted from where they first took it (wheel / touchmove / scroll keys —
+programmatic scrolls before that don't count), it fades out for good (`.is-done`) and
+`.scroll-label` fades in, a grey pill "↔ caption" at the bottom-right corner
+in the LangToggle/BackLink look; the scroller's key goes in localStorage
+`decorosa:hint-scrolled`, so later visits, in later sessions too, show only the pill. Reduced motion: one frame, drawn and left on show until that scroll. Detail pages pass no
+`label`: a small straight arrow instead (short tail, 3:2 box, no caption), tucked into the
+bottom-left corner, pointing right — down on portrait (the same arrow mirrored across
+the diagonal) — plus `tone` / `portraitTone` (light paint on dark worlds, and on the stories listed in
+`darkCorner` in ArtifactPage, whose opening screen is dark in that corner) and `once`: a
+module-level flag keeps it on the first detail page of the visit only — later ones drop
+it on `astro:after-swap`, before it paints. The showcase passes `coil` (placed in
+`Scene.astro`'s sticky clip, caption `showcase.descend`): a big, long arrow coiling three
+times round a vertical axis (a helix seen slightly from above, so each turn shows as a
+loop), dropping to a downward tip, bottom-right; slimmer on phones. Same play on a slower
+clock (`--play` 6.5s, `--delay` 2.4s, past the entrance spin). It doesn't loop: one play per
+visit to the showcase, until the same 3/4-screen scroll (`scroller="window"`) retires it
+for good; no pill. The `once` flag is in-memory only; a
+full reload starts over.
 
 **Bio timeline** (`bio.ts`, `BioPage.astro`). A ruler of spray-can strokes, one group per
 event with the event's own (taller, tinted) stroke dead centre of its slot; the track's
@@ -372,6 +437,31 @@ landing with the cherry; the dark third keeps the soft band clear of the shadow 
 so nothing shows before the wipe — its tip draws back a little on each hop, and it fades
 out alongside the cherry.
 
+**Works click hints** (`WorkHint.astro` in `ArtifactCard.astro`, + `placeHint` in `works.ts`).
+Its own component, in the manner of the contacts arrow (`Logo.astro`): one bowed stroke
+(a quadratic arcing over from the tail) and two barbs, the caption by the tail, same paint
+and 3-frame boil (filters `work-hint-spray-0..2` in `WorksPage.astro`). Reveal (~1s,
+transitions on `.is-hinted`): caption fades in, the shaft draws tail → tip, the barbs
+sprout; on `.is-hint-gone` the shaft erases tail first (dashoffset 0 → −1), the barbs
+fold into the tip, the caption fades. It points at the drawn
+piece's top-left corner (computed at build time from the `meet` layout or the tiger's, set
+as `--work-hint-spot-*` in `--artifact-w` units). It sits in the card, outside the media, so it
+never rides the hero morph. A card plays it once per page visit, while an IntersectionObserver
+sees it 90% in view, once the row has been still for `HINT_SETTLE` (350ms, the swell has
+caught up) — never mid-scroll, where the placement would be measured for a spot the card is
+leaving; `.is-hint-gone` follows
+`HINT_LIFE` (2s) later. Never over the piece, the caption never over the arrow. Poses, first
+that fits (strokes and caption measured, 8px inside the screen, and 8px below the run's
+clipping top edge at the card's full ×1.2 swell, since the card may be scrolled to the centre
+while the hint is up): as drawn, dropping from the upper left, all of it left of the piece;
+`data-hint-pose="under"`, the caption (13px) under the arrow, ending below the tip (phones);
+both slide down the piece's left side to clear the top edge (`--work-hint-nudge-y`).
+`data-hint-pose="top"`, the box turned 40° about the tip to drop onto the corner from above,
+the caption right of the bow, all above the piece (the tiger on a phone), slid right along
+its top edge to stay on screen (`--work-hint-nudge-x`). If none fits, it waits: the card is
+retried each time the row settles. The first click on any
+artifact card sets localStorage `decorosa:hint-work-opened`: no more hints, later visits too.
+
 **Live pieces** (`ArtifactPiece.astro`, `motion.ts`, `pieces.ts`). Every artifact but the
 tiger is drawn as an SVG whose viewBox is its cut-out's pixel grid: the cut-out, then the
 layers `scripts/build-artifact-motion.py` cut from it, each back exactly where it came
@@ -427,12 +517,13 @@ poses open and fold. Per piece:
   held while live) — plain crops of the cut-out, no layers from the script.
 - *Toucans* — the right bird's head and beak `poke` twice about the neck; the door's
   keyhole plates are inpainted off the moving part and laid back on top, so they stay put.
-- *Mangrovie* — `trip`: the water band (roots painted over with their nearest water, run
-  on 12px past its edge so the warp never pulls in air) goes through an SVG filter —
-  `feTurbulence` → `feDisplacementMap` (scale 22) → saturate → `hueRotate` — and is
-  clipped back to the water's own mask, so roots and outlines stay on top. `pieces.ts`
-  runs it only while live: fades it in over 0.5s, breathes the noise's two
-  frequencies out of step and turns the hue once every 3s; fades out after.
+- *Ricami* — `sway`: the drawing's thread (a `thread` layer under `still`, the rest of the
+  drawing, cut where the spool and the needle's eye hold it) goes through two chained
+  `feDisplacementMap`s, each fed a precomputed map (`sway-a`: a bow from spool to eye and
+  the loose end lifting; `sway-b`: an S-bend and the end curling — zero at the held points,
+  so the cuts never show; built 40px past the cut-out's sides and foot, and the filter
+  spans them — the `sway` box — so the thread swings out of it uncut). `pieces.ts` plays each map's `scale` on its own sines (1.4s +
+  0.56s, 1.9s), always while on screen, eased from 16 to 34 while live.
 
 All of it sits inside `prefers-reduced-motion: no-preference` (and `pieces.ts` bails out).
 
@@ -440,14 +531,12 @@ All of it sits inside `prefers-reduced-motion: no-preference` (and `pieces.ts` b
 sideways track: the artifact's story (or its world), then `NextWork`; a fixed orange bar
 along the bottom shows how far along it is (`--progress`). On portrait screens
 (`PORTRAIT` = `(orientation: portrait)`, same query in the components' CSS) the track is a
-column scrolled natively top-to-bottom: slices go full-width, wall slices stack their
+column scrolled natively top-to-bottom — so is a collection's page (`data-down`) on every
+screen, its `NextWork` and scroll hint laid out as on portrait: slices go full-width, wall slices stack their
 pictures over their own floor line, `--pan` motions run on the other axis, worlds are
 `220svh` tall with re-placed focals. `artifact.ts` picks the axis at init and re-inits
 when the orientation flips; every measure below follows it. It writes, per frame:
 
-- `--near` on every `[data-wake]` (`writeCentreProximity`) — story photos are ink-grey
-  and a little harsh at the edges of the screen and colour up as they reach its middle
-  (`grayscale`/`contrast` off `--near`; no `--near` under reduced motion = full colour);
 - `--pan` on every `[data-pan]` slice: −1..1 as it crosses the screen (1 entering right /
   bottom, 0 centred). Slices read it locally — two shots sliding past each other vertically, the
   stripe backdrop drifting, an image moving inside its window. Bounded, unlike
@@ -456,11 +545,7 @@ when the orientation flips; every measure below follows it. It writes, per frame
 
 `[data-play]` videos play only while a quarter of them is on screen (controls instead,
 under reduced motion); videos swapped in by the ClientRouter (DOMParser-built,
-source selection failed) get `load()` first. `[data-lens]`: a colour copy of the photo clipped to a circle at
-`--lx/--ly` over an ink copy, plus an ink ring; with a pointer the lens follows it
-(`.is-aimed`), otherwise a 14s CSS drift animates the two registered `@property`s. On
-pointer leave it rests 0.4s, fades out (`.is-faded`, 1.2s), then drops both classes so it
-fades back in on the drift.
+source selection failed) get `load()` first.
 TigreStory's other moves are CSS only: the info panel's wave draws itself (dash offset).
 The tiger chest on the scene's desk is the live `TigerPiece` and the page's view-
 transition hero.
@@ -475,8 +560,8 @@ LloronaStory's other moves: the roll-top's closed shot is clipped to the shutter
 and slid up into it with `--open`, so its lower edge — handles and all — rises like the
 real shutter, stopping just over the open shot's own handle bar so the handles seen first
 are the ones that come down (from its own `--pan`, which leaves its two shots unpanned so they stay registered; it fills a full-height shaft: still shut until the slice is well
-inside the screen, `--pan` 0.6, so the change is seen; rolled up just past the middle); niche photos drift behind their openings on `--pan` (not the snake nook nor the final
-hall: those two are shown whole); the text panels' gilt stars
+inside the screen, `--pan` 0.6, so the change is seen; rolled up just past the middle); niche photos drift behind their openings on `--pan` (not the snake nook nor the face-on
+front: those two are shown whole); the text panels' gilt stars
 turn slowly. Drops (`LloronaDrip.astro`, behind the text panels) trickle down a seeded
 wandering curve — short steps down, a sideways drift carried step to step, kicked now and
 then into a skid, reined back when it strays — drawn as one Catmull-Rom path and animated
@@ -484,7 +569,7 @@ in SMIL so it scales with the SVG: `animateMotion` plus a dash-offset wet streak
 `keyTimes` (linear). Each stretch's time is length / speed, speed rising with steepness
 times a random swell carried over from the stretch before, so the pace keeps changing; on
 some stretches the drop catches and crawls (0.15–0.3× speed) — it slows, never stops. It runs 60% of the cycle,
-then the streak dries. It also dries as it goes: its stroke is a vertical gradient whose 12 stops (placed where the drop is at even steps of its run) each fade out over 0.8×run from when the drop passes them — on landing the top fifth is gone, the rest lighter the older it is. Past the opening scene they run only in `.seam` lanes, mid-way across a wall slice's right padding (portrait: its right margin, plus a second lane in the left margin; none beside a full-width shaft), never over a niche: sized by the `--drip-u` unit (1.25svh, portrait 0.6svh), wander squeezed by `sway`, cycle slowed by `pace` (2.2×). The drop is a round head (r 0.5) with a tail made of the path itself: six dashes of it, shorter as they widen up to the head's width, sliding just behind it in step, so the taper bends with each veer; head and dashes are painted solid in one group faded as a whole (0.6, `--celadon`, the desk's paint), so they read as one teardrop, with a glint on the head (`rotate="auto"`). Each drop renders twice, one SVG per orientation: on portrait the same run with head, tail and streak `PHONE` (2.2×) as big; `only="portrait"` adds phone-only drops (the left-margin lanes). The opening scene's two drops are `flat`: drawn once, the same as on desktop. The live `ArtifactPiece` stands on the floor as the hero, placed from its rear feet
+then the streak dries. It also dries as it goes: its stroke is a vertical gradient whose 12 stops (placed where the drop is at even steps of its run) each fade out over 0.8×run from when the drop passes them — on landing the top fifth is gone, the rest lighter the older it is. Past the opening scene they run only in `.seam` lanes, mid-way across a wall slice's right padding (portrait: its right margin, plus a second lane in the left margin; none beside a full-width shaft), never over a niche: sized by the `--drip-u` unit (1.25svh, portrait 0.6svh), wander squeezed by `sway`, cycle slowed by `pace` (2.2×). The drop is a round head (r 0.5, all drop/streak thicknesses ×`SIZE` 1.5) with a tail made of the path itself: six dashes of it, shorter as they widen up to the head's width, sliding just behind it in step, so the taper bends with each veer; head and dashes are painted solid in one group faded as a whole (0.8, `--celadon`, the desk's paint), so they read as one teardrop, with a glint on the head (`rotate="auto"`). Each drop renders twice, one SVG per orientation: on portrait the same run with head, tail and streak `PHONE` (2.2×) as big; `only="portrait"` adds phone-only drops (the left-margin lanes). The opening scene's four drops are `flat`: drawn once, the same as on desktop. The live `ArtifactPiece` stands on the floor as the hero, placed from its rear feet
 (y 951 of 1200) so they land just below the wall's foot at any width.
 
 DragoStory's moves. *The body* (`drago.ts`): a fixed canvas (`z-index` 0 inside `.drago`'s
@@ -499,16 +584,34 @@ with a slight breeze; halos breathe in stepped opacity. *LED rope*: three bulb l
 lit in turn (0.72s, stepped opacity, so compositor only). *Neon title*: per-letter stepped
 flicker, the letters picked by `(word length + index) % 9` stutter. On `--pan`: the
 *wipe* clips the painted shot over the brown one behind a bright line (done just past the
-middle); the *lazy Susan* turns ±150° (on portrait ±40°, a hint; it can also be dragged, see below);
-the menu's gloss slides. *Spinning the Susan* (`spinSusan` in `drago.ts`, both orientations,
+middle); the *lazy Susan* turns ±150° (on portrait ±40°, a hint; it can also be dragged, see below).
+*Spinning the Susan* (`spinSusan` in `drago.ts`, both orientations,
 finger or mouse): `touch-action: none` on the round table, so a touch that starts on it never scrolls; the
 pointer's angle about the centre adds to `--spin` either way round, and letting go glides on
-(exponential decay, 900ms; none if the finger had rested 80ms). *The walk backwards*: a slice
-three screens long whose stage is `sticky` for two of them, where `--pan` runs 0.5..-0.5,
-so `--t` is 0..1 across the pin. `.zoom__world` scales `pow(6.433, 1 - --t)` about the point
-that brings the nearest shot exactly to the frame at the start, and the far shot at the end,
-the three shots placed so the door's frame coincides; the near two dissolve as they stop
-filling the window.
+(exponential decay, 900ms; none if the finger had rested 80ms).
+
+AttacchiniStory's moves, CSS only on `--pan` (each lens its own `[data-pan]`): a lens's crop
+scales up to its `--z` about its centre as it reaches the middle of the screen and stays
+there (gently, 1.2–1.25x: the photo is small); the frieze slides a little sideways in its
+pill. Under reduced motion `--pan` is never written: lenses show zoomed.
+
+InvernoStory's leaves (`leaves.ts`): a fixed canvas (`z-index` 3, over the room) of
+sage-and-ink leaf sprites (three shapes, face and paler back) living in page coordinates,
+blown left to right by a gusty wind (two slow sines beating, ~0.16 screen widths/s). Each
+flutters, sinks a little, turns and flips (the flip squashes it across, past edge-on it
+shows its back); scrolling passes them by but also stirs them along the page's axis
+(`STIR`). One leaving the screen comes back in from the left. Count scales with screen
+area (10–34). Nothing under reduced motion. The table's own vein-drawing move is the
+piece's, as on its card.
+
+RicamiStory's moves: each work (`[data-pan]`) slides in from its side, tilted and faint,
+until a fifth of the way up the screen (`--enter`, from `--pan`), and drifts along the axis
+by `--pan` × its size's `--drift` — the big ones ahead of the scroll, the small behind it
+(×0.6 on portrait). The running stitch (`ricami.ts`): one Catmull-Rom path from the opening needle's tip through
+every work's centre (under them) and off the page's foot, rebuilt on resize; a mask's
+single dash, as long as the path, shows it down to 62% of the screen, and a small needle,
+turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
+place) and the stitch is shown whole, needle-less.
 
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past

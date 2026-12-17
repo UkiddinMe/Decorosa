@@ -1,0 +1,292 @@
+---
+// Metto il becco nelle vostre credenze's detail page, told — like every story — as a sideways
+// run of full-height slices (a column on portrait screens, the block at the end). Its idea
+// is the dresser's own secret: cream outside, every compartment painted inside a different
+// colour. So the page is a Mondrian — black lines, cells in the colours of the drawers'
+// insides (mustard, emerald, turquoise, cobalt, coral, violet), the big ones in the cream of
+// its outside. The photos and the film are cells of the grid; the words sit in a cream one.
+// Every slice is a grid whose gaps, over the black ground, are the lines.
+// Assets: scripts/build-story-assets.py becco -> public/assets/stories/becco/.
+import ArtifactPiece from '../works/ArtifactPiece.astro';
+import { withBase } from '../../data/routes';
+import { sized } from '../../data/images';
+import type { Artifact } from '../../data/artifacts';
+
+interface Props {
+  artifact: Artifact;
+  lang: 'it' | 'en';
+}
+const { artifact, lang } = Astro.props;
+const txt = artifact.i18n[lang];
+const src = (name: string): string => withBase(`/assets/stories/becco/${name}`);
+const alt = txt.title;
+const photo = (name: string, w: number, h: number) => sized(`/assets/stories/becco/${name}.webp`, w, h);
+---
+
+<div class="becco">
+  <!-- The piece on its stage -->
+  <section class="s hero">
+    <i class="c cream" style="grid-area: c"></i>
+    <i class="c blue" style="grid-area: b"></i>
+    <i class="c cream" style="grid-area: e"></i>
+    <i class="c mustard" style="grid-area: a"></i>
+    <i class="c turquoise" style="grid-area: d"></i>
+    <div class="c stage" style="grid-area: s">
+      <div class="hero__piece" data-page-hero>
+        {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+      </div>
+    </div>
+  </section>
+
+  <section class="s text">
+    <div class="c cream words" style="grid-area: t">
+      <h1 class="words__title">{txt.title}</h1>
+      {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
+      <p class="words__body">{txt.body}</p>
+    </div>
+    <i class="c cream" style="grid-area: f"></i>
+    <i class="c coral" style="grid-area: g"></i>
+  </section>
+
+  <section class="s whole">
+    <figure class="c pic" style="grid-area: p">
+      <img {...photo('whole', 1800, 1647)} sizes="(orientation: portrait) 100vw, 110svh" alt={alt} loading="lazy" />
+    </figure>
+    <i class="c emerald" style="grid-area: a"></i>
+    <i class="c cream" style="grid-area: b"></i>
+    <i class="c violet" style="grid-area: c"></i>
+  </section>
+
+  <section class="s film">
+    <i class="c mustard" style="grid-area: a"></i>
+    <i class="c cream" style="grid-area: b"></i>
+    <i class="c blue" style="grid-area: c"></i>
+    <figure class="c pic" style="grid-area: v">
+      <video src={src('drawers.mp4')} poster={src('drawers.webp')} width="720" height="1280" muted loop playsinline preload="none" data-play></video>
+    </figure>
+  </section>
+
+  <section class="s pair">
+    <figure class="c pic" style="grid-area: t">
+      <img {...photo('top', 1800, 1800)} sizes="(orientation: portrait) 50vw, 60svh" alt={alt} loading="lazy" />
+    </figure>
+    <i class="c turquoise" style="grid-area: g"></i>
+    <i class="c cream" style="grid-area: h"></i>
+    <figure class="c pic" style="grid-area: o">
+      <img {...photo('open', 1440, 1440)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
+    </figure>
+    <i class="c cream" style="grid-area: x"></i>
+    <i class="c coral" style="grid-area: y"></i>
+  </section>
+</div>
+
+<style>
+  .becco {
+    /* the dresser's paints: its cream outside, the insides of its compartments */
+    --u: 1svh;
+    --l: calc(var(--u) * 1.3);
+    --ink: #121212;
+    --cream: #f1e9dc;
+    --mustard: #e2a42c;
+    --emerald: #2f8a6c;
+    --turquoise: #3aa7a6;
+    --blue: #2552b4;
+    --coral: #e2553f;
+    --violet: #5d4f9e;
+
+    display: flex;
+    gap: var(--l);
+    height: 100%;
+    padding-right: var(--l);
+    background: var(--ink);
+    color: var(--ink);
+  }
+  .s {
+    flex: 0 0 auto;
+    display: grid;
+    gap: var(--l);
+    height: 100%;
+  }
+  .c {
+    position: relative;
+    display: block;
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+  }
+  .cream {
+    background: var(--cream);
+  }
+  .mustard {
+    background: var(--mustard);
+  }
+  .emerald {
+    background: var(--emerald);
+  }
+  .turquoise {
+    background: var(--turquoise);
+  }
+  .blue {
+    background: var(--blue);
+  }
+  .coral {
+    background: var(--coral);
+  }
+  .violet {
+    background: var(--violet);
+  }
+  .pic img,
+  .pic video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Hero: the piece on the big stage cell, standing on its bottom line */
+  .hero {
+    width: calc(var(--u) * 124);
+    max-width: 100vw;
+    grid-template-columns: calc(var(--u) * 22) 1fr calc(var(--u) * 18);
+    grid-template-rows: calc(var(--u) * 34) 1fr calc(var(--u) * 20);
+    grid-template-areas: 'a s b' 'c s d' 'c s e';
+  }
+  .stage {
+    background: var(--coral);
+  }
+  .hero__piece {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    height: 84%;
+    aspect-ratio: 665 / 1200;
+    translate: -50% 0;
+    filter: drop-shadow(calc(var(--u) * 1) calc(var(--u) * 1.2) calc(var(--u) * 1.4) rgb(60 10 0 / 0.4));
+    /* the run's card stamps the same name on itself on click, so it morphs into this */
+    view-transition-name: artifact-hero;
+  }
+
+  /* The words, in the outside's cream */
+  .text {
+    width: clamp(320px, 36vw, 580px);
+    grid-template-columns: 1fr calc(var(--u) * 16);
+    grid-template-rows: 1fr calc(var(--u) * 16);
+    grid-template-areas: 't t' 'f g';
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-s);
+    padding: var(--space-l) var(--space-m);
+    container-type: inline-size;
+  }
+  .words__title {
+    font-family: var(--font-futura);
+    font-size: clamp(2rem, 13cqi, 4.6rem);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .words__sub {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--coral);
+  }
+  .words__body {
+    max-width: 36ch;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  /* The dresser whole, the screen's height, a column of compartments beside it */
+  .whole {
+    grid-template-columns: calc(100svh * 1800 / 1647) calc(var(--u) * 20);
+    grid-template-rows: calc(var(--u) * 26) 1fr calc(var(--u) * 32);
+    grid-template-areas: 'p a' 'p b' 'p c';
+  }
+  /* The drawers being opened, the film the screen's height */
+  .film {
+    grid-template-columns: calc(var(--u) * 20) calc(100svh * 9 / 16);
+    grid-template-rows: calc(var(--u) * 40) 1fr calc(var(--u) * 22);
+    grid-template-areas: 'a v' 'b v' 'c v';
+  }
+  /* The violet top over the drawers, and the open cupboards the screen's height */
+  .pair {
+    grid-template-columns: calc(var(--u) * 30) calc(var(--u) * 28) 100svh calc(var(--u) * 18);
+    grid-template-rows: calc(var(--u) * 58) 1fr;
+    grid-template-areas: 't t o x' 'g h o y';
+  }
+
+  /* The fixed pills: cream cells ruled in black; the bar is the coral. */
+  :global(html:has(.becco) :is(.back-link, .lang-toggle)) {
+    mix-blend-mode: normal;
+    background: #f1e9dc;
+    color: #121212;
+    box-shadow: 0 0 0 3px #121212;
+  }
+  :global(html:has(.becco) .artifact__progress) {
+    background: #e2553f;
+  }
+
+  /* Portrait: the same grid read downwards — each slice the screen's width, its cells
+     re-laid for a column; lines sized to the width. */
+  @media (orientation: portrait) {
+    .becco {
+      --u: 1vw;
+      --l: 2.2vw;
+      flex-direction: column;
+      height: auto;
+      padding: 0 0 var(--l);
+    }
+    .s {
+      width: 100%;
+      height: auto;
+    }
+    .hero {
+      max-width: none;
+      height: min(100svh, 175vw);
+      grid-template-columns: 1fr 1fr calc(var(--u) * 28);
+      grid-template-rows: calc(var(--u) * 18) 1fr calc(var(--u) * 16);
+      grid-template-areas: 'a a b' 's s s' 'c d e';
+    }
+    .hero__piece {
+      height: 92%;
+    }
+    .text {
+      grid-template-columns: calc(var(--u) * 26) 1fr;
+      grid-template-rows: auto calc(var(--u) * 14);
+      grid-template-areas: 't t' 'g f';
+    }
+    .words {
+      padding: 14vw 8vw;
+    }
+    .whole {
+      grid-template-columns: 1fr 2fr 1fr;
+      grid-template-rows: auto calc(var(--u) * 18);
+      grid-template-areas: 'p p p' 'a b c';
+    }
+    .whole .pic {
+      aspect-ratio: 1800 / 1647;
+    }
+    .film {
+      grid-template-columns: calc(var(--u) * 24) 1fr;
+      grid-template-rows: 1fr 1fr 1fr;
+    }
+    .film .pic {
+      aspect-ratio: 9 / 16;
+    }
+    .pair {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto auto calc(var(--u) * 16);
+      grid-template-areas: 'o o' 't g' 't h' 'x y';
+    }
+    .pair .pic {
+      aspect-ratio: 1;
+    }
+  }
+
+</style>
