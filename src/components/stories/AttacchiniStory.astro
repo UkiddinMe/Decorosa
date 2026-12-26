@@ -30,14 +30,15 @@ const heads = [
 <div class="attacchini">
   <!-- The piece, in front of one of its own dots -->
   <section class="s hero">
-    <i class="hero__dot"></i>
+    <i class="dot"></i>
     <div class="hero__piece" data-page-hero>
       {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
     </div>
   </section>
 
+  <!-- The words, in the same dot -->
   <section class="s text">
-    <div class="words">
+    <div class="dot words">
       <h1 class="words__title">{txt.title}</h1>
       {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
       <p class="words__body">{txt.body}</p>
@@ -85,12 +86,12 @@ const heads = [
 
 <style>
   .attacchini {
-    /* the piece's paints: the plumage, the cornice's greens, the beaks */
+    /* the piece's paints: the plumage, the cornice's greens, the ground behind the fowls */
     --u: 1svh;
     --ink: #141414;
     --chalk: #efebe3;
-    --powder: #9cc0c5;
-    --beak: #c8473a;
+    --powder: #a5b7ba;
+    --ground: #beb6ab;
     --sage: #6f8a5e;
 
     display: flex;
@@ -121,12 +122,14 @@ const heads = [
     object-fit: cover;
   }
 
-  /* Hero: the piece standing on the bottom edge, a big powder dot behind it */
-  .hero {
+  /* The opening pair: two identical big dots, the piece standing on the bottom edge in
+     front of the first, the words inside the second */
+  .hero,
+  .text {
     width: calc(var(--u) * 92);
     max-width: 100vw;
   }
-  .hero__dot {
+  .dot {
     position: absolute;
     left: 50%;
     top: 54%;
@@ -148,36 +151,34 @@ const heads = [
     view-transition-name: artifact-hero;
   }
 
-  /* The words, on a chalk card */
-  .text {
-    display: flex;
-    align-items: center;
-    width: clamp(320px, 34vw, 560px);
-  }
+  /* The words' dot: the ground painted behind the fowls */
   .words {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: var(--space-s);
-    width: 100%;
-    padding: var(--space-l) var(--space-m);
-    border-radius: calc(var(--u) * 3);
-    background: var(--chalk);
+    padding: 0 11%;
+    background: var(--ground);
+    text-align: center;
+    text-wrap: balance;
     container-type: inline-size;
+  }
+  .words > * {
+    margin: 0;
   }
   .words__title {
     font-family: var(--font-futura);
-    font-size: clamp(2rem, 13cqi, 4.6rem);
+    font-size: clamp(1.5rem, 13cqi, 4.6rem);
     line-height: 0.95;
     letter-spacing: 0.01em;
     text-transform: uppercase;
-    text-wrap: balance;
   }
   .words__sub {
     font-family: var(--font-display);
     font-size: var(--step-0);
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--beak);
   }
   .words__body {
     max-width: 36ch;
@@ -273,22 +274,22 @@ const heads = [
       top: calc(var(--u) * var(--py));
       width: calc(var(--u) * var(--ps));
     }
-    .hero {
+    .hero,
+    .text {
       max-width: none;
+    }
+    .hero {
       height: min(100svh, 175vw);
     }
     .hero__piece {
       height: 80%;
     }
-    .hero__dot {
+    .dot {
       width: 88vw;
       top: 50%;
     }
     .text {
-      padding: 0 6vw;
-    }
-    .words {
-      padding: 12vw 8vw;
+      height: 88vw;
     }
     .heads {
       height: 182vw;

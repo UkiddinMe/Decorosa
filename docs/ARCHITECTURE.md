@@ -143,6 +143,7 @@ src/
                           inside colours and its outside's cream; photos, film and words
                           are cells
                           AttacchiniStory: one photo and the ink drawing, so it zooms —
+                          the piece and the words in two identical dots, then
                           the heads (ringed in chalk), the photo whole, then flowers,
                           leaves and a small frieze pill (ringed in sage); all on a
                           ground of the fowls' dotted plumage
