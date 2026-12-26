@@ -5,8 +5,6 @@
 // one split into two transparent layers — a spinning star and a static TM (see below).
 import layout from '../data/logo-layout.json';
 import { withBase } from '../data/routes';
-import { mulberry32 } from '../data/random';
-import SprayFilter from './SprayFilter.astro';
 
 interface Props {
   /** Where the starburst-TM glyph links (Contacts page for the current locale). */
@@ -22,31 +20,14 @@ const boxStyle = (g: (typeof glyphs)[number]) =>
 // Same crop as the star, holding only the white TM counter-glyphs.
 const TM_SRC = '/assets/logo/starburst-tm.png';
 
-// The arrow the label drops along the peek: straight down at the star, in the showcase
-// click hints' spray paint, drawn three times with slightly different hands and swapped
-// like a flipbook so the line boils (see ClickHint.astro). viewBox units ≈ px at 16px.
-const ARROW = { w: 28, h: 40 };
-const f = (n: number) => +n.toFixed(1);
-const rand = mulberry32(7);
-const arrowFrames = Array.from({ length: 3 }, () => {
-  const j = (a: number) => (rand() - 0.5) * 2 * a;
-  const cx = ARROW.w / 2;
-  const tip = [cx + j(0.6), ARROW.h - 3] as const;
-  const shaft = `M${f(cx + j(0.8))} 3Q${f(cx + j(1.2))} ${f(ARROW.h / 2)} ${f(tip[0])} ${f(tip[1])}`;
-  // two short strokes back up from the tip, either side of straight down
-  const barb = (side: number) => {
-    const a = ((90 + side * (148 + j(7))) * Math.PI) / 180;
-    const l = 11 + j(1.2);
-    return `M${f(tip[0])} ${f(tip[1])}L${f(tip[0] + l * Math.cos(a))} ${f(tip[1] + l * Math.sin(a))}`;
-  };
-  return { shaft, barbs: [barb(1), barb(-1)] };
-});
+// The triangle stacked three times between the label and the star, pointing down at it: a
+// solid black shape in the manner of the wordmark's D, its sides barely bowed and its
+// corners blunt. viewBox units ≈ px at 16px.
+const TRIANGLE =
+  'M1.6 .9Q8 .4 14.4 .7Q15.9 .8 15.1 2.1Q12.5 6.6 9.1 10.6Q8.2 11.6 7.3 10.6Q3.6 6.8 .9 2.3Q.2 1.1 1.6 .9Z';
 ---
 
 <div class="logo" style={`aspect-ratio:${width} / ${height}`}>
-  <svg class="defs" aria-hidden="true" focusable="false">
-    {[0, 1, 2].map((i) => <SprayFilter id={`starburst-spray-${i}`} wobbleSeed={9 + i * 11} grainSeed={3 + i * 5} />)}
-  </svg>
   {
     glyphs.map((g) =>
       g.key === 'starburst' ? (
@@ -64,20 +45,8 @@ const arrowFrames = Array.from({ length: 3 }, () => {
           <span class="starburst__label is-peeking" aria-hidden="true" data-starburst-label>
             {contactsLabel}
           </span>
-          <svg
-            class="starburst__arrow"
-            viewBox={`0 0 ${ARROW.w} ${ARROW.h}`}
-            aria-hidden="true"
-            focusable="false"
-          >
-            {arrowFrames.map((fr, i) => (
-              <g class="arrow__frame" style={`--i:${i}`} filter={`url(#starburst-spray-${i})`}>
-                <path class="arrow__line arrow__shaft" d={fr.shaft} pathLength="1" />
-                {fr.barbs.map((d) => (
-                  <path class="arrow__line arrow__barb" d={d} pathLength="1" />
-                ))}
-              </g>
-            ))}
+          <svg class="starburst__triangles" viewBox="0 0 16 40" aria-hidden="true" focusable="false">
+            {[0, 14, 28].map((y) => <path d={TRIANGLE} transform={`translate(0 ${y})`} />)}
           </svg>
         </a>
       ) : (
@@ -94,11 +63,6 @@ const arrowFrames = Array.from({ length: 3 }, () => {
     position: relative;
     width: var(--logo-w);
     margin-inline: auto;
-  }
-  .defs {
-    position: absolute;
-    width: 0;
-    height: 0;
   }
   .glyph {
     position: absolute;
@@ -149,14 +113,14 @@ const arrowFrames = Array.from({ length: 3 }, () => {
   }
   /* Names the destination, in the ladder label's type treatment: centred over the star,
      and normally INVISIBLE. It peeks once when the page appears — bouncing up into place,
-     holding for a beat, then hopping and dropping out while an arrow shoots down from it
-     to the star — and comes back on hover/focus. Its bottom padding bridges the gap down to the star,
+     holding while the triangles below it play, then hopping and dropping out — and comes
+     back on hover/focus. Its bottom padding bridges the gap down to the star,
      so the pointer can travel from one to the other without dropping the hover. */
   .starburst__label {
     position: absolute;
     left: 50%;
     bottom: 100%;
-    padding-bottom: 2.6em; /* room for the arrow */
+    padding-bottom: 3em; /* room for the triangles */
     transform: translateX(-50%);
     translate: 0 0.6em;
     opacity: 0;
@@ -172,142 +136,84 @@ const arrowFrames = Array.from({ length: 3 }, () => {
      ends or the pointer arrives, which hands the label to the transitions above — that is
      what lets a hover *during* the peek take it over mid-flight. */
   .starburst__label.is-peeking {
-    animation: starburst-label-peek 2.8s linear 0.6s backwards;
+    animation: starburst-label-peek 4.3s linear 0.6s backwards;
   }
   /* Hold the peek back until the first-paint gate lifts, or it plays to an invisible page.
      Removing .is-loading is what starts it. */
   :global(html.is-loading) .starburst__label.is-peeking,
-  :global(html.is-loading) .starburst__label.is-peeking ~ .starburst__arrow .arrow__line {
+  :global(html.is-loading) .starburst__label.is-peeking ~ .starburst__triangles {
     animation: none;
   }
-  /* Up with an overshoot and two damped bounces, a hold, then a little hop and a quick
-     fall (ease-in) out of sight — the arrow below is drawn along that fall. */
+  /* Up with an overshoot and two damped bounces (0.84s), a hold for as long as the
+     triangles loop, then a little hop and a quick fall (ease-in) out of sight. */
   @keyframes starburst-label-peek {
     0% {
       opacity: 0;
       translate: 0 0.6em;
       animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
     }
-    13% {
+    8.5% {
       opacity: 1;
       translate: 0 -0.35em;
       animation-timing-function: ease-in-out;
     }
-    22% {
+    14.3% {
       translate: 0 0.1em;
       animation-timing-function: ease-in-out;
     }
-    30%,
-    58% {
+    19.5%,
+    84.7% {
       opacity: 1;
       translate: 0 0;
       animation-timing-function: ease-out;
     }
-    64% {
+    88.6% {
       opacity: 1;
       translate: 0 -0.2em;
       animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
     }
-    80%,
+    99%,
     100% {
       opacity: 0;
       translate: 0 1em;
     }
   }
-  /* The arrow: centred in the gap between the label and the star, pointing down. Only
-     shown during the peek (the label's .is-peeking drives it, so a hover that hands the
-     label over also takes the arrow away). Same clock as the label: drawn from its tail
-     down to the tip as the label falls (64%→76%), barbs sprout (75%→80%), then it goes
-     the same way it came — the shaft from the tail into the tip, the barbs last. */
-  .starburst__arrow {
+  /* The triangles: stacked in the gap between the label and the star. Only shown during
+     the peek (the label's .is-peeking drives them, so a hover that hands the label over
+     also takes them away): once the label has settled they switch on one at a time,
+     top to bottom, go out together, and start again — three times. */
+  .starburst__triangles {
     position: absolute;
     left: 50%;
-    bottom: calc(100% + 0.05em);
+    bottom: calc(100% + 0.4em);
     translate: -50% 0;
-    width: 1.75em;
+    width: 1em;
     height: 2.5em;
     font-size: var(--step--1);
     max-width: none;
-    overflow: visible;
+    fill: var(--c-black);
+    opacity: 0;
     pointer-events: none;
   }
-  .arrow__line {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3.6;
-    stroke-linecap: round;
-    stroke-dasharray: 1 2;
-    stroke-dashoffset: 1;
-    opacity: 0;
+  .starburst__label.is-peeking ~ .starburst__triangles {
+    animation: starburst-triangles 1s steps(1, end) 1.44s 3;
   }
-  .starburst__label.is-peeking ~ .starburst__arrow .arrow__shaft {
-    animation: starburst-arrow-shaft 2.8s linear 0.6s backwards;
-  }
-  .starburst__label.is-peeking ~ .starburst__arrow .arrow__barb {
-    animation: starburst-arrow-barb 2.8s linear 0.6s backwards;
-  }
-  @keyframes starburst-arrow-shaft {
-    0%,
-    63.9% {
-      opacity: 0;
-      stroke-dashoffset: 1;
-    }
-    64% {
-      opacity: 1;
-      stroke-dashoffset: 1;
-      animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.5);
-    }
-    76%,
-    84% {
-      stroke-dashoffset: 0;
-      animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
-    }
-    /* 0 → -1 slides the dash off the path's end: hidden from the tail down */
-    96% {
-      opacity: 1;
-      stroke-dashoffset: -1;
-    }
-    96.1%,
-    100% {
-      opacity: 0;
-      stroke-dashoffset: -1;
-    }
-  }
-  @keyframes starburst-arrow-barb {
-    0%,
-    74.9% {
-      opacity: 0;
-      stroke-dashoffset: 1;
-    }
-    75% {
-      opacity: 1;
-      stroke-dashoffset: 1;
-      animation-timing-function: ease-out;
-    }
-    80%,
-    94% {
-      stroke-dashoffset: 0;
-      animation-timing-function: ease-in;
-    }
-    99.9% {
-      opacity: 1;
-      stroke-dashoffset: 1;
-    }
-    100% {
-      opacity: 0;
-      stroke-dashoffset: 1;
-    }
-  }
-  /* The flipbook: one frame on show at a time, held — about 7 a second. */
-  .arrow__frame {
-    animation: arrow-boil 0.42s steps(1, end) infinite;
-    animation-delay: calc(var(--i) * -0.14s);
-  }
-  @keyframes arrow-boil {
+  /* Held steps, no tweening: the clip's lower edge jumps from gap to gap. */
+  @keyframes starburst-triangles {
     0% {
       opacity: 1;
+      clip-path: inset(0 0 67.5%);
     }
-    33.333% {
+    25% {
+      opacity: 1;
+      clip-path: inset(0 0 33%);
+    }
+    50% {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+    80%,
+    100% {
       opacity: 0;
     }
   }
@@ -330,7 +236,7 @@ const arrowFrames = Array.from({ length: 3 }, () => {
     }
     /* No motion cue left, so the label just stays put and carries the affordance alone.
        Listed with .is-peeking too, or that class would out-specify the reset. */
-    .starburst__arrow {
+    .starburst__triangles {
       display: none;
     }
     .starburst__label,
