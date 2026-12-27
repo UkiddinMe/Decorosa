@@ -121,7 +121,7 @@ src/
                           (arched) openings — a few cut the wall's full height (full
                           width on portrait; the face-on roll-top film one of them,
                           flush against the second text panel), a full-bleed slice of
-                          the desk's side-panel red with the desk cut out on it — and two plain
+                          a red deeper than the desk's side panels with the desk cut out on it — and two plain
                           full-height text panels,
                           all on the
                           midline, drops trickling down
