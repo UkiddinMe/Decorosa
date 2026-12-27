@@ -559,8 +559,8 @@ LloronaStory's other moves: the roll-top's closed shot is clipped to the shutter
 and slid up into it with `--open`, so its lower edge — handles and all — rises like the
 real shutter, stopping just over the open shot's own handle bar so the handles seen first
 are the ones that come down (from its own `--pan`, which leaves its two shots unpanned so they stay registered; it fills a full-height shaft: still shut until the slice is well
-inside the screen, `--pan` 0.6, so the change is seen; rolled up just past the middle); niche photos drift behind their openings on `--pan` (not the snake nook nor the face-on
-front: those two are shown whole); the text panels' gilt stars
+inside the screen, `--pan` 0.6, so the change is seen; rolled up just past the middle); niche photos drift behind their openings on `--pan` (not the snake nook,
+shown whole, nor the cut-out desk on red, which is still); the text panels' gilt stars
 turn slowly. Drops (`LloronaDrip.astro`, behind the text panels) trickle down a seeded
 wandering curve — short steps down, a sideways drift carried step to step, kicked now and
 then into a skid, reined back when it strays — drawn as one Catmull-Rom path and animated
