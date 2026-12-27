@@ -1,0 +1,288 @@
+---
+// La giungla dei colori primari's detail page, told — like every story — as a sideways run
+// of full-height slices (a column on portrait screens, the block at the end). It is a
+// Mondrian of the primary colours it is named after: black lines, cells in the boards'
+// paints (yellow, red, blue, and their sky blue, pink and green), the big ones in the cream
+// of the middle board. The photos are cells of the grid; the words sit in a cream one.
+// Every slice is a grid whose gaps, over the black ground, are the lines.
+// The photos are STAND-INS: crops of the only shot there is, until the artist sends more.
+// Assets: scripts/build-story-assets.py giungla -> public/assets/stories/giungla/.
+import ArtifactPiece from '../works/ArtifactPiece.astro';
+import { sized } from '../../data/images';
+import type { Artifact } from '../../data/artifacts';
+
+interface Props {
+  artifact: Artifact;
+  lang: 'it' | 'en';
+}
+const { artifact, lang } = Astro.props;
+const txt = artifact.i18n[lang];
+const alt = txt.title;
+const photo = (name: string, w: number, h: number) => sized(`/assets/stories/giungla/${name}.webp`, w, h);
+---
+
+<div class="giungla">
+  <!-- The piece on its stage -->
+  <section class="s hero">
+    <i class="c cream" style="grid-area: c"></i>
+    <i class="c blue" style="grid-area: b"></i>
+    <i class="c cream" style="grid-area: e"></i>
+    <i class="c yellow" style="grid-area: a"></i>
+    <i class="c sky" style="grid-area: d"></i>
+    <div class="c stage" style="grid-area: s">
+      <div class="hero__piece" data-page-hero>
+        {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+      </div>
+    </div>
+  </section>
+
+  <section class="s text">
+    <div class="c cream words" style="grid-area: t">
+      <h1 class="words__title">{txt.title}</h1>
+      {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
+      <p class="words__body">{txt.body}</p>
+    </div>
+    <i class="c cream" style="grid-area: f"></i>
+    <i class="c red" style="grid-area: g"></i>
+  </section>
+
+  <section class="s whole">
+    <figure class="c pic" style="grid-area: p">
+      <img {...photo('boards', 1800, 1647)} sizes="(orientation: portrait) 100vw, 110svh" alt={alt} loading="lazy" />
+    </figure>
+    <i class="c green" style="grid-area: a"></i>
+    <i class="c cream" style="grid-area: b"></i>
+    <i class="c pink" style="grid-area: c"></i>
+  </section>
+
+  <section class="s tall">
+    <i class="c yellow" style="grid-area: a"></i>
+    <i class="c cream" style="grid-area: b"></i>
+    <i class="c blue" style="grid-area: c"></i>
+    <figure class="c pic" style="grid-area: v">
+      <img {...photo('tall', 1013, 1800)} sizes="(orientation: portrait) 76vw, 57svh" alt={alt} loading="lazy" />
+    </figure>
+  </section>
+
+  <section class="s pair">
+    <figure class="c pic" style="grid-area: t">
+      <img {...photo('leopard', 1130, 1130)} sizes="(orientation: portrait) 50vw, 60svh" alt={alt} loading="lazy" />
+    </figure>
+    <i class="c sky" style="grid-area: g"></i>
+    <i class="c cream" style="grid-area: h"></i>
+    <figure class="c pic" style="grid-area: o">
+      <img {...photo('panther', 1050, 1050)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
+    </figure>
+    <i class="c cream" style="grid-area: x"></i>
+    <i class="c red" style="grid-area: y"></i>
+  </section>
+</div>
+
+<style>
+  .giungla {
+    /* the three boards' paints */
+    --u: 1svh;
+    --l: calc(var(--u) * 1.3);
+    --ink: #121212;
+    --cream: #f7ecdc;
+    --yellow: #fbdc1e;
+    --green: #2f8a5c;
+    --sky: #4fb4e4;
+    --blue: #0f62c4;
+    --red: #d81f2c;
+    --pink: #f2718f;
+
+    display: flex;
+    gap: var(--l);
+    height: 100%;
+    padding-right: var(--l);
+    background: var(--ink);
+    color: var(--ink);
+  }
+  .s {
+    flex: 0 0 auto;
+    display: grid;
+    gap: var(--l);
+    height: 100%;
+  }
+  .c {
+    position: relative;
+    display: block;
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+  }
+  .cream {
+    background: var(--cream);
+  }
+  .yellow {
+    background: var(--yellow);
+  }
+  .green {
+    background: var(--green);
+  }
+  .sky {
+    background: var(--sky);
+  }
+  .blue {
+    background: var(--blue);
+  }
+  .red {
+    background: var(--red);
+  }
+  .pink {
+    background: var(--pink);
+  }
+  .pic img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Hero: the piece on the big stage cell, standing on its bottom line */
+  .hero {
+    width: calc(var(--u) * 124);
+    max-width: 100vw;
+    grid-template-columns: calc(var(--u) * 22) 1fr calc(var(--u) * 18);
+    grid-template-rows: calc(var(--u) * 34) 1fr calc(var(--u) * 20);
+    grid-template-areas: 'a s b' 'c s d' 'c s e';
+  }
+  .stage {
+    background: var(--red);
+  }
+  .hero__piece {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    height: 84%;
+    aspect-ratio: 842 / 1200;
+    translate: -50% 0;
+    filter: drop-shadow(calc(var(--u) * 1) calc(var(--u) * 1.2) calc(var(--u) * 1.4) rgb(60 10 0 / 0.4));
+    /* the run's card stamps the same name on itself on click, so it morphs into this */
+    view-transition-name: artifact-hero;
+  }
+
+  /* The words, in the middle board's cream */
+  .text {
+    width: clamp(320px, 36vw, 580px);
+    grid-template-columns: 1fr calc(var(--u) * 16);
+    grid-template-rows: 1fr calc(var(--u) * 16);
+    grid-template-areas: 't t' 'f g';
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-s);
+    padding: var(--space-l) var(--space-m);
+    container-type: inline-size;
+  }
+  .words__title {
+    font-family: var(--font-futura);
+    font-size: clamp(2rem, 13cqi, 4.6rem);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .words__sub {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .words__body {
+    max-width: 36ch;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  /* The boards, the screen's height, a column of colours beside them */
+  .whole {
+    grid-template-columns: calc(100svh * 1800 / 1647) calc(var(--u) * 20);
+    grid-template-rows: calc(var(--u) * 26) 1fr calc(var(--u) * 32);
+    grid-template-areas: 'p a' 'p b' 'p c';
+  }
+  /* The boards' right half, the screen's height */
+  .tall {
+    grid-template-columns: calc(var(--u) * 20) calc(100svh * 9 / 16);
+    grid-template-rows: calc(var(--u) * 40) 1fr calc(var(--u) * 22);
+    grid-template-areas: 'a v' 'b v' 'c v';
+  }
+  /* The leopard over two cells, and the panther the screen's height */
+  .pair {
+    grid-template-columns: calc(var(--u) * 30) calc(var(--u) * 28) 100svh calc(var(--u) * 18);
+    grid-template-rows: calc(var(--u) * 58) 1fr;
+    grid-template-areas: 't t o x' 'g h o y';
+  }
+
+  /* The fixed pills: cream cells ruled in black; the bar is the red. */
+  :global(html:has(.giungla) :is(.back-link, .lang-toggle)) {
+    mix-blend-mode: normal;
+    background: #f7ecdc;
+    color: #121212;
+    box-shadow: 0 0 0 3px #121212;
+  }
+  :global(html:has(.giungla) .artifact__progress) {
+    background: #d81f2c;
+  }
+
+  /* Portrait: the same grid read downwards — each slice the screen's width, its cells
+     re-laid for a column; lines sized to the width. */
+  @media (orientation: portrait) {
+    .giungla {
+      --u: 1vw;
+      --l: 2.2vw;
+      flex-direction: column;
+      height: auto;
+      padding: 0 0 var(--l);
+    }
+    .s {
+      width: 100%;
+      height: auto;
+    }
+    .hero {
+      max-width: none;
+      height: min(100svh, 175vw);
+      grid-template-columns: 1fr 1fr calc(var(--u) * 28);
+      grid-template-rows: calc(var(--u) * 18) 1fr calc(var(--u) * 16);
+      grid-template-areas: 'a a b' 's s s' 'c d e';
+    }
+    .hero__piece {
+      height: 92%;
+    }
+    .text {
+      grid-template-columns: calc(var(--u) * 26) 1fr;
+      grid-template-rows: auto calc(var(--u) * 14);
+      grid-template-areas: 't t' 'g f';
+    }
+    .words {
+      padding: 14vw 8vw;
+    }
+    .whole {
+      grid-template-columns: 1fr 2fr 1fr;
+      grid-template-rows: auto calc(var(--u) * 18);
+      grid-template-areas: 'p p p' 'a b c';
+    }
+    .whole .pic {
+      aspect-ratio: 1800 / 1647;
+    }
+    .tall {
+      grid-template-columns: calc(var(--u) * 24) 1fr;
+      grid-template-rows: 1fr 1fr 1fr;
+    }
+    .tall .pic {
+      aspect-ratio: 9 / 16;
+    }
+    .pair {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto auto calc(var(--u) * 16);
+      grid-template-areas: 'o o' 't g' 't h' 'x y';
+    }
+    .pair .pic {
+      aspect-ratio: 1;
+    }
+  }
+</style>

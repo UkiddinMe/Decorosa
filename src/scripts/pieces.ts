@@ -4,7 +4,7 @@
 //    follows hover on the piece itself (in the run the tiger overflows its card, so the
 //    artwork is what the pointer aims at) and focus on its card; on touch, where there is
 //    no hover, it cycles on and off by itself while the piece is on screen, so one-shots
-//    replay and held poses open and fold, like the dune's cherry;
+//    replay and held poses open and fold;
 //  * eyes [data-eye] turn towards the pointer, as far as their `data-travel` allows;
 //  * the table's veins [data-draw] are wiped out, then drawn back in, along their time
 //    map, once per turn;

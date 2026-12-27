@@ -1,30 +1,25 @@
 ---
-// The two cards that close the "MY" run: one opens the tiles page, one climbs back to
-// the showcase. Drawn exactly like an ArtifactCard — same plate, same swell — so the
-// row reads as one strip. The plate is filled by the `media` prop (any CSS <image>/<color>
-// — both cards pass their picture as an image-set() of its sized copies); slotted markup is drawn over it, which is
-// how the tiles card gets the cherry that drops onto its dune (DuneScene.astro).
+// The card that closes the "MY" run and climbs back to the showcase. Drawn exactly like an
+// ArtifactCard — same plate, same swell — so the row reads as one strip. The plate is
+// filled by the `media` prop (its picture as an image-set() of its sized copies).
 import { withBase } from '../../data/routes';
 
 interface Props {
   href: string;
   title: string;
-  /** any CSS <image> or <color> for the plate */
-  media?: string;
-  /** coming back from `href` lands the run in front of this card (works.ts) */
-  returnHere?: boolean;
+  /** any CSS <image> for the plate */
+  media: string;
 }
-const { href, title, media, returnHere } = Astro.props;
+const { href, title, media } = Astro.props;
 ---
 
 <a
   class="end-card"
   href={withBase(href)}
   data-card
-  data-return={returnHere}
-  style={media && `--media:${media}`}
+  style={`--media:${media}`}
 >
-  <span class:list={['end-card__media', media && 'end-card__media--plate']}><slot /></span>
+  <span class="end-card__media"></span>
   <span class="end-card__title">{title}</span>
 </a>
 
@@ -44,20 +39,14 @@ const { href, title, media, returnHere } = Astro.props;
   .end-card__media {
     aspect-ratio: 2 / 3;
     border-radius: 0.4rem;
-    background: var(--media, var(--c-grey));
-    --plate-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.28);
-    box-shadow: var(--plate-shadow);
-    /* slotted artwork fills the plate and is trimmed by its rounded corners */
-    overflow: hidden;
+    background: var(--media);
+    /* flat artwork right up to its edge, so an inner vignette softens the border inwards
+       instead of ending on a hard rectangle */
+    box-shadow:
+      0 16px 40px -12px rgb(0 0 0 / 0.28),
+      inset 0 0 14px rgb(0 0 0 / 0.05);
     /* clip the halo at the top edge, exactly as the artifact plates do */
     clip-path: inset(0 -80px -80px -80px);
-  }
-  /* A `media` plate is flat artwork right up to its edge, so it also gets an inner
-     vignette — the border softens inwards instead of ending on a hard rectangle. */
-  .end-card__media--plate {
-    box-shadow:
-      var(--plate-shadow),
-      inset 0 0 14px rgb(0 0 0 / 0.05);
   }
   .end-card__title {
     font-family: var(--font-futura);
