@@ -26,10 +26,11 @@ const alt = txt.title;
 const photo = (name: string, w: number, h: number) => sized(`/assets/stories/becco/${name}.webp`, w, h);
 const drawn = (name: keyof typeof plants) => sized(`/assets/stories/becco-plants/${name}.webp`, plants[name].w, plants[name].h);
 
-/** the plants by where they stand; `depth` is their speed against the page's (over 1 is nearer) */
+/** the plants by where they stand; `depth` is their speed against the page's (over 1 is nearer; none under
+    1: lagging, it would seem to go backwards past the dresser) */
 const jungle = {
   stage: [
-    { name: 'palm', depth: 0.7 },
+    { name: 'palm', depth: 1.05 },
     { name: 'banana', depth: 1.1 },
     { name: 'calathea', depth: 1.2 },
     { name: 'liana', depth: 1.2 },
@@ -266,7 +267,8 @@ const looks = (name: keyof typeof plants, depth: number): string => {
   /* Where the eight stand */
   .palm {
     --tall: calc(var(--u) * 92);
-    --at: calc(var(--start) - var(--u) * 20);
+    /* just left of the dresser when the page opens, its parallax (from mid-screen) undone */
+    --at: calc((var(--start) - var(--u) * 2 + 50vw * (var(--depth) - 1)) / var(--depth));
     z-index: 0;
   }
   .banana {
