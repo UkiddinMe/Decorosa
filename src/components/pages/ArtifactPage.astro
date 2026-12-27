@@ -14,6 +14,7 @@ import DesertWorld from '../worlds/DesertWorld.astro';
 import TigreStory from '../stories/TigreStory.astro';
 import LloronaStory from '../stories/LloronaStory.astro';
 import DragoStory from '../stories/DragoStory.astro';
+import GiunglaStory from '../stories/GiunglaStory.astro';
 import BeccoStory from '../stories/BeccoStory.astro';
 import AttacchiniStory from '../stories/AttacchiniStory.astro';
 import InvernoStory from '../stories/InvernoStory.astro';
@@ -37,6 +38,7 @@ const stories: Partial<Record<string, typeof TigreStory>> = {
   'tigre-contro-tigre': TigreStory,
   llorona: LloronaStory,
   drago: DragoStory,
+  'giungla-dei-colori': GiunglaStory,
   'metto-il-becco': BeccoStory,
   attacchini: AttacchiniStory,
   'si-sta-come': InvernoStory,
@@ -52,6 +54,7 @@ const darkCorner: Partial<Record<string, { landscape?: true; portrait?: true }>>
   'tigre-contro-tigre': { portrait: true },
   drago: { landscape: true, portrait: true },
   attacchini: { landscape: true, portrait: true },
+  'metto-il-becco': { landscape: true, portrait: true },
   ricami: { landscape: true, portrait: true },
   supportiamo: { landscape: true, portrait: true },
 };

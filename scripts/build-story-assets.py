@@ -32,6 +32,9 @@ files the artist marked for the page, `Img<n>` and `Vid` (the rest are left alon
   * the photos, straight to webp;
   * the drawers being opened (Vid.mov), muted at 720px, with a poster.
 
+Giungla (`MY/4. Giungla dei colori/...`): stand-in crops of its only photo, one per picture
+cell of the page, until the artist sends the rest.
+
 Attacchini (`MY/2. Attacchini/...`): one photo and the staged ink drawing, nothing more:
   * both to webp;
   * square crops of the details the page zooms into (the three heads, the flowers, the
@@ -59,7 +62,7 @@ side, the cabinet's and the sofa's:
     with what stands on it (the card's too: `artifacts/supportiamo.webp`), the carpet that
     lies across the join, the sofa. Prints where each lies.
 
-Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come|ricami|supportiamo` — then
+Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo` — then
 the smaller copies of every picture are remade (image_sizes.py).
 """
 import os
@@ -435,6 +438,23 @@ def becco_film() -> None:
     poster.save(os.path.join(OUT, 'drawers.webp'), quality=78)
 
 
+GIUNGLA_SRC = os.path.join(DATA, 'MY', '4. Giungla dei colori')
+# Stand-ins cut from the only photo there is (2940x3768), one per picture cell of the page,
+# until the artist sends more: name -> box on it
+GIUNGLA_CROPS = {
+    'boards': (283, 160, 2743, 2411),
+    'tall': (773, 160, 2743, 3662),
+    'leopard': (320, 2487, 1450, 3617),
+    'panther': (1645, 185, 2695, 1235),
+}
+
+
+def giungla_crops() -> None:
+    img = load(GIUNGLA_SRC, 'la giungla dei colori primari.jpeg')
+    for name, box in GIUNGLA_CROPS.items():
+        save_webp(img.crop(box), name)
+
+
 ATTACCHINI_SRC = os.path.join(DATA, 'MY', '2. Attacchini')
 # name -> box on the photo (864x1109)
 ATTACCHINI_CROPS = {
@@ -797,6 +817,7 @@ if __name__ == '__main__':
         'tigre': (photos, scene, teaser, demo),
         'llorona': (llorona_photos, llorona_front, llorona_wall, llorona_floor, llorona_film),
         'drago': (drago_photos, drago_film),
+        'giungla': (giungla_crops,),
         'becco': (becco_photos, becco_film),
         'attacchini': (attacchini,),
         'si-sta-come': (inverno,),

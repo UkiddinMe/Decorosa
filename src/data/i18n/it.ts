@@ -41,10 +41,9 @@ export type Dict = {
   /** the caption on the lateral runs' arrow (bio, works) */
   scrollHint: string;
   /** hint: the caption on the cards' "click" arrows */
-  works: { heading: string; tiles: string; backToShowcase: string; hint: string };
+  works: { heading: string; backToShowcase: string; hint: string };
   /** an artifact's detail page: the link to the next one that closes it */
   artifact: { next: string; keepScrolling: string };
-  tiles: { heading: string };
   darkSide: {
     heading: string;
     /** two rows, rendered staggered under the title */
@@ -136,16 +135,12 @@ export const it: Dict = {
   scrollHint: 'scorri lateralmente',
   works: {
     heading: 'MY',
-    tiles: 'Ne vuoi ancora?',
     backToShowcase: 'Torna al menù',
     hint: 'clicca',
   },
   artifact: {
     next: 'Prossima opera',
     keepScrolling: 'Continua a scorrere',
-  },
-  tiles: {
-    heading: 'Mosaico',
   },
   darkSide: {
     heading: 'DARK SIDE OF THE MOOD',

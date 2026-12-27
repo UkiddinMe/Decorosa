@@ -87,7 +87,7 @@ function init(): void {
 
   cleanup.push(wheelToScroll(viewport));
 
-  // Back from a detail page (or the tiles page): centre the card that led there. Only
+  // Back from a detail page: centre the card that led there. Only
   // cards marked `data-return` — the back-to-showcase card leads *up*, and arriving from
   // the showcase should start the run at its beginning.
   const from = cameFrom();

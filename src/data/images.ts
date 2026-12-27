@@ -2,7 +2,7 @@
 // never shrinks a big file itself — its quick resample breaks fine lines into dashes,
 // and a phone needn't download a desktop's pixels. `<img>`s get them as a srcset, with a
 // `sizes` worked out from where each is drawn (landscape and portrait); pictures drawn in
-// an SVG (the pieces, the dune) are pointed at one copy for the whole SVG by
+// an SVG (the pieces) are pointed at one copy for the whole SVG by
 // src/scripts/sized.ts.
 import { withBase } from './routes';
 

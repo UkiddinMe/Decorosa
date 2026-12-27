@@ -32,9 +32,8 @@ src/
     dark-side.astro       /dark-side            ("DARK SIDE OF THE MOOD")
     opere/index.astro     /opere                ("MY" — the artifact run)
     opere/[id].astro      /opere/<id>           (one artifact detail page each)
-    mosaico.astro         /mosaico              (tile grid the "MY" run ends on)
     en/                   EN twins: /en, /en/showcase, /en/contact, /en/bio,
-                          /en/dark-side, /en/works, /en/works/<id>, /en/mosaic,
+                          /en/dark-side, /en/works, /en/works/<id>,
                           /en/privacy
   components/
     pages/                Shared per-page components (all real page markup/CSS lives here)
@@ -55,9 +54,6 @@ src/
                           as icon + title (hover spreads the row's wash from its centre
                           outwards), linking to the same detail pages the "MY"
                           cards open. A centred pill link to Contacts closes the column
-      TilesPage.astro     (untitled placeholder grid: tiles 0.7 tile-widths apart
-                          inside a broad page margin, three per row on desktop —
-                          real tile content still to be defined)
     Ladder.astro          The vector ladder SVG (shared by landing + showcase)
     LadderEntry.astro     Landing "Entra nel mood": ladder + hole + rim composition
     Logo.astro            Wordmark rebuilt from per-glyph PNGs (starburst = labelled Contacts link)
@@ -102,11 +98,9 @@ src/
                           container's width; used by the card and by its detail hero
       NextWork.astro      Closes every detail page: the next artifact (wrapping round) as
                           cut-out + title; a click or scrolling on past the end goes there
-      EndCard.astro       The two cards that close the run: the tiles page, and back
-                          up to the showcase. Same plate as an ArtifactCard; the plate
-                          is filled by the `media` prop (the showcase card's photo,
-                          which also gets a faint inner vignette) or by slotted markup
-      DuneScene.astro     The tiles card's cherry + its shadow, animated over the Dessert plate
+      EndCard.astro       The card that closes the run, back up to the showcase. Same plate
+                          as an ArtifactCard, filled by the `media` prop (its photo),
+                          with a faint inner vignette
     stories/              One component per artifact told as a story — a sideways run of
                           full-height slices (after justinesoulie.fr's work pages; a
                           column of full-width ones on portrait screens), registered in the `stories` map in ArtifactPage.astro.
@@ -140,10 +134,15 @@ src/
                           portrait: no boards, the rope down both edges,
                           lanterns on wall brackets, the shots full-width squares;
                           the Susan runs off both edges; dragged, it spins (desktop too)
-                          BeccoStory: a Mondrian in the dresser's paints — black lines
-                          (the grids' gaps over a black ground), cells in its drawers'
-                          inside colours and its outside's cream; photos, film and words
-                          are cells
+                          GiunglaStory: a Mondrian in the boards' paints — black lines
+                          (the grids' gaps over a black ground), cells in their primary
+                          colours and cream; photos and words are cells. Its photos are
+                          stand-ins (crops of the only shot) until the artist sends more
+                          BeccoStory: the dresser on plain green among plants, a liana
+                          over the corner; a photo; the words on a pink sky; two photos with
+                          the film between them, all full-bleed and edge to edge, a second
+                          liana over the film's edge, a drawn toucan perched before the
+                          last. Eight naively painted plants in all, each at its own depth
                           AttacchiniStory: one photo and the ink drawing, so it zooms —
                           the piece and the words in two identical dots, then
                           the heads (ringed in chalk), the photo whole, then flowers,
@@ -191,6 +190,7 @@ src/
     artifacts.ts          SINGLE SOURCE OF TRUTH for the artist's artifacts
     motion.ts             What moves on each artifact, and how (per-piece node trees)
     artifact-motion.json  Generated: where each motion layer sits on its cut-out
+    becco-plants.json     Generated: each Becco plant's size and where it is rooted
     bio.ts                The "I AM" timeline events
     routes.ts             IT↔EN route map (language toggle + hreflang)
     images.ts             The pictures' smaller copies: srcset/sizes helpers (see below)
@@ -214,7 +214,7 @@ scripts/build-og-image.mjs)
                           showcase panel and the first works card scale to open the
                           tiger's mouth (ANIMATIONS.md), and `dark-side-twitch` —
                           the DSOTM panel's 8-frame hover strip
-  assets/works/           Artwork for the "MY" run's end cards (webp)
+  assets/works/           Artwork for the "MY" run's end card (webp)
   assets/artifacts/       One cut-out per artifact, `<id>.webp` (alpha) — card and hero
   assets/stories/<id>/    A story's photos, stills and mp4s (build-story-assets.py)
   assets/artifacts/motion/  The parts that move on them, and the patches behind those
@@ -229,6 +229,10 @@ scripts/build-image-assets.py
                           paints out what isn't the piece, e.g. Drago's roses)
 scripts/build-story-assets.py
                           One-off: the story pages' assets (see Content model)
+scripts/build-becco-plants.mjs
+                          Draws the Becco page's plants and its toucan, as
+                          procedural SVG, -> assets/stories/becco-plants/ + their
+                          smaller copies + data/becco-plants.json; `[name …]` redraws some
 scripts/image_sizes.py    Every picture's smaller copies (`<name>-500/-800/-1200.webp`);
                           run by the build-*.py scripts, or alone
 scripts/postcss-svh-fallback.mjs
@@ -260,8 +264,8 @@ Every artifact detail page follows **justinesoulie.fr's work pages**
 *and* mobile versions — but each one gets its **own, very different style and moodboard**,
 drawn from that piece's material: the tiger is black-and-white ink with the tiger's
 colours; the Llorona is the rough stone wall it was photographed against; the Drago is
-the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *Metto il becco* is a Mondrian of the colours
-painted inside its compartments, the text in the cream of its outside; *Gli attacchini*
+the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *La giungla dei colori primari* is a Mondrian of its boards' paints;
+*Metto il becco* is a few of the toucans' own plants, naively painted, under the pink of the courtyard it was shot in; *Gli attacchini*
 is the guinea fowls' dotted plumage, with details of its only photo zoomed in lenses;
 *Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves;
 *Ricami* (a collection: its page runs downwards on every screen, to set the collections
@@ -340,11 +344,6 @@ warm glow blooms out over the frame and tints the white well beyond it, light wr
 round every edge and the subject haloes softly into it, so nothing reads as pasted on — and, for the DSOTM backdrop pair, an exact two-tone unmix: those drawings
 are one pink on one navy, so a projection onto the navy→pink axis *is* the coverage, and
 the navy enclosed by the lines stays transparent for the page gradient to show through.
-The tiles card's "Dessert" painting is flat colour too: the cherry's cast shadow is a
-uniform ×0.783 multiply, so it is divided back out (and kept as its own black-alpha
-layer, for the page to fade in); the cherry is cut out as the one non-palette blob, sky
-and ridge filled in behind it, its rim unmixed against that. The plate is a 2:3 window
-slid right and down to centre the peak, with the word pasted back at its own margins.
 The artifact cut-outs (`MY/2. …` to `MY/8. …`, folder number = run order) are the one
 job no colour rule can do — real rooms behind real furniture — so they go through a
 matting model (rembg's BiRefNet), with a hand-measured polygon patching back what it
@@ -378,6 +377,8 @@ turning piece (IMG_0535).
 For Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/…`): only
 the files the artist renamed for the page, `Img<n>` (to webp) and `Vid.mov` (the drawers
 being opened, muted at 720px).
+For the Giungla (`MY/4. Giungla dei colori/…`): stand-in crops of its only photo
+(`GIUNGLA_CROPS`), one per picture cell; new photos replace them there and in GiunglaStory.
 For the Attacchini (`MY/2. Attacchini/…`): the photo and the ink drawing to webp, plus
 crops of the photo (`ATTACCHINI_CROPS`, enlarged 3x — the photo is small).
 For Si sta come d'inverno (`MY/3. Si sta come d_inverno/…`): the collage
@@ -394,7 +395,7 @@ grid's top row, its joints at one lean; the floor's joints meet `JOINT_CALM` tim
 off than the photo's, so they lean less. `floor-tall` (portrait): the same lines below the
 collage, down to `TALL_BOTTOM`, tiles ever larger: its rows turn `ROW_CALM` times slower than the
 photo's, its joints as square to them as the photo's last (eased back by `JOINT_EASE` lower down; just below it they keep the photo's fan, turning over `JOINT_TURN`). Run it per story:
-`python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come|ricami|supportiamo`.
+`python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo`.
 For Ricami (`MY/12. Ricami/ricami/…`): 9 of the 15 photos (no work twice) to webp, named for the page, a
 few cropped to the piece (`RICAMI_CROPS`).
 For Supportiamo (`MY/10. Supportiamo/…`): the two pictures of the drawn room, mirrored (so
@@ -418,14 +419,14 @@ phone needn't load a desktop's pixels, so `scripts/image_sizes.py` (run at the e
 each build-*.py; alone after hand edits) writes `<name>-500/-800/-1200.webp` beside each
 picture: the long side its *group's first picture* is brought down to, every picture of a
 group scaled by that same factor — a cut-out and its motion layers, the tiger and its
-mouth strips, the dessert and its cherry/shadow — so parts stay in step with their
+mouth strips — so parts stay in step with their
 artwork. Pictures under 500px (logos, the DSOTM panel and twitch strip), the sky, the
 tiled walls/stripes and video posters are left as they are (drawn about full size, or a
 background/poster that can't pick). On the page (`src/data/images.ts`): an `<img>` takes
 `sized(src, w, h, ref?)` + a `sizes` — its drawn width, worked out from its layout for
 landscape and portrait (measure it in the browser, at desktop and ~390px); parts of a
 group take their artwork's sizes ×their width share (`sizesAttr(drawn, f)`), and pin
-`ratio()` where others are laid over them. An SVG (pieces, dune) takes `sizedHref` on its
+`ratio()` where others are laid over them. An SVG (the pieces) takes `sizedHref` on its
 `<image>`s and `data-sized="<ref>"`, and `sized.ts` picks one copy for all of them from
 the SVG's drawn size (before the page fades in; up only on resize). CSS backgrounds that
 are pictures use `sizedImageSet()` (density-picked).
