@@ -98,7 +98,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={30} len={40} delay={11} seed={167} sway={1.8} pace={2.2} only="portrait" /></div>
   </section>
 
-  <!-- Face-on, open: the desk cut out of its wall, on the red of its own side panels, edge
+  <!-- Face-on, open: the desk cut out of its wall, on a red deeper than its own side panels, edge
        to edge; its legs run off the foot of the slice -->
   <section class="s red">
     <img {...photo('front', 1793, 980)} sizes="(orientation: portrait) 92vw, 142svh" alt={alt} loading="lazy" />
@@ -154,8 +154,9 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     --celadon: #a9c6c1;
     --lacquer: #a8261c;
     --gilt: #b48a3c;
-    /* the red of the desk's side panels, sampled on IMG_2989 (the photo in .red) */
-    --side-red: #8d2720;
+    /* the ground behind the face-on desk: redder, fuller and darker than its side panels
+       (#8d2720), so they stand out on it */
+    --deep-red: #800d16;
     --wall-h: 62svh;
     /* the floor's depth below the wall: only under the opening scene — past it the page
        is wall alone, its slices on the midline */
@@ -302,7 +303,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     justify-content: center;
     min-width: 100vw;
     padding: 0 10svh;
-    background: var(--side-red);
+    background: var(--deep-red);
   }
   .red img {
     display: block;
