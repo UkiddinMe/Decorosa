@@ -51,7 +51,7 @@ src/
                           right; the text glows softly as the brightest thing), then a native
                           <details name> accordion: Commissioni, Collaborazioni and
                           Prodotti disponibili — the last one a list of every artifact
-                          as icon + title (hover spreads the row's wash from its centre
+                          as miniature cut-out + title (hover spreads the row's wash from its centre
                           outwards), linking to the same detail pages the "MY"
                           cards open. A centred pill link to Contacts closes the column
     Ladder.astro          The vector ladder SVG (shared by landing + showcase)
@@ -88,6 +88,8 @@ src/
                           for the one flagged `tiger` in artifacts.ts, a TigerPiece
       WorkHint.astro      The card's own small spray-painted "click" arrow (a bowed take on
                           the contacts one), at the piece's top-left (caption `works.hint`)
+      AvailableBadge.astro The yellow spinning starburst at the bottom-left of a piece still for
+                          sale (label `works.available` in i18n)
       ArtifactPiece.astro A cut-out as a live SVG: its moving parts laid back over it
                           (tree in motion.ts) + the CSS that animates them while live.
                           Used by the card and by its detail hero
@@ -293,7 +295,7 @@ that floats frameless at its own `width`.
 **`src/data/artifacts.ts`** — one entry per artwork: `id` (slug, also the cut-out's
 name, `public/assets/artifacts/<id>.webp`), `image` (its intrinsic size), `world` (which `worlds/*` component renders
 its detail scenery), an optional `available` flag (only flagged pieces make
-`availableArtifacts`, the list the dark-side page shows) and IT/EN `i18n`
+`availableArtifacts`, the list the dark-side page shows, and wear the works run's star) and IT/EN `i18n`
 title/subtitle/body, plus optional `chapters` (the extra text blocks a story shows, in
 order), and an optional `collection` flag (a set of works, not one: its page runs
 downwards on every screen — `.artifact--down` in ArtifactPage, `data-down` for

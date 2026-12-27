@@ -424,6 +424,12 @@ each SPA swap leaves, and `works.ts` matches it against the `href` of the cards 
 `data-return` (every artifact card; not the
 back-to-showcase card, so arriving from the showcase still starts at the first card).
 
+**Availability star** (`AvailableBadge.astro` in `ArtifactCard.astro`). On `available` pieces:
+the wordmark's `starburst.png` as a mask over yellow, spinning like the logo's (20s linear) at
+the drawn piece's bottom-left corner (`--badge-x/-y`), outside the media so it never rides the
+hero morph. Its label lies across it, always visible and left out of the spin. Hover on the star (or
+keyboard focus on the card) swells both. Reduced motion: no spin.
+
 **Works click hints** (`WorkHint.astro` in `ArtifactCard.astro`, + `placeHint` in `works.ts`).
 Its own component, in the showcase click hints' paint: one bowed stroke
 (a quadratic arcing over from the tail) and two barbs, the caption by the tail, same paint
@@ -641,7 +647,7 @@ still while the column scrolls over it.
 Rows of the "Prodotti disponibili" list don't fade their wash in, they *open it from the
 middle*: a `::before` with feathered gradient ends goes `scale: 0 1` → `1 1` about its own
 centre over 2.5s — far slower than the usual hover, because the spread is the whole
-gesture. Text and icon are untouched; the row still nudges 0.3rem right.
+gesture. Text and miniature are untouched; the row still nudges 0.3rem right.
 
 ## Contacts micro-motion — `ContactsPage.astro`
 

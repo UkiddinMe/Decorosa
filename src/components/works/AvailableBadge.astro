@@ -1,0 +1,73 @@
+---
+// Marks a works card whose piece is still for sale (`available` in artifacts.ts): the
+// wordmark's starburst in yellow, spinning slowly in front of the drawn piece's bottom-left
+// corner (--badge-x/-y, set by ArtifactCard), its label upright across it. Hover swells both.
+import { withBase } from '../../data/routes';
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<span class="badge" style={`--star:url(${withBase('/assets/logo/starburst.png')})`}>
+  <span class="badge__shade"><span class="badge__star"></span></span>
+  <span class="badge__label">{label}</span>
+</span>
+
+<style>
+  .badge {
+    --size: calc(var(--artifact-w) * 0.36);
+    position: absolute;
+    left: calc(var(--badge-x) - var(--size) * 0.5);
+    top: calc(var(--badge-y) - var(--size) * 0.75);
+    width: var(--size);
+    aspect-ratio: 1;
+    transition: scale var(--dur-med) var(--ease-out);
+  }
+  .badge:hover,
+  :global(.artifact-card:focus-visible) .badge {
+    scale: 1.15;
+  }
+  /* the shadow sits outside the spin, so it always falls downwards */
+  .badge__shade {
+    display: block;
+    height: 100%;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+  }
+  .badge__star {
+    display: block;
+    height: 100%;
+    background: var(--c-yellow);
+    mask: var(--star) center / contain no-repeat;
+    animation: badge-spin 20s linear infinite;
+  }
+  @keyframes badge-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  /* As wide as the star, so its ends can fall between two points, over the piece: the
+     yellow rim keeps them readable there. */
+  .badge__label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    font-family: var(--font-display);
+    font-size: calc(var(--size) * 0.16);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    -webkit-text-stroke: 0.3em var(--c-yellow);
+    paint-order: stroke fill;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .badge {
+      transition: none;
+    }
+    .badge__star {
+      animation: none;
+    }
+  }
+</style>

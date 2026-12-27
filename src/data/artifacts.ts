@@ -5,6 +5,8 @@
 // (build-image-assets.py) + (only if it needs a new aesthetic) a worlds/* component
 // registered in ArtifactPage.
 
+import { tigerArt } from './panels';
+
 export type WorldKind = 'disco' | 'jungle' | 'desert';
 
 export interface Chapter {
@@ -17,7 +19,7 @@ export interface Artifact {
   id: string;
   /** which worlds/* component renders the scenery of its detail page */
   world: WorldKind;
-  /** still up for grabs: listed on the dark-side page (the others keep only their own page) */
+  /** still up for grabs: listed on the dark-side page and starred in the works run */
   available?: boolean;
   /**
    * Shows the tiger chest cut-out (the showcase's "MY" piece, `tigerArt` in panels.ts)
@@ -189,6 +191,7 @@ export const artifacts: Artifact[] = [
   },
   {
     id: 'divano',
+    available: true,
     image: { w: 653, h: 591 },
     world: 'jungle',
     i18n: {
@@ -269,12 +272,12 @@ export const artifacts: Artifact[] = [
 /** The artifact's cut-out (not the tiger's: that one is `tigerArt` in panels.ts). */
 export const artifactImage = (a: Artifact): string => `/assets/artifacts/${a.id}.webp`;
 
+/** Any artifact's still picture and its size, the tiger's included. */
+export const artifactArt = (a: Artifact) =>
+  a.tiger ? tigerArt.image : a.image && { src: artifactImage(a), ...a.image };
+
 /** The ones still up for grabs — the dark-side page lists only these. */
 export const availableArtifacts = artifacts.filter((a) => a.available);
-
-/** Placeholder icon (the world's own focal glyph) for compact lists — dark-side page. */
-const worldIcon: Record<WorldKind, string> = { disco: '🪩', jungle: '🌴', desert: '🍰' };
-export const artifactIcon = (a: Artifact): string => worldIcon[a.world];
 
 export const artifactPath = (id: string, lang: 'it' | 'en'): string =>
   lang === 'it' ? `/opere/${id}` : `/en/works/${id}`;
