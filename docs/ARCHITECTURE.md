@@ -119,7 +119,8 @@ src/
                           lantern glow that trails the pointer — photos in clean-cut
                           (arched) openings — a few cut the wall's full height (full
                           width on portrait; the face-on roll-top film one of them,
-                          flush against the second text panel) — and two plain
+                          flush against the second text panel), a full-bleed slice of
+                          the desk's side-panel red with the desk cut out on it — and two plain
                           full-height text panels,
                           all on the
                           midline, drops trickling down
@@ -348,7 +349,8 @@ to webp; the artist's staged ink drawing ("ambientazione") with the painted ches
 page sets the live chest back into; from the illustrated teaser (IMG_0015) the stripes
 still; the teaser as a loop minus its
 "coming soon" frames; the demo (IMG_2520, a phone recording, shown cropped 3:4 in an ink frame) muted at 720px. Posters for both.
-For the Llorona (`MY/6. llorona/llorona-detail/…`): the photos to webp; the closed roll-top registered onto the
+For the Llorona (`MY/6. llorona/llorona-detail/…`): the photos to webp; the face-on one (`front`) cut out of its wall by the matting model
+(rembg BiRefNet, rim repainted to lose the wall's glow); the closed roll-top registered onto the
 open one (SIFT + RANSAC on the desk's front only — the desk moved between the shots);
 the wall above the desk in IMG_2690, flat-fielded and made seamless both ways
 (`wall.webp`, the page's own background); the terrazzo in front of the desk in IMG_3007,

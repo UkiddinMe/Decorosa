@@ -4,7 +4,8 @@
 // Its idea is the wall the desk was photographed against: the whole page *is* that rough
 // stone (`wall.webp`, seamless; smaller stones in the opening scene) — the terrazzo floor (`floor.webp`) only under the
 // opening scene, ending under the first text panel; then niches along the midline, a
-// few pictures cutting through the wall's whole height. All of it lit by a broad
+// few pictures cutting through the wall's whole height, and one full-bleed slice of the
+// desk's own red with the desk cut out on it. All of it lit by a broad
 // lantern glow that follows the pointer, only the far corners dimming
 // (`[data-lamp]`, artifact.ts; a slow sway where there is no pointer). The photos are
 // sunk into it as niches, some arched like a chapel's, their pictures drifting behind
@@ -97,16 +98,10 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={30} len={40} delay={11} seed={167} sway={1.8} pace={2.2} only="portrait" /></div>
   </section>
 
-  <!-- Face-on, open: the whole fall-front, uncropped -->
-  <section class="s wall">
-    <figure class="niche whole">
-      <img {...photo('front', 1800, 1230)} sizes="(orientation: portrait) 84vw, 126svh" alt={alt} loading="lazy" />
-    </figure>
-    <div class="seam" aria-hidden="true">
-      <LloronaDrip x={0} y={4} len={30} delay={2.5} seed={57} sway={1.8} pace={2.2} />
-      <LloronaDrip x={0} y={46} len={36} delay={12} seed={53} sway={1.8} pace={2.2} />
-    </div>
-    <div class="seam seam--left" aria-hidden="true"><LloronaDrip x={0} y={10} len={46} delay={6} seed={153} sway={1.8} pace={2.2} only="portrait" /></div>
+  <!-- Face-on, open: the desk cut out of its wall, on the red of its own side panels, edge
+       to edge; its legs run off the foot of the slice -->
+  <section class="s red">
+    <img {...photo('front', 1793, 980)} sizes="(orientation: portrait) 92vw, 142svh" alt={alt} loading="lazy" />
   </section>
 
   <!-- the stars from above -->
@@ -159,6 +154,8 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     --celadon: #a9c6c1;
     --lacquer: #a8261c;
     --gilt: #b48a3c;
+    /* the red of the desk's side panels, sampled on IMG_2989 (the photo in .red) */
+    --side-red: #8d2720;
     --wall-h: 62svh;
     /* the floor's depth below the wall: only under the opening scene — past it the page
        is wall alone, its slices on the midline */
@@ -298,10 +295,21 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     aspect-ratio: var(--ratio, 3 / 4);
     --arch: 30%;
   }
-  /* shown whole, a strip of wall above and below */
-  .whole {
-    height: 86svh;
-    aspect-ratio: 1800 / 1230;
+  /* full bleed: red through the wall's whole height, at least a screen wide */
+  .red {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 100vw;
+    padding: 0 10svh;
+    background: var(--side-red);
+  }
+  .red img {
+    display: block;
+    flex: none;
+    height: 78svh;
+    width: auto;
+    aspect-ratio: 1793 / 980;
   }
   /* a shaft cut through the wall's whole height (on portrait, its whole width): square */
   .full {
@@ -536,14 +544,20 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
       padding: 12vw 8vw;
     }
     .tall,
-    .grand,
-    .whole {
+    .grand {
       width: 100%;
       height: auto;
     }
     .full {
       height: auto;
       margin-inline: -8vw;
+    }
+    .red {
+      padding: 22vw 4vw 0;
+    }
+    .red img {
+      width: 100%;
+      height: auto;
     }
     .flush {
       padding: 0;

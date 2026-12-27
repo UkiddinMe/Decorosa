@@ -219,7 +219,6 @@ LLORONA_PHOTOS = {
     'IMG_3007.jpeg': 'open',
     'IMG_2680.jpeg': 'stars',
     'IMG_2817.jpeg': 'snake',
-    'IMG_2989.jpeg': 'front',
 }
 # the wall above the desk in IMG_2690 (px of the upright photo), and the tile's size
 WALL_SRC, WALL_BOX = 'IMG_2690.jpeg', (0, 0, 3024, 1240)
@@ -255,6 +254,32 @@ def llorona_photos() -> None:
     hom, _ = cv2.findHomography(src, dst, cv2.RANSAC, 4.0)
     warped = cv2.warpPerspective(np.asarray(shut), hom, open_.size, borderMode=cv2.BORDER_REPLICATE)
     save_webp(Image.fromarray(warped), 'closed')
+
+
+def llorona_front() -> None:
+    """The open desk face-on (IMG_2989), cut out of its wall by the matting model
+    build-image-assets.py uses; its legs run off the bottom of the photo, so that edge is
+    kept. The matte is pulled in a hair and its rim repainted from the paint just inside,
+    or the wall's warm light shows as a fringe on the page's red."""
+    from rembg import new_session, remove
+
+    img = load(LLORONA_SRC, 'IMG_2989.jpeg')
+    img.thumbnail((1800, 1800), Image.LANCZOS)
+    matte = remove(img, session=new_session('birefnet-general'), only_mask=True)
+    save_webp(lift(img, matte), 'front')
+
+
+def lift(img: Image.Image, matte: Image.Image) -> Image.Image:
+    alpha = np.asarray(matte).astype(np.float32) / 255
+    alpha = cv2.erode(alpha, np.ones((3, 3), np.uint8))
+    alpha = cv2.GaussianBlur(alpha, (0, 0), 0.6)
+    inside = cv2.erode((alpha > 0.99).astype(np.uint8), np.ones((3, 3), np.uint8), borderValue=1) > 0
+    near = ndimage.distance_transform_edt(~inside, return_distances=False, return_indices=True)
+    rgb = np.asarray(img)[tuple(near)]
+    out = Image.fromarray(np.dstack([rgb, np.round(alpha * 255).astype(np.uint8)]))
+    left, top, right, _ = Image.fromarray(alpha > 0.03).getbbox()
+    # less the last rows, where floor shows under the right drawer
+    return out.crop((left, top, right, out.height - 6))
 
 
 def llorona_wall() -> None:
@@ -712,7 +737,7 @@ if __name__ == '__main__':
     story = sys.argv[1] if len(sys.argv) > 1 else ''
     jobs = {
         'tigre': (photos, scene, teaser, demo),
-        'llorona': (llorona_photos, llorona_wall, llorona_floor, llorona_film),
+        'llorona': (llorona_photos, llorona_front, llorona_wall, llorona_floor, llorona_film),
         'drago': (drago_photos, drago_film),
         'becco': (becco_photos, becco_film),
         'attacchini': (attacchini,),
