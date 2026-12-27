@@ -188,6 +188,23 @@ export const artifacts: Artifact[] = [
     },
   },
   {
+    id: 'supportiamo',
+    image: { w: 1200, h: 1106 },
+    world: 'jungle',
+    i18n: {
+      it: {
+        title: 'Supportiamo',
+        subtitle: 'Lorem ipsum',
+        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et.',
+      },
+      en: {
+        title: 'Supportiamo',
+        subtitle: 'Lorem ipsum',
+        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et.',
+      },
+    },
+  },
+  {
     // A collection, not one piece: its card is the artist's drawing of a spool and needle;
     // its page (RicamiStory) shows the embroideries down a running stitch, one `chapters`
     // entry per work (its caption), in the order the story lays them out.

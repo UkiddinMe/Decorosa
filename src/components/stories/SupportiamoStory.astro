@@ -1,0 +1,259 @@
+---
+// Supportiamo's detail page: one room, after the artist's ink drawing — the painted cabinet
+// first, then the carpet with the words on the wall over it, then the sofa it is watched from.
+// The three are cut-outs on a plain wall and floor, set `GAP` further apart than drawn. Now
+// and then the TV comes on: its light opens out to the right, and the sofa faintly catches it.
+// Landscape: the room runs sideways at the screen's height. On portrait screens, rather than
+// being stacked, it is pinned at the foot of the screen and slides sideways as the page is
+// scrolled down (`--pan`), from the cabinet to the sofa.
+// Assets: scripts/build-story-assets.py supportiamo -> public/assets/stories/supportiamo/.
+import ArtifactPiece from '../works/ArtifactPiece.astro';
+import { sized, sizedSrc, sizesAttr } from '../../data/images';
+import { withBase } from '../../data/routes';
+import type { Artifact } from '../../data/artifacts';
+
+interface Props {
+  artifact: Artifact;
+  lang: 'it' | 'en';
+}
+const { artifact, lang } = Astro.props;
+const txt = artifact.i18n[lang];
+const file = (name: string) => `/assets/stories/supportiamo/${name}.webp`;
+/** a cut-out `share` of the drawing's side wide */
+const cut = (name: string, w: number, h: number, share: number) => ({
+  ...sized(file(name), w, h),
+  sizes: sizesAttr([['(orientation: portrait)', 'min(110vw, 62svh)'], ['', '100svh']], share),
+});
+/** the room left on each side of the carpet, on top of the drawing's own (in sides) */
+const GAP = 0.3;
+/** the light's drawing: 900 units a side, as is everything measured on the pictures */
+const U = 900;
+---
+
+<div class="supportiamo" style={`--gap:${GAP}`} data-pan>
+  <div class="stage">
+    <div class="view">
+      <div class="room">
+        <img class="carpet" {...cut('carpet', 2048, 312, 1.002)} alt="" />
+        <div class="piece-box" role="img" aria-label={txt.title} data-page-hero>
+          {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+        </div>
+        <!-- the TV's light: its screen, and the beam, widening and fading out along the wall -->
+        <svg class="light" viewBox={`0 0 ${U * (2 + 2 * GAP)} ${U}`} aria-hidden="true">
+          <defs>
+            <linearGradient id="tv-beam">
+              <stop offset="0" stop-color="#efdc9c" stop-opacity="0.9"></stop>
+              <stop offset="0.5" stop-color="#f3e3ac" stop-opacity="0.45"></stop>
+              <stop offset="1" stop-color="#f7ebc2" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <path fill="#efdc9c" d="M342 299.5 739 300.5 735.5 521.5 344.5 521.5Z"></path>
+          <path fill="url(#tv-beam)" d="M739 300.5 1080 184 1080 644 735.5 521.5Z"></path>
+        </svg>
+        <img class="sofa" {...cut('sofa', 1615, 906, 0.7886)} alt="" />
+        <i class="sofa sofa--lit" style={`--shape:url(${withBase(sizedSrc(file('sofa'), 1200))})`} aria-hidden="true"></i>
+        <div class="words">
+          <h1 class="words__title">{txt.title}</h1>
+          {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
+          <p class="words__body">{txt.body}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .supportiamo {
+    /* the side of each of the drawing's two square pictures: the unit of the whole room */
+    --side: 100svh;
+    --ink: #02060f;
+
+    height: 100%;
+    color: var(--ink);
+    background: #fff;
+  }
+  .stage {
+    position: relative;
+    height: 100%;
+  }
+  .room {
+    position: relative;
+    isolation: isolate;
+    width: calc(var(--side) * (2 + 2 * var(--gap)));
+    height: var(--side);
+    /* the drawing's wall and floor */
+    background: linear-gradient(#fff 77.83%, #676c72 77.83%);
+  }
+  /* everything lies where the build script found it on the drawing, plus the gaps */
+  .room > * {
+    position: absolute;
+    max-width: none;
+  }
+  .carpet {
+    left: calc(var(--side) * (0.4985 + var(--gap)));
+    bottom: 0;
+    width: calc(var(--side) * 1.002);
+    height: auto;
+  }
+  .piece-box {
+    left: calc(var(--side) * 0.0732);
+    top: calc(var(--side) * 0.228);
+    width: calc(var(--side) * 0.8052);
+    aspect-ratio: 1200 / 1106;
+    /* the run's card stamps the same name on itself on click, so it morphs into this */
+    view-transition-name: artifact-hero;
+  }
+  .sofa {
+    left: calc(var(--side) * (1.1084 + 2 * var(--gap)));
+    top: calc(var(--side) * 0.519);
+    width: calc(var(--side) * 0.7886);
+    height: auto;
+    aspect-ratio: 1615 / 906;
+  }
+
+  /* The light, on for some 5s of every 13: flickers on, wavers as a film does, goes out. */
+  .light {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  /* the little that reaches the sofa: its own shape, under its ink */
+  .sofa--lit {
+    background: linear-gradient(100deg, #fff0b8, #fff8de 40%, #fff 75%);
+    -webkit-mask: var(--shape) 0 0 / 100% 100% no-repeat;
+    mask: var(--shape) 0 0 / 100% 100% no-repeat;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .light,
+  .sofa--lit {
+    opacity: 0;
+    animation: tv 13s linear 0.5s infinite;
+  }
+  @keyframes tv {
+    0%,
+    12% {
+      opacity: 0;
+    }
+    13% {
+      opacity: 0.6;
+    }
+    15% {
+      opacity: 0.25;
+    }
+    18% {
+      opacity: 1;
+    }
+    25% {
+      opacity: 0.82;
+    }
+    30% {
+      opacity: 1;
+    }
+    37% {
+      opacity: 0.88;
+    }
+    42% {
+      opacity: 0.98;
+    }
+    50% {
+      opacity: 0.85;
+    }
+    53% {
+      opacity: 1;
+    }
+    55%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* On the wall, over the carpet: the middle of the room */
+  .words {
+    left: 50%;
+    top: calc(var(--side) * 0.39);
+    width: calc(var(--side) * 0.7);
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+    text-align: center;
+    container-type: inline-size;
+  }
+  .words > * {
+    margin: 0;
+  }
+  .words__title {
+    font-family: var(--font-futura);
+    font-size: min(13cqi, 4.8rem);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .words__sub {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .words__body {
+    max-width: 44ch;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  /* The fixed pills: white, ringed in the drawing's ink; the bar is the painted sky's blue. */
+  :global(html:has(.supportiamo) :is(.back-link, .lang-toggle)) {
+    mix-blend-mode: normal;
+    background: #fff;
+    color: #02060f;
+    box-shadow: 0 0 0 2px #02060f;
+  }
+  :global(html:has(.supportiamo) .artifact__progress) {
+    background: #4f86ad;
+  }
+
+  @media (orientation: portrait) {
+    .supportiamo {
+      /* the cabinet fills the width; on a squat screen, leave it some wall */
+      --side: min(110vw, 62svh);
+      height: 240svh;
+    }
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    .view {
+      position: absolute;
+      inset: auto 0 0;
+    }
+    .room {
+      /* how far the page has gone while the stage is pinned, 0..1: this block is 2.4
+         screens tall, so --pan goes from 1.4/3.4 (its top at the screen's) to -1.4/3.4 */
+      --along: clamp(0, 0.5 - var(--pan, 0.4118) * 1.2143, 1);
+      translate: calc((100vw - 100%) * var(--along)) 0;
+      will-change: translate;
+    }
+    /* small as the room is here, the words take all the wall there is, up to its top */
+    .words {
+      top: calc(var(--side) * 0.25);
+      width: calc(var(--side) * 0.8);
+    }
+  }
+  /* --pan is never written under reduced motion: the room is swiped sideways instead */
+  @media (orientation: portrait) and (prefers-reduced-motion: reduce) {
+    .supportiamo {
+      height: 100svh;
+    }
+    .view {
+      overflow-x: auto;
+    }
+    .room {
+      translate: none;
+    }
+  }
+</style>

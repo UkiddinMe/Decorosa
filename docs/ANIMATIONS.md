@@ -614,6 +614,14 @@ single dash, as long as the path, shows it down to 62% of the screen, and a smal
 turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
 place) and the stitch is shown whole, needle-less.
 
+SupportiamoStory's moves, CSS only. *The TV's light* (`tv`, 13s loop, on for ~5s): one
+opacity animation shared by an SVG (the lit screen, and the beam, widening to the right and
+fading out along the wall) and `.sofa--lit`, a faint yellow wash masked to the sofa's shape and multiplied, so its ink stays
+black; off under reduced motion. *Portrait*: its block is 2.4 screens tall and its stage
+sticky, so `--pan` runs 1.4/3.4 → -1.4/3.4 while pinned; CSS turns that into `--along` (0..1),
+which slides the room from the cabinet to the sofa (reduced motion: swiped by hand). The
+piece itself is still: no `motion.ts` entry.
+
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past
 the end also goes there: wheel delta past the end fills `--pull` (1400px to fill, drains
