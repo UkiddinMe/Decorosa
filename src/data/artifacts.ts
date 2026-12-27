@@ -188,6 +188,23 @@ export const artifacts: Artifact[] = [
     },
   },
   {
+    id: 'divano',
+    image: { w: 653, h: 591 },
+    world: 'jungle',
+    i18n: {
+      it: {
+        title: 'Divano',
+        subtitle: 'Lorem ipsum',
+        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
+      },
+      en: {
+        title: 'Divano',
+        subtitle: 'Lorem ipsum',
+        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
+      },
+    },
+  },
+  {
     id: 'supportiamo',
     image: { w: 1200, h: 1106 },
     world: 'jungle',

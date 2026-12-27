@@ -1,5 +1,5 @@
 """One-off: turn the raw shots in the sibling `Decorosa Data/` folder into web assets.
-`python scripts/build-image-assets.py ricami` remakes only the Ricami card (no model)."""
+`python scripts/build-image-assets.py <id>` remakes only that artifact's card (no model for ricami)."""
 import os
 import sys
 import cv2
@@ -169,8 +169,62 @@ def ricami():
     save(img.crop(box), 'artifacts/ricami', lossless=True)
 
 
+# WORKS — the "MY" run's cards (artifacts.ts), one shot per folder in `MY/`, numbered in
+# run order (1 is the tiger, handled below). The backgrounds are
+# real rooms — wall, tiles, stone, a courtyard — so the cut-out is the matting model.
+# Each card floats frameless in its 2:3 box, so ~1200px on the long side covers the
+# largest render (the detail hero, ~520 CSS px) at 2x.
+RUN = [
+    ('2. Attacchini', 'attacchini'),
+    ('3. Si sta come d_inverno', 'si-sta-come'),
+    ('4. Giungla dei colori', 'giungla-dei-colori'),
+    ('5. Drago', 'drago'),
+    ('6. llorona', 'llorona'),
+    ('7. Metto il becco', 'metto-il-becco'),
+    ('8. Divano', 'divano'),
+]
+# Where the model misses part of the piece, a hand-measured polygon on the shot gives it
+# back. White on white, it loses the left pillar of the coat rack against the wall: the
+# frame is straight, so its body (below the cornice, down to the plinth) is filled in.
+PATCH = {
+    'attacchini': [(289, 157), (440, 157), (440, 1050), (292, 1050), (292, 1035), (297, 1033)],
+}
+
+
+RETOUCH = {'drago': drago_without_roses}  # run on the published-size cut-out
+# the shot to cut, where it isn't the folder's first picture
+SHOT = {'divano': '924A2880-FECA-454A-A33D-6405641BA020_1_105_c.jpeg'}
+
+
+def card(folder, slug):
+    d = os.path.join(DATA, 'MY', folder)
+    # the folder's first picture (some also hold the artist's zips and extracted folders)
+    raw = SHOT.get(slug) or next(
+        n for n in sorted(os.listdir(d)) if n.lower().endswith(('.jpg', '.jpeg', '.png')))
+    shot = ImageOps.exif_transpose(Image.open(os.path.join(d, raw))).convert('RGB')
+    alpha = remove(shot, session=matte, only_mask=True)
+    if slug in PATCH:
+        ImageDraw.Draw(alpha).polygon(PATCH[slug], fill=255)
+    art = trim(Image.fromarray(np.dstack([np.asarray(shot), np.asarray(alpha)]), 'RGBA'))
+    k = min(1, 1200 / max(art.size))
+    art = art.resize((round(art.width * k), round(art.height * k)), Image.LANCZOS)
+    save(RETOUCH.get(slug, lambda img: img)(art), f'artifacts/{slug}', quality=88)
+
+
 if sys.argv[1:] == ['ricami']:
     ricami()
+    image_sizes.build()
+    sys.exit()
+
+# Matting model for the cut-outs whose backgrounds are real places (a wall, a room), where
+# no colour rule separates the subject: rembg's BiRefNet (`pip install "rembg[cpu]"`,
+# ~1 GB model on first run).
+matte = new_session('birefnet-general')
+
+if sys.argv[1:]:
+    for folder, slug in RUN:
+        if slug in sys.argv[1:]:
+            card(folder, slug)
     image_sizes.build()
     sys.exit()
 
@@ -180,11 +234,6 @@ if sys.argv[1:] == ['ricami']:
 sky = Image.open(os.path.join(DATA, 'cielo.jpeg')).convert('RGB')
 save(sky.resize((sky.width * 3, sky.height * 3), Image.LANCZOS), 'sky', quality=82)
 
-
-# Matting model for the cut-outs whose backgrounds are real places (a wall, a room), where
-# no colour rule separates the subject: rembg's BiRefNet (`pip install "rembg[cpu]"`,
-# ~1 GB model on first run).
-matte = new_session('birefnet-general')
 
 # I AM — her whole figure, lifted off the wall and pavement, floating frameless on the
 # spiral like the other two panels. Full resolution of the cut (~490px wide): the panel
@@ -448,42 +497,8 @@ for page in range(1, 6):
 entrata = Image.open(os.path.join(TIMELINE, 'entrata.jpeg')).convert('RGB')
 save(resize(entrata.crop((250, 905, 2700, 3355)), 1200), 'bio/entrata', quality=86)
 
-
-# WORKS — the "MY" run's cards (artifacts.ts), one shot per folder in `MY/`, numbered in
-# run order (1 is the tiger, handled above). The backgrounds are
-# real rooms — wall, tiles, stone, a courtyard — so the cut-out is the matting model.
-# Each card floats frameless in its 2:3 box, so ~1200px on the long side covers the
-# largest render (the detail hero, ~520 CSS px) at 2x.
-RUN = [
-    ('2. Attacchini', 'attacchini'),
-    ('3. Si sta come d_inverno', 'si-sta-come'),
-    ('4. Giungla dei colori', 'giungla-dei-colori'),
-    ('5. Drago', 'drago'),
-    ('6. llorona', 'llorona'),
-    ('7. Metto il becco', 'metto-il-becco'),
-]
-# Where the model misses part of the piece, a hand-measured polygon on the shot gives it
-# back. White on white, it loses the left pillar of the coat rack against the wall: the
-# frame is straight, so its body (below the cornice, down to the plinth) is filled in.
-PATCH = {
-    'attacchini': [(289, 157), (440, 157), (440, 1050), (292, 1050), (292, 1035), (297, 1033)],
-}
-
-
-RETOUCH = {'drago': drago_without_roses}  # run on the published-size cut-out
-
 for folder, slug in RUN:
-    d = os.path.join(DATA, 'MY', folder)
-    # the folder's first picture (some also hold the artist's zips and extracted folders)
-    raw = next(n for n in sorted(os.listdir(d)) if n.lower().endswith(('.jpg', '.jpeg', '.png')))
-    shot = ImageOps.exif_transpose(Image.open(os.path.join(d, raw))).convert('RGB')
-    alpha = remove(shot, session=matte, only_mask=True)
-    if slug in PATCH:
-        ImageDraw.Draw(alpha).polygon(PATCH[slug], fill=255)
-    art = trim(Image.fromarray(np.dstack([np.asarray(shot), np.asarray(alpha)]), 'RGBA'))
-    k = min(1, 1200 / max(art.size))
-    art = art.resize((round(art.width * k), round(art.height * k)), Image.LANCZOS)
-    save(RETOUCH.get(slug, lambda img: img)(art), f'artifacts/{slug}', quality=88)
+    card(folder, slug)
 
 ricami()
 

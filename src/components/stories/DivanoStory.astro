@@ -1,0 +1,370 @@
+---
+// The sofa's detail page, told — like every story — as a sideways run of full-height slices
+// (a column on portrait screens). Its idea is the branch of pomegranates painted on the seat:
+// it carries on off the sofa and along the page (DivanoBranch), over the seat's raw linen. The sofa opens it in its own room (sage wall, brick tiles); two photos
+// hang from the branch as fruits, in the painted ones' shape; the backrest's carved lattice,
+// itself a pomegranate, is a slice of its own. Twisted cord edges the slices.
+// The slices' sizes are fixed (svh, vw on portrait): the branch is laid out on them.
+// Assets: scripts/build-story-assets.py divano -> public/assets/stories/divano/.
+import ArtifactPiece from '../works/ArtifactPiece.astro';
+import DivanoBranch from './DivanoBranch.astro';
+import { FRUIT, FRUIT_BOX } from './divano-fruit';
+import { sized } from '../../data/images';
+import type { Artifact } from '../../data/artifacts';
+
+interface Props {
+  artifact: Artifact;
+  lang: 'it' | 'en';
+}
+const { artifact, lang } = Astro.props;
+const txt = artifact.i18n[lang];
+const alt = txt.title;
+const photo = (name: string, w = 768, h = 1024) => sized(`/assets/stories/divano/${name}.webp`, w, h);
+const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+const fruit = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${FRUIT_BOX}"><path d="${FRUIT}"/></svg>`);
+// the seat's cloth: threads both ways
+const threads = (id: string, f: string) =>
+  `<filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 0 0 0 1.1 -.5"/></filter><rect width="240" height="240" filter="url(#${id})"/>`;
+const linen = svgUrl(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240">${threads('a', '.02 .7')}${threads('b', '.7 .02')}</svg>`,
+);
+// the room's floor tile: nested corners on one half, a scroll on the other
+const tile = svgUrl(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#8d4636" d="M0 0h100v100H0z"/><path fill="#7a382c" d="M0 0v100h100z"/><g fill="none" stroke="#a65c46" stroke-width="4"><path d="M8 22v70h70z"/><path d="M22 54v24h24z" fill="#5f2a22"/></g><g fill="none" stroke="#bd7c4f" stroke-width="3.5" stroke-linecap="round"><path d="M34 14c30-8 56 14 52 50"/><path d="M52 34c2-14 22-14 22 0s-16 12-14 3"/><path d="M86 64c-14 0-14-18-2-18"/></g><path fill="none" stroke="#54241d" stroke-width="2.5" d="M0 0h100v100H0z"/></svg>`,
+);
+// the carved lattice's ribs, bowed like the oval's
+const ribs = Array.from({ length: 15 }, (_, i) => i * 11 - 54).flatMap((x) => [
+  `M${x} -2Q${x + 40} 40 ${x + 50} 102`,
+  `M${x + 50} -2Q${x + 40} 60 ${x} 102`,
+]).join('');
+---
+
+<div class="divano" style={{ '--fruit': fruit, '--linen': linen, '--tile': tile }}>
+  <!-- The sofa in its room -->
+  <section class="s hero">
+    <i class="light"></i>
+    <i class="floor"><i></i></i>
+    <div class="hero__piece" data-page-hero>
+      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+    </div>
+  </section>
+
+  <section class="s words">
+    <h1 class="words__title">{txt.title}</h1>
+    {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
+    <p class="words__body">{txt.body}</p>
+  </section>
+
+  <section class="s shot">
+    <img {...photo('above')} sizes="(orientation: portrait) 100vw, 75svh" alt={alt} loading="lazy" />
+  </section>
+
+  <!-- Two photos hung on the branch, in the shape of its fruits -->
+  <section class="s fruits">
+    <figure class="fruit" style="--x:41;--y:71;--h:62;--px:54;--py:106;--ph:96" data-pan>
+      <span><img {...photo('crest', 1080, 1440)} sizes="(orientation: portrait) 80vw, 52svh" alt={alt} loading="lazy" /></span>
+    </figure>
+    <figure class="fruit" style="--x:85;--y:48;--h:36;--px:64;--py:201;--ph:62" data-pan>
+      <span><img {...photo('fruits', 684, 912)} sizes="(orientation: portrait) 52vw, 30svh" alt={alt} loading="lazy" /></span>
+    </figure>
+  </section>
+
+  <section class="s shot">
+    <img {...photo('seat')} sizes="(orientation: portrait) 100vw, 75svh" alt={alt} loading="lazy" />
+  </section>
+
+  <!-- The carved lattice -->
+  <section class="s lattice">
+    <svg viewBox="0 0 46 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path class="ribs__edge" d={ribs} transform="translate(0.7 0.9)" />
+      <path class="ribs" d={ribs} />
+    </svg>
+  </section>
+
+  <section class="s shot">
+    <img {...photo('room')} sizes="(orientation: portrait) 100vw, 75svh" alt={alt} loading="lazy" />
+  </section>
+
+  <DivanoBranch />
+</div>
+
+<style>
+  .divano {
+    --u: 1svh;
+    /* the opening scene's size along the page: the branch is measured from its end */
+    --hero: min(calc(var(--u) * 130), 100vw);
+    /* the sofa's paints and its room's */
+    --cloth: #e8dbc5;
+    --stem: #75685a;
+    --coral: #cb4340;
+    --crimson: #8e1a1d;
+    --wood: #2e1614;
+    --wall: #9db094;
+    --floor: calc(var(--u) * 21);
+
+    position: relative;
+    /* over the next-work block, which the last cord half overlaps */
+    z-index: 1;
+    display: flex;
+    height: 100%;
+    color: var(--wood);
+    background: var(--linen) 0 0 / 130px 130px var(--cloth);
+  }
+  .s {
+    position: relative;
+    flex: 0 0 auto;
+    height: 100%;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The twisted cord sewn along a slice's end, in front of everything: so no slice may be a
+     stacking context (their contents carry the z-index) */
+  .hero::after,
+  .shot::after,
+  .lattice::after,
+  .shot::before {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: 0 calc(var(--u) * -0.6) 0 auto;
+    width: calc(var(--u) * 1.2);
+    border-radius: calc(var(--u) * 0.6);
+    background:
+      linear-gradient(90deg, rgb(70 40 20 / 0.45), transparent 35% 65%, rgb(70 40 20 / 0.45)),
+      repeating-linear-gradient(-35deg, #f3e9d6 0 calc(var(--u) * 0.55), #b59f80 calc(var(--u) * 0.7));
+    box-shadow: 0 0 calc(var(--u) * 0.8) rgb(60 30 15 / 0.35);
+  }
+  .shot::before {
+    inset: 0 auto 0 calc(var(--u) * -0.6);
+  }
+  /* but the first, sideways: the branch comes off the sofa over it */
+  @media (orientation: landscape) {
+    .hero::after {
+      z-index: 0;
+    }
+  }
+
+  /* The room: sage wall in the window's light, skirting, tiles running away */
+  .hero {
+    width: var(--hero);
+    background: linear-gradient(100deg, #b4c6b0, var(--wall) 45%, #8a9c80);
+  }
+  .light {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 12%, rgb(255 244 220 / 0.42) 18% 30%, transparent 36% 40%, rgb(255 244 220 / 0.3) 45% 54%, transparent 62%);
+  }
+  /* skirting */
+  .light::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 var(--floor);
+    height: calc(var(--u) * 4.5);
+    background: linear-gradient(#b0604d, #873f31 10% 90%, #4c1f19);
+  }
+  .floor {
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--floor);
+    overflow: hidden;
+    perspective: calc(var(--u) * 60);
+    perspective-origin: 50% -60%;
+    background: #6d3126;
+  }
+  .floor > i {
+    position: absolute;
+    inset: 0 -70% auto;
+    height: calc(var(--u) * 80);
+    background: var(--tile) 50% 0 / calc(var(--u) * 14) calc(var(--u) * 14);
+    transform: rotateX(62deg);
+    transform-origin: 50% 0;
+  }
+  /* the shade under the sofa */
+  .floor::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(40 12 8 / 0.55), rgb(40 12 8 / 0.1));
+  }
+  .hero__piece {
+    position: absolute;
+    z-index: 2;
+    right: calc(var(--u) * 20);
+    bottom: calc(var(--u) * 5);
+    width: min(calc(var(--u) * 78), 78vw);
+    aspect-ratio: 653 / 591;
+    filter: drop-shadow(0 calc(var(--u) * 0.8) calc(var(--u) * 1) rgb(30 10 5 / 0.5));
+    /* the run's card stamps the same name on itself on click, so it morphs into this */
+    view-transition-name: artifact-hero;
+  }
+
+  /* The words, on the bare cloth over the branch */
+  .words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-s);
+    width: calc(var(--u) * 80);
+    padding: calc(var(--u) * 10) calc(var(--u) * 8) calc(var(--u) * 34) calc(var(--u) * 14);
+  }
+  .words > * {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+  }
+  .words__title {
+    font-family: var(--font-futura);
+    font-size: calc(var(--u) * 13);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--crimson);
+  }
+  .words__sub {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .words__body {
+    max-width: 38ch;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  .shot {
+    width: calc(var(--u) * 75);
+  }
+  .shot img {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* The photo fruits: `--x`/`--y` is the stem's foot, `--h` the height; a coral rim behind,
+     slipped to a side like the painted ones' second colour; the photo drifts a little inside */
+  .fruits {
+    width: calc(var(--u) * 110);
+  }
+  .fruit {
+    position: absolute;
+    z-index: 2;
+    left: calc(var(--u) * var(--x));
+    top: calc(var(--u) * var(--y));
+    height: calc(var(--u) * var(--h));
+    aspect-ratio: 84 / 112;
+    margin: 0;
+    translate: -50% -100%;
+  }
+  .fruit::before,
+  .fruit > span {
+    position: absolute;
+    inset: 0;
+    -webkit-mask: var(--fruit) center / 100% 100% no-repeat;
+    mask: var(--fruit) center / 100% 100% no-repeat;
+  }
+  .fruit::before {
+    content: '';
+    background: var(--coral);
+    scale: 1.07;
+    translate: -1.5% 1%;
+  }
+  .fruit img {
+    scale: 1.08;
+    translate: calc(var(--pan, 0) * 3.5%) 0;
+  }
+
+  .lattice {
+    width: calc(var(--u) * 46);
+    background: linear-gradient(90deg, #4d0c0e, var(--crimson) 30% 70%, #4d0c0e);
+  }
+  .lattice svg {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+  }
+  .ribs {
+    stroke: #efe2cc;
+    stroke-width: 1.9;
+  }
+  .ribs__edge {
+    stroke: #d9605a;
+    stroke-width: 1.9;
+  }
+
+  /* The fixed pills: linen lettered in crimson; the bar is a fruit's coral. */
+  :global(html:has(.divano) :is(.back-link, .lang-toggle)) {
+    mix-blend-mode: normal;
+    background: #f1e7d5;
+    color: #8e1a1d;
+  }
+  :global(html:has(.divano) .artifact__progress) {
+    background: #cb4340;
+  }
+
+  /* Portrait: the same run read downwards, sized to the width, the branch down its side. */
+  @media (orientation: portrait) {
+    .divano {
+      --u: 1vw;
+      --hero: min(100svh, 175vw);
+      --floor: 34vw;
+      flex-direction: column;
+      height: auto;
+    }
+    .s {
+      width: 100%;
+    }
+    .hero::after,
+    .shot::after,
+    .lattice::after,
+    .shot::before {
+      inset: auto 0 calc(var(--u) * -0.8);
+      width: auto;
+      height: calc(var(--u) * 1.6);
+      background:
+        linear-gradient(rgb(70 40 20 / 0.45), transparent 35% 65%, rgb(70 40 20 / 0.45)),
+        repeating-linear-gradient(-55deg, #f3e9d6 0 calc(var(--u) * 0.75), #b59f80 calc(var(--u) * 0.95));
+    }
+    .shot::before {
+      inset: calc(var(--u) * -0.8) 0 auto;
+    }
+    .hero {
+      height: var(--hero);
+    }
+    .hero__piece {
+      right: 8vw;
+      bottom: 12vw;
+      width: 84vw;
+    }
+    .words {
+      height: 130vw;
+      padding: 0 22vw 26vw 8vw;
+    }
+    .words__title {
+      font-size: 15vw;
+    }
+    .shot {
+      height: calc(100vw * 4 / 3);
+    }
+    .fruits {
+      height: 210vw;
+    }
+    .fruit {
+      left: calc(var(--u) * var(--px));
+      top: calc(var(--u) * var(--py));
+      height: calc(var(--u) * var(--ph));
+    }
+    .lattice {
+      height: 60vw;
+      background: linear-gradient(#4d0c0e, var(--crimson) 30% 70%, #4d0c0e);
+    }
+  }
+</style>

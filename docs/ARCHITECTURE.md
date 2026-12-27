@@ -164,6 +164,13 @@ src/
                           corners and a soft star-like glow (`--round`, `--glow`);
                           one great outlined embroidery hoop follows the screen behind them. On portrait one column,
                           the small ones beside the one before where they fit
+                          DivanoStory (+ DivanoBranch, divano-fruit.ts): the sofa in its own
+                          room (sage wall, brick tiles), then the seat's raw linen, along
+                          which its painted pomegranate branch carries on (still, no motion;
+                          on portrait from the words' edge down); two photos hang from it in the painted fruit's shape
+                          (a mask), then a slice of the backrest's carved lattice; twisted cord edges the slices. The branch's points are
+                          hand-placed on the slices' fixed sizes, per orientation: resize a
+                          slice and they must be moved too
                           SupportiamoStory: the artist's ink room, mirrored — the live
                           piece, the carpet and the sofa, cut-outs on a plain wall and
                           floor, set `GAP` wider apart than drawn; the words on the wall
@@ -268,6 +275,7 @@ the night street of its moodboard (`moodboard.jpg`, which closes the page as its
 *Metto il becco* is a few of the toucans' own plants, naively painted, under the pink of the courtyard it was shot in; *Gli attacchini*
 is the guinea fowls' dotted plumage, with details of its only photo zoomed in lenses;
 *Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves;
+*Divano* is the pomegranate branch painted on its seat, let loose along the page on raw linen;
 *Ricami* (a collection: its page runs downwards on every screen, to set the collections
 apart from the single works) is a plain navy gallery sewn through by one red thread;
 *Supportiamo* is the artist's white ink room, cabinet and sofa facing across the carpet.
@@ -349,7 +357,7 @@ job no colour rule can do — real rooms behind real furniture — so they go th
 matting model (rembg's BiRefNet), with a hand-measured polygon patching back what it
 misses (the coat rack's white pillar on a white wall). `12. Ricami`'s card is no shot but
 the artist's drawing (`Entrata.png`): the white round it flooded away from the border, kept
-as the ink's coverage; `build-image-assets.py ricami` remakes just that one. Its numbers are tuned to *these* photos — re-tune, don't re-run blindly,
+as the ink's coverage; `build-image-assets.py <id>` remakes just one card (`SHOT` names the photo when it isn't the folder's first). Its numbers are tuned to *these* photos — re-tune, don't re-run blindly,
 when the client sends replacements.
 
 `scripts/build-story-assets.py` (by hand; Pillow + SciPy + OpenCV + an ffmpeg with
@@ -395,7 +403,7 @@ grid's top row, its joints at one lean; the floor's joints meet `JOINT_CALM` tim
 off than the photo's, so they lean less. `floor-tall` (portrait): the same lines below the
 collage, down to `TALL_BOTTOM`, tiles ever larger: its rows turn `ROW_CALM` times slower than the
 photo's, its joints as square to them as the photo's last (eased back by `JOINT_EASE` lower down; just below it they keep the photo's fan, turning over `JOINT_TURN`). Run it per story:
-`python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo`.
+`python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano`.
 For Ricami (`MY/12. Ricami/ricami/…`): 9 of the 15 photos (no work twice) to webp, named for the page, a
 few cropped to the piece (`RICAMI_CROPS`).
 For Supportiamo (`MY/10. Supportiamo/…`): the two pictures of the drawn room, mirrored (so
@@ -403,6 +411,8 @@ the cabinet comes first, the sofa after it), joined and taken apart into cut-out
 wall and floor flooded away: carpet, sofa, and the cabinet with the TV and plant on it — the
 card's cut-out, which this script writes, not `build-image-assets.py`. It prints where each
 lies, for the page's CSS.
+For Divano (`MY/8. Divano/…`): three of the six photos whole, and two crops of a fourth, enlarged 3x, for the fruit-shaped
+windows (`DIVANO_FRUITS`, all photos are only 768x1024).
 
 `scripts/build-artifact-motion.py` (by hand; Pillow + SciPy + OpenCV + scikit-image) runs
 *after* it, on the published cut-outs, so every layer shares its cut-out's pixel grid:

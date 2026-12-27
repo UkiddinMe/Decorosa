@@ -601,6 +601,8 @@ single dash, as long as the path, shows it down to 62% of the screen, and a smal
 turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
 place) and the stitch is shown whole, needle-less.
 
+DivanoStory: its branch is still; only the photo fruits drift inside their mask, on `--pan`.
+
 SupportiamoStory's moves, CSS only. *The TV's light* (`tv`, 13s loop, on for ~5s): one
 opacity animation shared by an SVG (the lit screen, and the beam, widening to the right and
 fading out along the wall) and `.sofa--lit`, a faint yellow wash masked to the sofa's shape and multiplied, so its ink stays
