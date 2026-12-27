@@ -130,7 +130,7 @@ src/
                           restaurant at night, a deliberate kitsch of the Italian high
                           street — no mock-oriental type or made-up characters. Red-lit
                           boards, an eave of blue LED rope and swinging paper lanterns,
-                          photos and films full height, frameless, cutting through the
+                          photos and a film full height, frameless, cutting through the
                           eave (`.shots`), neon title, details on a lazy
                           Susan, the brown cabinet wiped into the painted one, the
                           drawing in a gilt frame — and the piece's scaled body snaking
@@ -360,7 +360,7 @@ For the Drago (`MY/5. Drago/l_anno del drago di legno/…`): the photos, the moo
 on it (`drago_retouch.py`, shared with `build-image-assets.py`; `DRAGO_CUT` is where the
 cut-out lies on the photo, so re-measure it if the cut-out is re-trimmed); the brown cabinet (IMG_9829) warped onto it from
 hand-measured points; square detail crops for the plates (`DRAGO_PLATES`); the
-turning piece (IMG_0535) and the door opening (IMG_0538).
+turning piece (IMG_0535).
 For Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/…`): only
 the files the artist renamed for the page, `Img<n>` (to webp) and `Vid.mov` (the drawers
 being opened, muted at 720px).

@@ -6,7 +6,7 @@
 // oriental lettering and no made-up characters: the type is the site's own, and the
 // lanterns are painted with the piece's eye and scales. The page walks past that frontage:
 // red-lit boards under an eave (DragoEave: blue LED rope, swinging paper lanterns), the
-// photos and films cutting through it the screen's whole height, the title in neon under a
+// photos and a film cutting through it the screen's whole height, the title in neon under a
 // night awning, the details served on a lazy Susan that turns with the scroll, the old
 // brown cabinet wiped into the painted one. And the piece, being a mouth
 // with eyes, is the head of a dragon: its scaled body snakes behind everything for the
@@ -102,9 +102,6 @@ const ring = ['eye', 'fang', 'handle', 'scales', 'teeth', 'foot'];
 
   <section class="s shots">
     <DragoEave />
-    <figure class="shot">
-      <video src={src('door.mp4')} poster={src('door.webp')} width="1080" height="1080" muted loop playsinline preload="none" data-play></video>
-    </figure>
     <figure class="shot">
       <img {...photo('wall-near', 1800, 1800)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
     </figure>

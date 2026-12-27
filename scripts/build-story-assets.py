@@ -25,7 +25,7 @@ Drago (`MY/5. Drago/l_anno del drago di legno/...`):
     rose retouch laid back on it, and the brown cabinet as it was (IMG_9829) warped onto
     it from hand-measured points;
   * square crops of the details, for the turntable's plates;
-  * the piece turning (IMG_0535) and the door opening (IMG_0538), muted at 1080px.
+  * the piece turning (IMG_0535), muted at 1080px.
 
 Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/...`): only the
 files the artist marked for the page, `Img<n>` and `Vid` (the rest are left alone):
@@ -338,8 +338,6 @@ DRAGO_PLATES = {
     'teeth': (1050, 2180, 270),
     'foot': (790, 2470, 200),
 }
-# the turning piece, and the door opening: raw -> published name
-DRAGO_FILMS = {'IMG_0535.MOV': 'turn', 'IMG_0538.MOV': 'door'}
 
 
 def drago_painted() -> Image.Image:
@@ -377,15 +375,14 @@ def drago_photos() -> None:
 
 
 def drago_film() -> None:
-    for raw, name in DRAGO_FILMS.items():
-        raw = os.path.join(DRAGO_SRC, raw)
-        # full screen height on the page: as sharp as the 1080 source allows
-        encode(['-i', raw], name, 1080, crf=28)
-        cap = cv2.VideoCapture(raw)
-        ok, frame = cap.read()
-        poster = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-        poster.thumbnail((1080, 1080))
-        poster.save(os.path.join(OUT, name + '.webp'), quality=78)
+    raw = os.path.join(DRAGO_SRC, 'IMG_0535.MOV')
+    # full screen height on the page: as sharp as the 1080 source allows
+    encode(['-i', raw], 'turn', 1080, crf=28)
+    cap = cv2.VideoCapture(raw)
+    ok, frame = cap.read()
+    poster = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    poster.thumbnail((1080, 1080))
+    poster.save(os.path.join(OUT, 'turn.webp'), quality=78)
 
 
 BECCO_SRC = os.path.join(DATA, 'MY', '7. Metto il becco', 'metto il becco nelle vostre credenze')
