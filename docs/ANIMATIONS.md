@@ -11,7 +11,6 @@ Map of the moving parts, in the order a visitor meets them.
 | Entry transition (landing → showcase) | `src/scripts/transition.ts`, `.sky-cover` in `global.css` |
 | Showcase spiral | `src/scripts/showcase.ts`, `showcase/Scene.astro`, `PanelCard.astro`, `Ladder3D.astro` |
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
-| Works end-card dune (falling cherry) | `src/components/works/DuneScene.astro` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
 | Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro` |
@@ -412,7 +411,7 @@ on the close button, on Escape, or on a click that lands outside the dialog's ow
 backdrop reports the dialog itself as its target).
 
 **Works run** (`works.ts`, `WorksPage.astro`). A finite strip: the artifact cards, then
-the two `EndCard`s that leave the section (tiles page, back to the showcase). The track
+the `EndCard` that leads back to the showcase. The track
 carries half a viewport of padding at each end, so the first and the last card can each
 be brought to the centre — no JS start offset, `scrollLeft: 0` already opens on the first
 card dead centre. `--near` swells the card crossing the centre — every title sits in a
@@ -420,22 +419,10 @@ fixed two-line box (a long label overflows it instead of growing the card), so a
 cards keep the same height and stay aligned as they scale. On click the clicked
 card's media is stamped with `view-transition-name: artifact-hero`; the artifact page's
 hero carries the same name in CSS, so Astro's View Transition morphs the card into the
-page. Coming back (back pill or browser back) from a card's page — a detail page, or the
-tiles page — the run opens centred on that card instead: `came-from.ts` records the path
+page. Coming back (back pill or browser back) from a detail page, the run opens centred on that card instead: `came-from.ts` records the path
 each SPA swap leaves, and `works.ts` matches it against the `href` of the cards marked
-`data-return` (every artifact card, and the tiles `EndCard` via `returnHere`; not the
-back-to-showcase card, so arriving from the showcase still starts at the first card). The tiles `EndCard`'s plate is the "Dessert" painting with its cherry and the
-cherry's cast shadow lifted off (`assets/works/dessert*.webp`); `works/DuneScene.astro`
-lays both back over it in an SVG whose viewBox is the plate's pixel grid, so they sit
-exactly where they were cut from. One 7.5s CSS loop — gravity fall from above the plate's
-top edge, squash-and-jiggle on contact with two small hops (`transform-origin` at the
-image's bottom edge, the point that touches the sand), a few seconds at rest, a fade out
-in place, then it waits offstage before falling again. While the cherry falls, its shadow
-wipes in from the dune's foot to the peak — an SVG `<mask>` whose rect is three shadow
-heights tall (dark top third, a soft band, then lit) slides up 1.1 shadow heights,
-landing with the cherry; the dark third keeps the soft band clear of the shadow at rest,
-so nothing shows before the wipe — its tip draws back a little on each hop, and it fades
-out alongside the cherry.
+`data-return` (every artifact card; not the
+back-to-showcase card, so arriving from the showcase still starts at the first card).
 
 **Works click hints** (`WorkHint.astro` in `ArtifactCard.astro`, + `placeHint` in `works.ts`).
 Its own component, in the showcase click hints' paint: one bowed stroke

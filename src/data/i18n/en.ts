@@ -80,16 +80,12 @@ export const en: Dict = {
   scrollHint: 'Scroll laterally',
   works: {
     heading: 'MY',
-    tiles: 'Would you like something else?',
     backToShowcase: 'Back to the menu',
     hint: 'click',
   },
   artifact: {
     next: 'Next work',
     keepScrolling: 'Keep scrolling',
-  },
-  tiles: {
-    heading: 'Mosaic',
   },
   darkSide: {
     heading: 'DARK SIDE OF THE MOOD',

@@ -1,11 +1,10 @@
 ---
-// "MY" — the artifacts as a finite lateral run, closed by two cards that leave the
-// section (the tiles page, and back up to the showcase). Shared by both locales.
+// "MY" — the artifacts as a finite lateral run, closed by a card that leads back
+// up to the showcase. Shared by both locales.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
 import ArtifactCard from '../works/ArtifactCard.astro';
 import EndCard from '../works/EndCard.astro';
-import DuneScene from '../works/DuneScene.astro';
 import ScrollHint from '../ScrollHint.astro';
 import SprayFilter from '../SprayFilter.astro';
 import { artifacts } from '../../data/artifacts';
@@ -18,7 +17,7 @@ interface Props {
 const { lang } = Astro.props;
 const dict = t(lang);
 const isIt = lang === 'it';
-/** an end card's usual drawn width, swell included (--artifact-w below, ×1.2) */
+/** the end card's usual drawn width, swell included (--artifact-w below, ×1.2) */
 const CARD = 300;
 ---
 
@@ -34,14 +33,6 @@ const CARD = 300;
     <div class="works__viewport" data-works tabindex="0" aria-label={dict.works.heading}>
       <div class="works__track">
         {artifacts.map((a) => <ArtifactCard artifact={a} lang={lang} />)}
-        <EndCard
-          href={isIt ? '/mosaico' : '/en/mosaic'}
-          title={dict.works.tiles}
-          returnHere
-          media={`${sizedImageSet('/assets/works/dessert.webp', 1024, 1536, CARD)} center / cover`}
-        >
-          <DuneScene />
-        </EndCard>
         <EndCard
           href={isIt ? '/showcase' : '/en/showcase'}
           title={dict.works.backToShowcase}

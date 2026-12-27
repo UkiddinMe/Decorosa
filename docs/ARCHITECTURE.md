@@ -32,9 +32,8 @@ src/
     dark-side.astro       /dark-side            ("DARK SIDE OF THE MOOD")
     opere/index.astro     /opere                ("MY" — the artifact run)
     opere/[id].astro      /opere/<id>           (one artifact detail page each)
-    mosaico.astro         /mosaico              (tile grid the "MY" run ends on)
     en/                   EN twins: /en, /en/showcase, /en/contact, /en/bio,
-                          /en/dark-side, /en/works, /en/works/<id>, /en/mosaic,
+                          /en/dark-side, /en/works, /en/works/<id>,
                           /en/privacy
   components/
     pages/                Shared per-page components (all real page markup/CSS lives here)
@@ -55,9 +54,6 @@ src/
                           as icon + title (hover spreads the row's wash from its centre
                           outwards), linking to the same detail pages the "MY"
                           cards open. A centred pill link to Contacts closes the column
-      TilesPage.astro     (untitled placeholder grid: tiles 0.7 tile-widths apart
-                          inside a broad page margin, three per row on desktop —
-                          real tile content still to be defined)
     Ladder.astro          The vector ladder SVG (shared by landing + showcase)
     LadderEntry.astro     Landing "Entra nel mood": ladder + hole + rim composition
     Logo.astro            Wordmark rebuilt from per-glyph PNGs (starburst = labelled Contacts link)
@@ -102,11 +98,9 @@ src/
                           container's width; used by the card and by its detail hero
       NextWork.astro      Closes every detail page: the next artifact (wrapping round) as
                           cut-out + title; a click or scrolling on past the end goes there
-      EndCard.astro       The two cards that close the run: the tiles page, and back
-                          up to the showcase. Same plate as an ArtifactCard; the plate
-                          is filled by the `media` prop (the showcase card's photo,
-                          which also gets a faint inner vignette) or by slotted markup
-      DuneScene.astro     The tiles card's cherry + its shadow, animated over the Dessert plate
+      EndCard.astro       The card that closes the run, back up to the showcase. Same plate
+                          as an ArtifactCard, filled by the `media` prop (its photo),
+                          with a faint inner vignette
     stories/              One component per artifact told as a story — a sideways run of
                           full-height slices (after justinesoulie.fr's work pages; a
                           column of full-width ones on portrait screens), registered in the `stories` map in ArtifactPage.astro.
@@ -214,7 +208,7 @@ scripts/build-og-image.mjs)
                           showcase panel and the first works card scale to open the
                           tiger's mouth (ANIMATIONS.md), and `dark-side-twitch` —
                           the DSOTM panel's 8-frame hover strip
-  assets/works/           Artwork for the "MY" run's end cards (webp)
+  assets/works/           Artwork for the "MY" run's end card (webp)
   assets/artifacts/       One cut-out per artifact, `<id>.webp` (alpha) — card and hero
   assets/stories/<id>/    A story's photos, stills and mp4s (build-story-assets.py)
   assets/artifacts/motion/  The parts that move on them, and the patches behind those
@@ -343,11 +337,6 @@ warm glow blooms out over the frame and tints the white well beyond it, light wr
 round every edge and the subject haloes softly into it, so nothing reads as pasted on — and, for the DSOTM backdrop pair, an exact two-tone unmix: those drawings
 are one pink on one navy, so a projection onto the navy→pink axis *is* the coverage, and
 the navy enclosed by the lines stays transparent for the page gradient to show through.
-The tiles card's "Dessert" painting is flat colour too: the cherry's cast shadow is a
-uniform ×0.783 multiply, so it is divided back out (and kept as its own black-alpha
-layer, for the page to fade in); the cherry is cut out as the one non-palette blob, sky
-and ridge filled in behind it, its rim unmixed against that. The plate is a 2:3 window
-slid right and down to centre the peak, with the word pasted back at its own margins.
 The artifact cut-outs (`MY/2. …` to `MY/8. …`, folder number = run order) are the one
 job no colour rule can do — real rooms behind real furniture — so they go through a
 matting model (rembg's BiRefNet), with a hand-measured polygon patching back what it
@@ -418,14 +407,14 @@ phone needn't load a desktop's pixels, so `scripts/image_sizes.py` (run at the e
 each build-*.py; alone after hand edits) writes `<name>-500/-800/-1200.webp` beside each
 picture: the long side its *group's first picture* is brought down to, every picture of a
 group scaled by that same factor — a cut-out and its motion layers, the tiger and its
-mouth strips, the dessert and its cherry/shadow — so parts stay in step with their
+mouth strips — so parts stay in step with their
 artwork. Pictures under 500px (logos, the DSOTM panel and twitch strip), the sky, the
 tiled walls/stripes and video posters are left as they are (drawn about full size, or a
 background/poster that can't pick). On the page (`src/data/images.ts`): an `<img>` takes
 `sized(src, w, h, ref?)` + a `sizes` — its drawn width, worked out from its layout for
 landscape and portrait (measure it in the browser, at desktop and ~390px); parts of a
 group take their artwork's sizes ×their width share (`sizesAttr(drawn, f)`), and pin
-`ratio()` where others are laid over them. An SVG (pieces, dune) takes `sizedHref` on its
+`ratio()` where others are laid over them. An SVG (the pieces) takes `sizedHref` on its
 `<image>`s and `data-sized="<ref>"`, and `sized.ts` picks one copy for all of them from
 the SVG's drawn size (before the page fades in; up only on resize). CSS backgrounds that
 are pictures use `sizedImageSet()` (density-picked).
