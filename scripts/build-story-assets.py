@@ -48,11 +48,15 @@ Si sta come d'inverno (`MY/3. Si sta come d_inverno/...`): the artist's collage 
     the box it goes in printed; below the
     collage (tall) a seam bending its lines into a lattice, then the lattice's tile.
 
-Ricami (`MY/9. Ricami/ricami/...`): a collection, so only photos — 9 of the 15 (the
+Ricami (`MY/12. Ricami/ricami/...`): a collection, so only photos — 9 of the 15 (the
 backpack's poster, and other shots of works already in: no work twice), named for the
 page; a few cropped to the piece (`RICAMI_CROPS`).
 
-Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come|ricami` — then
+Divano (`MY/8. Divano/...`): four of the six photos (all small, 768x1024):
+  * three whole, to webp;
+  * two crops for the page's pomegranate-shaped windows (`DIVANO_FRUITS`), enlarged 3x.
+
+Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come|ricami|divano` — then
 the smaller copies of every picture are remade (image_sizes.py).
 """
 import os
@@ -109,7 +113,7 @@ def ffmpeg() -> str:
 OUT = ''
 
 
-RICAMI_SRC = os.path.join(DATA, 'MY', '9. Ricami', 'ricami')
+RICAMI_SRC = os.path.join(DATA, 'MY', '12. Ricami', 'ricami')
 # raw name -> published name
 RICAMI_PHOTOS = {
     'IMG_5165.jpeg': 'monkey',
@@ -130,6 +134,28 @@ RICAMI_CROPS = {
     'collar': (90, 60, 680, 1000),
     'tarot': (0, 120, 677, 1158),
 }
+
+DIVANO_SRC = os.path.join(DATA, 'MY', '8. Divano')
+# raw name -> published name
+DIVANO_PHOTOS = {
+    '4EC3763F-4C9E-4BB7-9418-1ECE27BB4FDD_1_105_c.jpeg': 'above',
+    'F8E5DBBA-B9BC-4A6C-8EA5-BB65FA28CBCF_1_105_c.jpeg': 'seat',
+    '0D0CFCEA-E8E3-44BD-B0D4-550D4A59F06F_1_105_c.jpeg': 'room',
+}
+# the windows' crops, all 3:4 on one shot: the carved oval, its crest where the window's
+# crown is, and two of the painted fruits
+DIVANO_CLOSE = 'A3CFC555-047A-4A4A-A6D9-E7AD48ABE072_1_105_c.jpeg'
+DIVANO_FRUITS = {'crest': (6, 24, 366, 504), 'fruits': (196, 706, 424, 1010)}
+
+
+def divano() -> None:
+    for raw, name in DIVANO_PHOTOS.items():
+        save_webp(load(DIVANO_SRC, raw), name, quality=86)
+    close = load(DIVANO_SRC, DIVANO_CLOSE)
+    for name, box in DIVANO_FRUITS.items():
+        crop = close.crop(box)
+        crop = crop.resize((crop.width * 3, crop.height * 3), Image.LANCZOS)
+        save_webp(crop.filter(ImageFilter.UnsharpMask(3, 60, 2)), name, quality=82)
 
 
 def save_webp(img: Image.Image, name: str, long_side: int = 1800, quality: int = 80) -> None:
@@ -742,6 +768,7 @@ if __name__ == '__main__':
         'attacchini': (attacchini,),
         'si-sta-come': (inverno,),
         'ricami': (ricami,),
+        'divano': (divano,),
     }
     if story not in jobs:
         sys.exit(f'usage: build-story-assets.py {"|".join(jobs)}')

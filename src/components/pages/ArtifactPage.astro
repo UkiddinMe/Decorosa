@@ -18,6 +18,7 @@ import BeccoStory from '../stories/BeccoStory.astro';
 import AttacchiniStory from '../stories/AttacchiniStory.astro';
 import InvernoStory from '../stories/InvernoStory.astro';
 import RicamiStory from '../stories/RicamiStory.astro';
+import DivanoStory from '../stories/DivanoStory.astro';
 import NextWork from '../works/NextWork.astro';
 import ScrollHint from '../ScrollHint.astro';
 import type { Artifact } from '../../data/artifacts';
@@ -40,6 +41,7 @@ const stories: Partial<Record<string, typeof TigreStory>> = {
   attacchini: AttacchiniStory,
   'si-sta-come': InvernoStory,
   ricami: RicamiStory,
+  divano: DivanoStory,
 };
 const down = !!artifact.collection;
 const Story = stories[artifact.id];
@@ -51,6 +53,7 @@ const darkCorner: Partial<Record<string, { landscape?: true; portrait?: true }>>
   drago: { landscape: true, portrait: true },
   attacchini: { landscape: true, portrait: true },
   ricami: { landscape: true, portrait: true },
+  divano: { landscape: true },
 };
 const corner = darkCorner[artifact.id];
 const hintTone = (dark?: true) => (dark ? 'dark' : tone);

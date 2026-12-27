@@ -1,0 +1,206 @@
+---
+// The pomegranate branch painted on the sofa's seat, carried on along the page, up to the
+// close-up of the seat (DivanoStory): one Catmull-Rom curve through hand-placed points, with twigs that end in a
+// leaf, a fruit, or one of the page's photo windows. Drawn twice, one run per orientation,
+// in the page's own unit (1svh; 1vw on portrait), measured from the opening scene's end:
+// on landscape it comes from behind the sofa, on portrait it starts at the words' edge.
+import { FRUIT } from './divano-fruit';
+
+type Pt = [number, number];
+interface Twig {
+  /** where it leaves the branch: a coordinate along the page's axis */
+  at: number;
+  /** which side it goes, looking along the branch: -1 left, 1 right */
+  side?: -1 | 1;
+  len?: number;
+  /** what it ends in, and how big (a fruit's or leaf's length) */
+  ends?: 'leaf' | 'coral' | 'crimson';
+  size?: number;
+  /** ends at this point instead, bare and from below: the stem of a photo window */
+  to?: Pt;
+}
+interface Run {
+  axis: 0 | 1;
+  box: Pt;
+  width: number;
+  points: Pt[];
+  twigs: Twig[];
+}
+
+const runs: Record<'landscape' | 'portrait', Run> = {
+  landscape: {
+    axis: 0,
+    box: [460, 100],
+    width: 1.1,
+    points: [
+      [-34, 62], [-12, 52], [6, 70], [34, 87], [66, 80], [112, 86], [156, 72], [180, 85],
+      [212, 84], [236, 63], [262, 52], [305, 40],
+    ],
+    twigs: [
+      { at: -14, side: -1, len: 9, ends: 'coral', size: 12 },
+      { at: -7, side: 1, len: 7, ends: 'leaf', size: 8 },
+      { at: 4, side: -1, len: 5, ends: 'leaf', size: 7 },
+      { at: 12, side: 1, len: 7, ends: 'crimson', size: 11 },
+      { at: 30, side: -1, len: 5, ends: 'leaf', size: 8 },
+      { at: 42, side: -1, len: 6, ends: 'coral', size: 12 },
+      { at: 58, side: 1, len: 6, ends: 'leaf', size: 8 },
+      { at: 62, side: -1, len: 9, ends: 'crimson', size: 11 },
+      { at: 160, side: -1, len: 4, ends: 'leaf', size: 7 },
+      { at: 172, side: 1, len: 5, ends: 'leaf', size: 8 },
+      { at: 188, to: [196, 71] },
+      { at: 208, side: 1, len: 4, ends: 'leaf', size: 7 },
+      { at: 219, side: 1, len: 8, ends: 'coral', size: 13 },
+      { at: 236, to: [240, 48] },
+      { at: 243, side: 1, len: 7, ends: 'crimson', size: 12 },
+      { at: 256, side: -1, len: 6, ends: 'leaf', size: 8 },
+    ],
+  },
+  portrait: {
+    axis: 1,
+    box: [100, 800],
+    width: 1.5,
+    points: [
+      [92, 0], [84, 16], [91, 48], [87, 80], [66, 108], [36, 122],
+      [22, 190], [10, 262], [8, 315], [17, 372], [23, 410], [18, 440], [40, 468], [60, 540],
+    ],
+    twigs: [
+      { at: 7, side: 1, len: 8, ends: 'leaf', size: 10 },
+      { at: 24, side: -1, len: 5, ends: 'leaf', size: 9 },
+      { at: 90, side: -1, len: 5, ends: 'leaf', size: 9 },
+      { at: 98, side: 1, len: 9, ends: 'crimson', size: 16 },
+      { at: 117, side: 1, len: 6, ends: 'leaf', size: 11 },
+      { at: 270, side: -1, len: 7, ends: 'leaf', size: 10 },
+      { at: 366, to: [54, 369] },
+      { at: 388, side: -1, len: 8, ends: 'coral', size: 16 },
+      { at: 412, side: 1, len: 6, ends: 'leaf', size: 11 },
+      { at: 432, side: -1, len: 6, ends: 'crimson', size: 15 },
+      { at: 468, to: [64, 464] },
+    ],
+  },
+};
+
+const n = (v: number) => +v.toFixed(2);
+const STEPS = 40;
+
+function build({ axis, points, twigs }: Run) {
+  let d = `M${points[0].join(' ')}`;
+  const line: Pt[] = [points[0]];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [p0, p1, p2, p3] = [points[i - 1] ?? points[i], points[i], points[i + 1], points[i + 2] ?? points[i + 1]];
+    const c1: Pt = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Pt = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${[...c1, ...c2, ...p2].map(n).join(' ')}`;
+    for (let s = 1; s <= STEPS; s++) {
+      const t = s / STEPS;
+      const u = 1 - t;
+      const mix = (k: 0 | 1) =>
+        u ** 3 * p1[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t ** 3 * p2[k];
+      line.push([mix(0), mix(1)]);
+    }
+  }
+  return {
+    d,
+    twigs: twigs.map(({ at, side = 1, len = 0, ends, size = 0, to }) => {
+      const i = Math.max(1, line.findIndex((p) => p[axis] >= at));
+      const [x, y] = line[i];
+      const along = Math.atan2(y - line[i - 1][1], x - line[i - 1][0]);
+      // it leaves at a slant and bends further out
+      const out = along + side * 0.6;
+      const tip = along + side * 1.15;
+      const bend: Pt = to
+        ? [to[0], Math.max(y - 1, to[1] + 4)]
+        : [x + Math.cos(out) * len * 0.55, y + Math.sin(out) * len * 0.55];
+      const end: Pt = to ?? [bend[0] + Math.cos(tip) * len * 0.55, bend[1] + Math.sin(tip) * len * 0.55];
+      return {
+        d: `M${n(x)} ${n(y)}Q${[...bend, ...end].map(n).join(' ')}`,
+        ends,
+        // both shapes are drawn pointing up from their stem at 0,0
+        place: `translate(${n(end[0])} ${n(end[1])}) rotate(${n((tip * 180) / Math.PI + 90)}) scale(${n(size / 100)})`,
+      };
+    }),
+  };
+}
+---
+
+{
+  Object.entries(runs).map(([name, run]) => {
+    const { d, twigs } = build(run);
+    return (
+      <svg
+        class={`branch branch--${name}`}
+        viewBox={`0 0 ${run.box.join(' ')}`}
+        stroke-width={run.width}
+        aria-hidden="true"
+      >
+        <path class="stem" d={d} />
+        {twigs.map((twig) => (
+          <g>
+            <path class="stem" d={twig.d} />
+            {twig.ends && (
+              <g transform={twig.place}>
+                {twig.ends === 'leaf' ? (
+                  <path class="leaf" d="M0 2C-24-18-26-58 4-100C26-62 24-20 0 2Z" />
+                ) : (
+                  <g class={twig.ends}>
+                    <path class="rim" d={FRUIT} transform="translate(-2.5 2)" />
+                    <path d={FRUIT} />
+                  </g>
+                )}
+              </g>
+            )}
+          </g>
+        ))}
+      </svg>
+    );
+  })
+}
+
+<style>
+  .branch {
+    position: absolute;
+    z-index: 1;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+  }
+  /* from the opening scene's end (--hero, on the page) */
+  .branch--landscape {
+    left: var(--hero);
+    top: 0;
+    height: 100%;
+  }
+  .branch--portrait {
+    display: none;
+    left: 0;
+    top: var(--hero);
+    width: 100%;
+  }
+  .stem {
+    stroke: var(--stem);
+    stroke-linecap: round;
+  }
+  .leaf {
+    fill: var(--stem);
+  }
+  .coral {
+    fill: var(--coral);
+  }
+  .crimson {
+    fill: var(--crimson);
+  }
+  /* the stencil's slipped second colour */
+  .coral .rim {
+    fill: #f27a6e;
+  }
+  .crimson .rim {
+    fill: #e2574f;
+  }
+  @media (orientation: portrait) {
+    .branch--landscape {
+      display: none;
+    }
+    .branch--portrait {
+      display: block;
+    }
+  }
+</style>

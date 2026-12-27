@@ -614,6 +614,8 @@ single dash, as long as the path, shows it down to 62% of the screen, and a smal
 turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
 place) and the stitch is shown whole, needle-less.
 
+DivanoStory: its branch is still; only the photo fruits drift inside their mask, on `--pan`.
+
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past
 the end also goes there: wheel delta past the end fills `--pull` (1400px to fill, drains
