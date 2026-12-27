@@ -3,10 +3,8 @@
 // justinesoulie.fr's work pages) — and, like those, as a column of full-width ones on
 // portrait screens (the `(orientation: portrait)` block at the end). Its idea is the artist's own staging of the piece: an
 // ink drawing of a room, black on white, with the one painted object in full colour.
-// So the page is that room — the floor line of the opening scene runs on under the
-// white slices, the photos hang on its wall — and colour is what the tiger brings into
-// it: stripes go from black-and-white to orange, and the photos that matter most fill
-// the screen's whole height. Moves are driven by artifact.ts (ANIMATIONS.md).
+// So the page opens on that room, and colour is what the tiger brings into
+// it: the photos and the teaser fill the screen's whole height. Moves are driven by artifact.ts (ANIMATIONS.md).
 // Assets: scripts/build-story-assets.py -> public/assets/stories/tigre/.
 import TigerPiece from '../works/TigerPiece.astro';
 import { withBase } from '../../data/routes';
@@ -19,7 +17,7 @@ interface Props {
 }
 const { artifact, lang } = Astro.props;
 const txt = artifact.i18n[lang];
-const [first, second] = txt.chapters ?? [];
+const [chapter] = txt.chapters ?? [];
 const src = (name: string): string => withBase(`/assets/stories/tigre/${name}`);
 const alt = txt.title;
 // a photo with its smaller copies; each `sizes` below is its drawn width (portrait, landscape)
@@ -45,46 +43,43 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     </svg>
   </section>
 
-  <!-- Shut and open, sliding past each other over the teaser's stripes drained to ink -->
+  <!-- Shut and open, edge to edge, sliding past each other: one in from below, one from above -->
   <section class="s duo" data-pan>
-    <div class="duo__stripes" aria-hidden="true"></div>
-    <figure class="frame duo__a">
-      <img {...photo('shut', 1800, 1595)} sizes="(orientation: portrait) 70vw, 74svh" alt={alt} loading="lazy" />
-    </figure>
-    <figure class="frame duo__b">
-      <img {...photo('open', 1800, 1634)} sizes="(orientation: portrait) 70vw, 73svh" alt={alt} loading="lazy" />
-    </figure>
+    <div class="duo__half">
+      <img {...photo('shut', 1800, 1595)} sizes="(orientation: portrait) 130vw, 147svh" alt={alt} loading="lazy" />
+    </div>
+    <div class="duo__half">
+      <img {...photo('open', 1800, 1634)} sizes="(orientation: portrait) 130vw, 144svh" alt={alt} loading="lazy" />
+    </div>
+  </section>
+
+  <!-- The teaser the artist drew for the piece, full-bleed -->
+  <section class="s teaser">
+    <video
+      src={src('teaser.mp4')}
+      poster={src('teaser.webp')}
+      width="1184"
+      height="822"
+      muted
+      loop
+      playsinline
+      preload="none"
+      data-play></video>
   </section>
 
   {
-    first && (
+    chapter && (
       <section class="s text">
-        <h2>{first.title}</h2>
-        <p>{first.body}</p>
+        <h2>{chapter.title}</h2>
+        <p>{chapter.body}</p>
       </section>
     )
   }
 
-  <!-- The teaser the artist drew for the piece -->
-  <section class="s wall teaser">
-    <figure class="frame teaser__film">
-      <video
-        src={src('teaser.mp4')}
-        poster={src('teaser.webp')}
-        width="1184"
-        height="822"
-        muted
-        loop
-        playsinline
-        preload="none"
-        data-play></video>
-    </figure>
-  </section>
-
-  <!-- Full colour at last: the stripes as painted, and the chest at work -->
+  <!-- The stripes as painted, and the chest at work -->
   <section class="s demo" data-pan>
     <div class="demo__stripes" aria-hidden="true"></div>
-    <figure class="frame demo__video">
+    <div class="demo__film">
       <video
         src={src('demo.mp4')}
         poster={src('demo.webp')}
@@ -95,25 +90,11 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
         playsinline
         preload="none"
         data-play></video>
-    </figure>
+    </div>
   </section>
 
   <section class="s window" data-pan>
     <img {...photo('tongue', 1350, 1800)} sizes="(orientation: portrait) 174vw, 115svh" alt={alt} loading="lazy" />
-  </section>
-
-  {
-    second && (
-      <section class="s text">
-        <h2>{second.title}</h2>
-        <p>{second.body}</p>
-      </section>
-    )
-  }
-
-  <!-- last, the chest from above, through the screen's whole height -->
-  <section class="s window" data-pan>
-    <img {...photo('top', 1350, 1800)} sizes="(orientation: portrait) 174vw, 115svh" alt={alt} loading="lazy" />
   </section>
 </div>
 
@@ -123,13 +104,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     --tiger: #c4732f;
     --ink: #111;
     --paper: #fff;
-    /* the scene's floor line, as a share of the viewport height (the scene is a full-
-       height square, so its floor sits at this height on screen); the white slices hang
-       their pictures above it */
-    --floor: 81.4%;
-    --wall-top: 9svh;
-    --wall-h: 64svh;
-    --frame: max(2px, 0.32svh);
 
     display: flex;
     height: 100%;
@@ -141,37 +115,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     position: relative;
     height: 100%;
     overflow: hidden;
-  }
-
-  /* A drawn picture frame: an ink border and a hard ink shadow, as if inked round the
-     photo. */
-  .frame {
-    margin: 0;
-    border: var(--frame) solid var(--ink);
-    box-shadow: calc(var(--frame) * 3) calc(var(--frame) * 3) 0 var(--ink);
-    background: var(--paper);
-  }
-  .frame img,
-  .frame video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* White slices: the room goes on — its floor line runs under them, pictures hang above. */
-  .wall {
-    display: flex;
-    align-items: flex-start;
-    gap: 4svh;
-    padding: var(--wall-top) 9svh 0;
-  }
-  .wall::after {
-    content: '';
-    position: absolute;
-    inset: var(--floor) 0 auto;
-    height: max(2px, 0.5svh);
-    background: var(--ink);
   }
 
   /* Scene */
@@ -253,37 +196,31 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     }
   }
 
-  /* Duo: stripes drained to ink, the two shots crossing each other on --pan (-1..1,
-     the slice's offset from the middle of the screen) */
+  /* Duo: two full-height halves, each photo taller than its half so it always runs off
+     the page: the first starts hanging out below and slides up, the second out above and
+     slides down (--pan: -1..1, the slice's offset from the middle of the screen) */
   .duo {
-    width: 140svh;
-    max-width: 260vw;
-    background: var(--ink);
+    display: flex;
   }
-  .duo__stripes,
-  .demo__stripes {
+  .duo__half {
+    --way: 1;
+    position: relative;
+    width: 88svh;
+    height: 100%;
+    overflow: hidden;
+  }
+  .duo__half + .duo__half {
+    --way: -1;
+  }
+  .duo__half img {
     position: absolute;
-    inset: 0 -12%;
-    background: var(--stripes) center / cover;
-    translate: calc(var(--pan, 0) * 8%) 0;
-  }
-  .duo__stripes {
-    filter: grayscale(1) brightness(1.6) contrast(2.2);
-  }
-  .duo .frame {
-    position: absolute;
-    width: 52%;
-    aspect-ratio: 1800 / 1620;
-  }
-  .duo__a {
-    left: 8%;
-    top: 9%;
-    translate: 0 calc(var(--pan, 0) * -5svh);
-  }
-  .duo__b {
-    right: 8%;
-    bottom: 9%;
-    translate: 0 calc(var(--pan, 0) * 5svh);
+    top: -15%;
+    left: 0;
+    width: 100%;
+    height: 130%;
+    max-width: none;
+    object-fit: cover;
+    translate: 0 calc(var(--pan, 0) * var(--way) * 11%);
   }
 
   /* Text slices */
@@ -294,7 +231,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     justify-content: center;
     gap: var(--space-s);
     padding: var(--space-l) var(--space-m);
-    background: var(--ink);
+    background: #000; /* the black of the painted stripes it runs into */
     color: var(--paper);
   }
   .text h2 {
@@ -307,14 +244,21 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     line-height: 1.6;
     opacity: 0.85;
   }
-  /* Teaser */
-  .teaser__film {
-    height: var(--wall-h);
+
+  /* Teaser: the slice is the film, whole, edge to edge */
+  .teaser {
     aspect-ratio: 1184 / 822;
+    background: var(--ink);
+  }
+  .teaser video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
-  /* Demo: the stripes in their own colours, the chest at work in a frame like the photos
-     (the portrait recording cropped to 3:4 so it doesn't read as a phone screen) */
+  /* Demo: the stripes in their own colours, the chest at work in front of them, the
+     portrait recording cropped to 3:4 so it doesn't read as a phone, in a hairline rim */
   .demo {
     width: 110svh;
     max-width: 220vw;
@@ -322,21 +266,32 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     place-items: center;
     background: var(--tiger);
   }
-  /* Tilted, a video's own edge is drawn without anti-aliasing (stair-stepped), so an ink
-     rim painted over it hides that edge; its inner side is smoothed like any painted line.
-     Ink behind the video too, so no sub-pixel gap shows paper. */
-  .demo__video {
+  .demo__stripes {
+    position: absolute;
+    inset: 0 -12%;
+    background: var(--stripes) center / cover;
+    translate: calc(var(--pan, 0) * 8%) 0;
+  }
+  .demo__film {
     position: relative;
     height: 78svh;
     aspect-ratio: 3 / 4;
-    background: var(--ink);
-    rotate: -2deg;
   }
-  .demo__video::after {
+  .demo__film video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  /* The rim is painted over the film's edge: a border of the video's own leaves a
+     sub-pixel gap at its edge, the film being composited apart. */
+  .demo__film::after {
     content: '';
     position: absolute;
-    inset: calc(-1 * var(--frame));
-    box-shadow: inset 0 0 0 calc(var(--frame) + 2px) var(--ink);
+    inset: -1px;
+    border: 2px solid #000;
+    border-radius: 5px;
     pointer-events: none;
   }
 
@@ -363,12 +318,9 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
   }
 
   /* Portrait: the run turns into a column. Each slice takes the full width and its own
-     height; the wall slices stack their pictures and draw the floor line under them;
-     everything --pan moved sideways moves up and down instead. */
+     height; everything --pan moved sideways moves up and down instead. */
   @media (orientation: portrait) {
     .story {
-      --wall-gap: 5vw;
-      --frame: max(2px, 0.6vw);
       flex-direction: column;
       height: auto;
     }
@@ -376,21 +328,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
       width: 100%;
       height: auto;
     }
-    .wall {
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--wall-gap);
-      padding: 12vw 8vw 16vw;
-    }
-    .wall::after {
-      inset: auto 0 7vw;
-      height: max(2px, 0.8vw);
-    }
-    .teaser__film {
-      width: 100%;
-      height: auto;
-    }
-
     .info,
     .text {
       width: 100%;
@@ -400,35 +337,32 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
       min-height: 70svh;
     }
 
+    /* stacked, and crossing sideways: the scroll already moves them up */
     .duo {
-      max-width: none;
-      height: 125vw;
+      flex-direction: column;
     }
-    .duo__stripes,
+    .duo__half {
+      width: 100%;
+      height: 100vw;
+    }
+    .duo__half img {
+      top: 0;
+      left: -15%;
+      width: 130%;
+      height: 100%;
+      translate: calc(var(--pan, 0) * var(--way) * 11%) 0;
+    }
+
     .demo__stripes {
       inset: -12% 0;
       translate: 0 calc(var(--pan, 0) * 8%);
     }
-    .duo .frame {
-      width: 70%;
-    }
-    .duo__a {
-      left: 6%;
-      top: 7%;
-      translate: calc(var(--pan, 0) * -4vw) 0;
-    }
-    .duo__b {
-      right: 6%;
-      bottom: 7%;
-      translate: calc(var(--pan, 0) * 4vw) 0;
-    }
-
     .demo {
       max-width: none;
       padding: 14vw 0;
       overflow: hidden;
     }
-    .demo__video {
+    .demo__film {
       width: 72vw;
       height: auto;
     }

@@ -79,7 +79,6 @@ TIGRE_SRC = os.path.join(DATA, 'MY', '1. Tigre', 'tigre contro tigre UNA TIGRE C
 TIGRE_PHOTOS = {
     'IMG_2383.jpeg': 'shut',
     'IMG_2384.jpeg': 'open',
-    'IMG_2524.jpeg': 'top',
     'IMG_2571.jpeg': 'tongue',
 }
 

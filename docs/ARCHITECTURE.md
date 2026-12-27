@@ -111,8 +111,9 @@ src/
                           full-height slices (after justinesoulie.fr's work pages; a
                           column of full-width ones on portrait screens), registered in the `stories` map in ArtifactPage.astro.
                           TigreStory: the artist's ink-drawn room with the live chest on
-                          its desk, then photos (the last ones full-height windows),
-                          teaser and demo videos
+                          its desk, the shut and open chest edge to edge,
+                          the teaser full-bleed, the demo video over the stripes in a
+                          hairline rim, a full-height photo last
                           LloronaStory: the stone wall the desk was shot against (its
                           terrazzo floor only under the opening scene, its end hidden
                           under the first text panel; its wall's stones drawn smaller, softly shaded at its foot, a broad shadow under the piece), lit by a broad
@@ -347,7 +348,7 @@ to webp; the artist's staged ink drawing ("ambientazione") with the painted ches
 (saturated paint + a hand-boxed drawer, hulled, painted white) — it prints the % box the
 page sets the live chest back into; from the illustrated teaser (IMG_0015) the stripes
 still; the teaser as a loop minus its
-"coming soon" frames; the demo (IMG_2520, a phone recording, shown cropped 3:4 in an ink frame) muted at 720px. Posters for both.
+"coming soon" frames; the demo (IMG_2520, a phone recording, shown cropped 3:4 in a hairline rim) muted at 720px. Posters for both.
 For the Llorona (`MY/6. llorona/llorona-detail/…`): the photos to webp; the closed roll-top registered onto the
 open one (SIFT + RANSAC on the desk's front only — the desk moved between the shots);
 the wall above the desk in IMG_2690, flat-fielded and made seamless both ways

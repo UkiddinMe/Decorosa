@@ -531,13 +531,13 @@ sideways track: the artifact's story (or its world), then `NextWork`; a fixed or
 along the bottom shows how far along it is (`--progress`). On portrait screens
 (`PORTRAIT` = `(orientation: portrait)`, same query in the components' CSS) the track is a
 column scrolled natively top-to-bottom — so is a collection's page (`data-down`) on every
-screen, its `NextWork` and scroll hint laid out as on portrait: slices go full-width, wall slices stack their
-pictures over their own floor line, `--pan` motions run on the other axis, worlds are
+screen, its `NextWork` and scroll hint laid out as on portrait: slices go full-width,
+`--pan` motions run on the other axis, worlds are
 `220svh` tall with re-placed focals. `artifact.ts` picks the axis at init and re-inits
 when the orientation flips; every measure below follows it. It writes, per frame:
 
 - `--pan` on every `[data-pan]` slice: −1..1 as it crosses the screen (1 entering right /
-  bottom, 0 centred). Slices read it locally — two shots sliding past each other vertically, the
+  bottom, 0 centred). Slices read it locally — two full-bleed shots sliding past each other vertically (sideways on portrait), the
   stripe backdrop drifting, an image moving inside its window. Bounded, unlike
   `applyDepthParallax`, whose offset grows with `scrollLeft` (still used by the worlds:
   300vw, `overflow: hidden` so translated layers can't extend the scroll range).
