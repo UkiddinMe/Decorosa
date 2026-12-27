@@ -51,11 +51,18 @@ Si sta come d'inverno (`MY/3. Si sta come d_inverno/...`): the artist's collage 
     the box it goes in printed; below the
     collage (tall) a seam bending its lines into a lattice, then the lattice's tile.
 
-Ricami (`MY/9. Ricami/ricami/...`): a collection, so only photos — 9 of the 15 (the
+Ricami (`MY/12. Ricami/ricami/...`): a collection, so only photos — 9 of the 15 (the
 backpack's poster, and other shots of works already in: no work twice), named for the
 page; a few cropped to the piece (`RICAMI_CROPS`).
 
-Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami` — then
+Supportiamo (`MY/10. Supportiamo/...`): the artist's room in two pictures that join side by
+side, the cabinet's and the sofa's:
+  * both mirrored, so the cabinet comes first and the sofa after it, and taken apart into
+    cut-outs, for the page to set them wider apart on its own wall and floor: the cabinet
+    with what stands on it (the card's too: `artifacts/supportiamo.webp`), the carpet that
+    lies across the join, the sofa. Prints where each lies.
+
+Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo` — then
 the smaller copies of every picture are remade (image_sizes.py).
 """
 import os
@@ -112,7 +119,7 @@ def ffmpeg() -> str:
 OUT = ''
 
 
-RICAMI_SRC = os.path.join(DATA, 'MY', '9. Ricami', 'ricami')
+RICAMI_SRC = os.path.join(DATA, 'MY', '12. Ricami', 'ricami')
 # raw name -> published name
 RICAMI_PHOTOS = {
     'IMG_5165.jpeg': 'monkey',
@@ -739,6 +746,58 @@ def floor_lines(grid: np.ndarray) -> tuple:
     return paths, box
 
 
+SUPPORTIAMO_SRC = os.path.join(DATA, 'MY', '10. Supportiamo')
+SUPPORTIAMO_CUT = os.path.join(ROOT, 'public', 'assets', 'artifacts', 'supportiamo.webp')
+FLOOR = (103, 108, 114)  # the drawing's flat floor
+FLOOR_TOP = 1594  # its first row, give or take a few
+
+
+def supportiamo() -> None:
+    joined = np.hstack([np.asarray(ImageOps.mirror(load(SUPPORTIAMO_SRC, raw)))
+                        for raw in ('Supportiamo_OK.png', 'Supportiamo_2_OK.png')])
+    joined[1735:1775, SIDE + 1650:SIDE + 1695] = 255  # a stray speck on the sofa's side
+    rgb = joined.astype(np.float32)
+
+    # the ground: the flat wall reaching the top edge and the flat floor reaching the bottom one
+    # (not the carpet's white, which reaches it too), with the soft line between the two
+    grey = np.abs(rgb - FLOOR).max(-1) < 10
+    flat = grey | (np.abs(rgb - 255).max(-1) < 10)
+    band = slice(FLOOR_TOP - 12, FLOOR_TOP + 12)
+    flat[band] |= (rgb[band].min(-1) > 95) & (np.ptp(rgb[band], axis=-1) < 16)
+    lab, _ = ndimage.label(flat)
+    floors = np.flatnonzero(np.bincount(lab[-1][grey[-1]]) > 100)  # (not the grey rim of a carpet line)
+    ground = np.isin(lab, np.union1d(lab[0][flat[0]], floors))
+
+    # standing on it, left to right: the cabinet, the carpet, the sofa
+    lab, _ = ndimage.label(~ground)
+    biggest = np.argsort(np.bincount(lab.ravel())[1:])[-3:] + 1
+    boxes = ndimage.find_objects(lab)
+    for name, n in zip(('cabinet', 'carpet', 'sofa'), sorted(biggest, key=lambda n: boxes[n - 1][1].start)):
+        rows, cols = boxes[n - 1]
+        thing, ink = lab[rows, cols] == n, rgb[rows, cols]
+        back = nearest(ink, ground[rows, cols])
+        # its rim is part ground: there, the colour just inside it, as opaque as the mix says
+        inside = ndimage.binary_erosion(np.pad(thing, 2, mode='edge'), iterations=2, border_value=1)[2:-2, 2:-2]
+        rim = thing & ~inside
+        own = nearest(ink, inside)
+        span = own - back
+        mix = ((ink - back) * span).sum(-1) / np.maximum((span ** 2).sum(-1), 1)
+        alpha = np.where(rim, np.clip(mix, 0, 1), inside)
+        cut = Image.fromarray(np.dstack([np.where(rim[..., None], own, ink), alpha * 255]).round().astype(np.uint8), 'RGBA')
+        if name == 'cabinet':
+            cut.thumbnail((1200, 1200), Image.LANCZOS)
+            cut.save(SUPPORTIAMO_CUT, quality=88, method=6)
+        else:
+            save_webp(cut, name, SIDE, 88)
+        print(f'{name} {cut.size}: left {cols.start / SIDE:.4f}, top {rows.start / SIDE:.4f}, '
+              f'width {(cols.stop - cols.start) / SIDE:.4f} of a picture\'s side')
+
+
+def nearest(img: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Every pixel as the nearest one of `mask`."""
+    return img[tuple(ndimage.distance_transform_edt(~mask, return_distances=False, return_indices=True))]
+
+
 def encode(inputs: list, name: str, width: int, fps: int | None = None, crf: int = 26) -> None:
     """H.264 baseline-friendly mp4: muted, yuv420p, moov atom up front so it starts
     streaming at once."""
@@ -763,6 +822,7 @@ if __name__ == '__main__':
         'attacchini': (attacchini,),
         'si-sta-come': (inverno,),
         'ricami': (ricami,),
+        'supportiamo': (supportiamo,),
     }
     if story not in jobs:
         sys.exit(f'usage: build-story-assets.py {"|".join(jobs)}')

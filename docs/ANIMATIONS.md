@@ -601,6 +601,14 @@ single dash, as long as the path, shows it down to 62% of the screen, and a smal
 turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
 place) and the stitch is shown whole, needle-less.
 
+SupportiamoStory's moves, CSS only. *The TV's light* (`tv`, 13s loop, on for ~5s): one
+opacity animation shared by an SVG (the lit screen, and the beam, widening to the right and
+fading out along the wall) and `.sofa--lit`, a faint yellow wash masked to the sofa's shape and multiplied, so its ink stays
+black; off under reduced motion. *Portrait*: its block is 2.4 screens tall and its stage
+sticky, so `--pan` runs 1.4/3.4 → -1.4/3.4 while pinned; CSS turns that into `--along` (0..1),
+which slides the room from the cabinet to the sofa (reduced motion: swiped by hand). The
+piece itself is still: no `motion.ts` entry.
+
 BeccoStory's plants, CSS only on `--pan`: each of the eight (`.plant`, a `[data-pan]` box
 where it stands) holds a drawing that crosses the screen at `--depth` × the page's speed
 (0.7 far to 1.25 near) and is exactly in place at mid-screen. The box is padded along the

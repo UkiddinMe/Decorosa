@@ -150,13 +150,13 @@ def save(img, rel, **kw):
 
 
 def ricami():
-    """RICAMI — the ninth card is the artist's drawing, not a shot: a spool, its thread and
+    """RICAMI — this card is the artist's drawing, not a shot: a spool, its thread and
     a needle, black ink on white. The white round the drawing goes (flooded in from the
     border), kept as the ink's own coverage (1 - value: ink over white) so the lines stay
     anti-aliased; the white enclosed by them — the spool, the thread — stays opaque.
     Lossless: it is line art. Prints where the cut-out sits on the drawing, for `AT` in
     build-artifact-motion.py."""
-    v = np.asarray(Image.open(os.path.join(DATA, 'MY', '9. Ricami', 'ricami', 'Entrata.png'))
+    v = np.asarray(Image.open(os.path.join(DATA, 'MY', '12. Ricami', 'ricami', 'Entrata.png'))
                    .convert('L')).astype(np.float32) / 255
     lab, _ = ndimage.label(v > 0.5)
     edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
