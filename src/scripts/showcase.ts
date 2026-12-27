@@ -360,7 +360,7 @@ function init(): void {
       // Gentle parallax: the sky drifts a little in the scroll direction. Kept in svh so
       // the max shift (8svh) always stays inside the sky's 12% overscan (Scene.astro) —
       // a px value can outrun the overscan on short viewports and expose the page behind.
-      sky?.style.setProperty('--sky-shift', `${self.progress * 8}svh`);
+      sky?.style.setProperty('--sky-shift', `calc(${self.progress * 8} * var(--svh))`);
     },
   });
 

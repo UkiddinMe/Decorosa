@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import svhFallback from './scripts/postcss-svh-fallback.mjs';
 
 // DECOROSA — static site, bilingual IT (default, no prefix) / EN (/en/*).
 // View Transitions are enabled per-document via <ClientRouter /> in BaseLayout.
@@ -10,6 +11,7 @@ export default defineConfig({
   base: '/Decorosa',
   output: 'static',
   integrations: [sitemap()],
+  vite: { css: { postcss: { plugins: [svhFallback()] } } },
   i18n: {
     defaultLocale: 'it',
     locales: ['it', 'en'],

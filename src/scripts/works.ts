@@ -4,7 +4,7 @@
 // lands in front of that card. Lifecycle-safe for View-Transition navigation.
 import { prefersReduced } from './motion';
 import { cameFrom } from './came-from';
-import { wheelToHorizontal, onScrollFrame, writeCentreProximity } from './hscroll';
+import { wheelToScroll, onScrollFrame, writeCentreProximity } from './hscroll';
 
 /** the media element carries this name into the detail page's hero (see ArtifactPage) */
 const HERO = 'artifact-hero';
@@ -85,7 +85,7 @@ function init(): void {
   viewport.addEventListener('click', onClick);
   cleanup.push(() => viewport.removeEventListener('click', onClick));
 
-  cleanup.push(wheelToHorizontal(viewport));
+  cleanup.push(wheelToScroll(viewport));
 
   // Back from a detail page (or the tiles page): centre the card that led there. Only
   // cards marked `data-return` — the back-to-showcase card leads *up*, and arriving from

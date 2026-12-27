@@ -158,7 +158,9 @@ src/
                           then the embroideries on both sides at four sizes (their
                           importance), sliding in from their side and drifting at their
                           own depth; a red running stitch sewn from the needle through
-                          them all as it is scrolled (ricami.ts). On portrait one column,
+                          them all as it is scrolled (ricami.ts). Each work has rounded
+                          corners and a soft star-like glow (`--round`, `--glow`);
+                          one great outlined embroidery hoop follows the screen behind them. On portrait one column,
                           the small ones beside the one before where they fit
     worlds/               One component per artifact aesthetic (Disco / Jungle / Desert);
                           pure scenery, the artifact page slots its hero + caption in
@@ -220,6 +222,8 @@ scripts/build-story-assets.py
                           One-off: the story pages' assets (see Content model)
 scripts/image_sizes.py    Every picture's smaller copies (`<name>-500/-800/-1200.webp`);
                           run by the build-*.py scripts, or alone
+scripts/postcss-svh-fallback.mjs
+                          Build plugin: `vh` copies of `svh` rules for older browsers (see Styling)
 scripts/build-og-image.mjs
                           Composes assets/og-image.png from the starburst layers
 ```
@@ -436,6 +440,11 @@ are pictures use `sizedImageSet()` (density-picked).
   skeleton, themed by each world component), `.sky-cover` (transition overlay), the
   global `prefers-reduced-motion` kill-switch.
 - Everything else is scoped inside its `.astro` component.
+
+**`svh` in older browsers** (Safari < 15.4, Chrome < 108 lack it, and would lose every
+height, so the pages couldn't scroll): write `svh` normally in CSS, and
+`scripts/postcss-svh-fallback.mjs` (wired in `astro.config.mjs`) adds `vh` copies for them at
+build. Inline styles in markup and scripts aren't covered: use `calc(N * var(--svh))` there.
 
 ## Logo pipeline
 

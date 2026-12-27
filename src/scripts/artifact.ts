@@ -13,7 +13,7 @@ import { ricamiStitch } from './ricami';
 import {
   PORTRAIT,
   type Axis,
-  wheelToHorizontal,
+  wheelToScroll,
   onScrollFrame,
   applyDepthParallax,
 } from './hscroll';
@@ -199,7 +199,7 @@ function init(): void {
     teardown();
     init();
   });
-  if (axis === 'x') cleanup.push(wheelToHorizontal(viewport));
+  cleanup.push(wheelToScroll(viewport, axis));
   const bar = document.querySelector<HTMLElement>('[data-progress]');
   const pans = Array.from(viewport.querySelectorAll<HTMLElement>('[data-pan]'));
   const still = prefersReduced();

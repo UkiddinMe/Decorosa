@@ -113,6 +113,10 @@
     #0a0f20 100%
   );
 
+  /* 1svh for inline styles (markup, scripts), which the build's vh fallback for older
+     browsers (scripts/postcss-svh-fallback.mjs) can't reach: calc(100 * var(--svh)) */
+  --svh: 1svh;
+
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-med: 0.6s;

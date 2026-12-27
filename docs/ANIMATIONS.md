@@ -336,8 +336,9 @@ holds the parts they share and each page's controller supplies the rest. All thr
 lifecycle-safe (listeners collected in a `cleanup` array, dropped on `astro:before-swap`)
 and Lenis is not involved — these pages don't scroll vertically at all.
 
-- `wheelToHorizontal` — every wheel event is consumed and its dominant delta (`deltaY`
-  or trackpad `deltaX`) added to `scrollLeft`. Not left native: once a gesture's first
+- `wheelToScroll` — every wheel event is consumed and its dominant delta (`deltaY`
+  or trackpad `deltaX`) added to `scrollLeft` (on the downward artifact
+  pages, `deltaY` to `scrollTop`). Not left native: once a gesture's first
   event is cancelled, the browser won't scroll natively for the rest of it.
 - `onScrollFrame` — scroll + resize coalesced to one callback per animation frame.
 - `writeCentreProximity` — writes `--near` (1 at the viewport's centre along the axis,
@@ -406,7 +407,7 @@ itself — a plain `display: grid` there outranks the UA's `dialog:not([open])` 
 leaves every panel sitting open on the page. The artwork row is a flex row taking every pixel left over — each
 page whole and as tall as the panel allows, the set scrolling sideways (`justify-content:
 safe center`, so centring never pushes the first page out of reach) with the shared
-`wheelToHorizontal` on it. The dialogs sit outside the timeline's scroller, so its own
+`wheelToScroll` on it. The dialogs sit outside the timeline's scroller, so its own
 wheel handler never fires under an open one; `bio.ts` opens them by delegation and closes
 on the close button, on Escape, or on a click that lands outside the dialog's own box (the
 backdrop reports the dialog itself as its target).
@@ -531,10 +532,11 @@ All of it sits inside `prefers-reduced-motion: no-preference` (and `pieces.ts` b
 sideways track: the artifact's story (or its world), then `NextWork`; a fixed orange bar
 along the bottom shows how far along it is (`--progress`). On portrait screens
 (`PORTRAIT` = `(orientation: portrait)`, same query in the components' CSS) the track is a
-column scrolled natively top-to-bottom — so is a collection's page (`data-down`) on every
+column scrolled top-to-bottom (touch natively, the wheel through `wheelToScroll`) — so is a collection's page (`data-down`) on every
 screen, its `NextWork` and scroll hint laid out as on portrait: slices go full-width, wall slices stack their
 pictures over their own floor line, `--pan` motions run on the other axis, worlds are
-`220svh` tall with re-placed focals. `artifact.ts` picks the axis at init and re-inits
+`220svh` tall with re-placed focals. (Downward pages must not nest an `overflow: hidden`
+wrapper as tall as the page: use `clip`, or it may catch trackpad gestures.) `artifact.ts` picks the axis at init and re-inits
 when the orientation flips; every measure below follows it. It writes, per frame:
 
 - `--pan` on every `[data-pan]` slice: −1..1 as it crosses the screen (1 entering right /
@@ -607,7 +609,7 @@ piece's, as on its card.
 RicamiStory's moves: each work (`[data-pan]`) slides in from its side, tilted and faint,
 until a fifth of the way up the screen (`--enter`, from `--pan`), and drifts along the axis
 by `--pan` × its size's `--drift` — the big ones ahead of the scroll, the small behind it
-(×0.6 on portrait). The running stitch (`ricami.ts`): one Catmull-Rom path from the opening needle's tip through
+(×0.6 on portrait); behind them one great hollow embroidery hoop (`.hoop`, sticky) goes down the page slower than the scroll: `ricami.ts` writes `--hoop`, 0 (just under the screen) once the first work is well in, 1 (just over it) at the works' foot; under reduced motion it lies still behind the first works. The running stitch (`ricami.ts`): one Catmull-Rom path from the opening needle's tip through
 every work's centre (under them) and off the page's foot, rebuilt on resize; a mask's
 single dash, as long as the path, shows it down to 62% of the screen, and a small needle,
 turned to the curve, leads it. Under reduced motion `--pan` is never written (all in

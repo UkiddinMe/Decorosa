@@ -8,15 +8,19 @@ export const PORTRAIT = '(orientation: portrait)';
 export type Axis = 'x' | 'y';
 
 /**
- * Wheel input on either axis drives the horizontal scroll: the dominant delta wins.
+ * Wheel input drives the scroll along `axis`: sideways, from either wheel axis (the
+ * dominant delta wins); downwards, from the vertical one. Downward pages use it too: left to the browser, their nested scroller didn't answer the
+ * trackpad on an old MacBook. Pinch-zoom (a wheel with ctrlKey) stays the browser's.
  * Horizontal trackpad swipes are handled here too, not left to the browser: once the
  * first event of a gesture is cancelled (a swipe that starts slightly vertical), the
  * browser does no native scrolling for the rest of that gesture.
  */
-export function wheelToHorizontal(el: HTMLElement): () => void {
+export function wheelToScroll(el: HTMLElement, axis: Axis = 'x'): () => void {
   const onWheel = (event: WheelEvent): void => {
+    if (event.ctrlKey) return;
     const { deltaX, deltaY } = event;
-    el.scrollLeft += Math.abs(deltaY) > Math.abs(deltaX) ? deltaY : deltaX;
+    if (axis === 'y') el.scrollTop += deltaY;
+    else el.scrollLeft += Math.abs(deltaY) > Math.abs(deltaX) ? deltaY : deltaX;
     event.preventDefault();
   };
   el.addEventListener('wheel', onWheel, { passive: false });
