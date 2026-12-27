@@ -4,8 +4,7 @@
 // past the end of the page — artifact.ts fills the bar with the extra scroll (`--pull`)
 // and navigates once it is full. On click the cut-out is handed the hero's
 // view-transition name, so it morphs into the next page's hero.
-import { artifactImage, artifactPath, artifacts, type Artifact } from '../../data/artifacts';
-import { tigerArt } from '../../data/panels';
+import { artifactArt, artifactPath, artifacts, type Artifact } from '../../data/artifacts';
 import { withBase } from '../../data/routes';
 import { sized } from '../../data/images';
 import { t } from '../../data/i18n';
@@ -19,7 +18,7 @@ interface Props {
 const { artifact, lang, down = false } = Astro.props;
 const dict = t(lang);
 const next = artifacts[(artifacts.indexOf(artifact) + 1) % artifacts.length];
-const art = next.tiger ? tigerArt.image : next.image && { src: artifactImage(next), ...next.image };
+const art = artifactArt(next);
 // No width/height: it is sized by max-width/max-height alone, which keep its proportions only
 // while both are auto. Its natural size is then `sizes` wide, so that must not fall short of
 // the box (min(70%, 36svh); on portrait 70% comes to ~55vw).

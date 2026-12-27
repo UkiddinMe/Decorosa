@@ -4,9 +4,11 @@
 // Every piece floats frameless in the card's box, alive while live (pieces.ts): its cut-out as an
 // ArtifactPiece, or — the one flagged `tiger` — the tiger chest.
 // Outside the media (so it never flies with it), a tiny "click" arrow pointing at the drawn
-// piece's top-left corner, played by works.ts until the visitor first opens a work.
+// piece's top-left corner, played by works.ts until the visitor first opens a work; and, on
+// a piece still for sale, a yellow star at its bottom-left one.
 import { artifactPath, type Artifact } from '../../data/artifacts';
 import ArtifactPiece from './ArtifactPiece.astro';
+import AvailableBadge from './AvailableBadge.astro';
 import WorkHint from './WorkHint.astro';
 import TigerPiece from './TigerPiece.astro';
 import { withBase } from '../../data/routes';
@@ -19,6 +21,7 @@ interface Props {
   lang: 'it' | 'en';
 }
 const { artifact, lang } = Astro.props;
+const dict = t(lang).works;
 const txt = artifact.i18n[lang];
 // the tiger's drawn width: 1.6 cards (--artifact-w, WorksPage), ×1.2 at the centre's swell
 const TIGER: Sizes = [['', 'calc(clamp(170px, min(19vw, 34svh), 340px) * 1.92)']];
@@ -45,7 +48,7 @@ const [cx, cy] = corner().map((n) => +n.toFixed(3));
   data-artifact={artifact.id}
   data-card
   data-return
-  style={`--work-hint-spot-x:calc(var(--artifact-w) * ${cx});--work-hint-spot-y:calc(var(--artifact-w) * ${cy})`}
+  style={`--work-hint-spot-x:calc(var(--artifact-w) * ${cx});--work-hint-spot-y:calc(var(--artifact-w) * ${cy});--badge-x:calc(var(--artifact-w) * ${cx});--badge-y:calc(var(--artifact-w) * 1.5)`}
 >
   <span class="artifact-card__media" data-hero>
     {
@@ -63,7 +66,8 @@ const [cx, cy] = corner().map((n) => +n.toFixed(3));
     }
   </span>
   <span class="artifact-card__title">{txt.title}</span>
-  <WorkHint label={t(lang).works.hint} seed={artifact.id.length * 13 + artifact.id.charCodeAt(0)} />
+  {artifact.available && <AvailableBadge label={dict.available} />}
+  <WorkHint label={dict.hint} seed={artifact.id.length * 13 + artifact.id.charCodeAt(0)} />
 </a>
 
 <style>

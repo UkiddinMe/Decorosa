@@ -41,7 +41,7 @@ export type Dict = {
   /** the caption on the lateral runs' arrow (bio, works) */
   scrollHint: string;
   /** hint: the caption on the cards' "click" arrows */
-  works: { heading: string; backToShowcase: string; hint: string };
+  works: { heading: string; backToShowcase: string; hint: string; available: string };
   /** an artifact's detail page: the link to the next one that closes it */
   artifact: { next: string; keepScrolling: string };
   darkSide: {
@@ -137,6 +137,7 @@ export const it: Dict = {
     heading: 'MY',
     backToShowcase: 'Torna al menù',
     hint: 'clicca',
+    available: 'disponibile',
   },
   artifact: {
     next: 'Prossima opera',
