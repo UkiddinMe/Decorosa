@@ -614,6 +614,13 @@ single dash, as long as the path, shows it down to 62% of the screen, and a smal
 turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
 place) and the stitch is shown whole, needle-less.
 
+BeccoStory's plants, CSS only on `--pan`: each of the eight (`.plant`, a `[data-pan]` box
+where it stands) holds a drawing that crosses the screen at `--depth` × the page's speed
+(0.7 far to 1.25 near) and is exactly in place at mid-screen. The box is padded along the
+axis (`--pad`) so `--pan`, which stops at ±1, doesn't freeze while the drawing still shows.
+They sway ±1.2° on their roots (`--root`, from `becco-plants.json`); the film's
+liana only sways, and the toucan is still on its picture. Under reduced motion all stand still, in place.
+
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past
 the end also goes there: wheel delta past the end fills `--pull` (1400px to fill, drains
