@@ -2,7 +2,7 @@
 // reads `--near`) and, on touch screens, the event at the centre showing its label.
 // Lifecycle-safe for View-Transition navigation.
 import { prefersReduced } from './motion';
-import { wheelToHorizontal, onScrollFrame, writeCentreProximity } from './hscroll';
+import { wheelToScroll, onScrollFrame, writeCentreProximity } from './hscroll';
 
 let cleanup: Array<() => void> = [];
 
@@ -18,7 +18,7 @@ function init(): void {
     cleanup.push(onScrollFrame(viewport, () => markCentreEvent(events)));
   }
   if (prefersReduced()) return;
-  cleanup.push(wheelToHorizontal(viewport));
+  cleanup.push(wheelToScroll(viewport));
   cleanup.push(onScrollFrame(viewport, () => writeCentreProximity(events)));
 }
 
@@ -48,7 +48,7 @@ function markCentreEvent(events: HTMLElement[]): void {
 function lightbox(): () => void {
   // the panel's pages run sideways like the timeline, so the wheel has to drive them too
   const wheels = Array.from(document.querySelectorAll<HTMLElement>('[data-bio-pages]')).map(
-    wheelToHorizontal
+    (pages) => wheelToScroll(pages)
   );
 
   const onClick = (e: MouseEvent) => {

@@ -60,7 +60,7 @@ function buildFlight(svg: SVGElement): { flight: HTMLElement; stage: HTMLElement
   // z-index 101: above the sky cover (100), below the rim (102) like the original ladder.
   flight.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:101;';
   const scene = document.createElement('div');
-  scene.style.cssText = `position:absolute;top:0;left:0;width:${innerWidth - scrollbar}px;height:100svh;perspective:var(--scene-perspective);`;
+  scene.style.cssText = `position:absolute;top:0;left:0;width:${innerWidth - scrollbar}px;height:calc(100 * var(--svh));perspective:var(--scene-perspective);`;
   const stage = document.createElement('div');
   stage.style.cssText =
     'position:absolute;top:50%;left:var(--stage-left);transform-style:preserve-3d;transform:scale(var(--scene-scale)) rotateX(var(--flight-tilt));';

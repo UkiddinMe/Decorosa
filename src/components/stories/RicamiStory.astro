@@ -63,6 +63,23 @@ const portrait = WORKS.map((p) => {
 });
 const portraitH = bottom + CAPTION + 10;
 
+/** the embroidery hoop behind the works: two rings (in a 200-unit box) and the canvas' wide
+    mesh, cut to the inner one, all in one path so the light doesn't double where lines meet */
+const RING = { outer: 100, inner: 86, mesh: 24 };
+/** degrees its mesh leans: a diagonal, tipped a little to one side */
+const TILT = 45 + 12;
+const ring = (r: number) => `M${r} 0A${r} ${r} 0 1 1 -${r} 0A${r} ${r} 0 1 1 ${r} 0Z`;
+const mesh = Array.from({ length: 2 * Math.floor(RING.inner / RING.mesh) + 1 }, (_, i) => {
+  const at = (i - Math.floor(RING.inner / RING.mesh)) * RING.mesh;
+  const half = Math.sqrt(RING.inner ** 2 - at ** 2).toFixed(1);
+  return `M${at} -${half}V${half}M-${half} ${at}H${half}`;
+});
+const hoop = [ring(RING.outer), ring(RING.inner), ...mesh].join('');
+/** the light around its lines: the same path stroked over and over, wider each time (up to
+    one `--glow`), each very faint, so they add up towards the line — far lighter to paint
+    than a blur this big; fewer layers would show as steps */
+const HALO = Array.from({ length: 10 }, (_, i) => +(((10 - i) / 10) ** 1.8).toFixed(3));
+
 const works = WORKS.map((p, i) => ({
   ...p,
   i,
@@ -83,6 +100,19 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
   data-ricami
   style={`--h:${landscapeH.toFixed(1)};--mh:${portraitH.toFixed(1)};--title:${fit(50, 15)};--m-title:${fit(86, 24)}`}
 >
+  <!-- one great embroidery hoop, hollow and faint: it comes up behind the first works and goes
+       down the page slower than the scroll, gone off the top by the end (scripts/ricami.ts) -->
+  <div class="hoop" data-hoop aria-hidden="true">
+    <div class="hoop__screen">
+      <svg viewBox="-100 -100 200 200">
+        <g transform={`rotate(${TILT})`}>
+          {HALO.map((w) => <path class="hoop__halo" d={hoop} style={`stroke-width:calc(var(--glow) * ${w})`} />)}
+          <path d={hoop} />
+        </g>
+      </svg>
+    </div>
+  </div>
+
   <!-- the running stitch (scripts/ricami.ts draws its path through every work) -->
   <svg class="stitch" data-stitch aria-hidden="true">
     <defs>
@@ -153,6 +183,9 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     --navy: #131a2e;
     --cream: #f3ead6;
     --red: #e5331d;
+    /* the works' rounded corners, and the reach of the light around them and the hoop */
+    --round: clamp(8px, 0.9vw, 16px);
+    --glow: clamp(16px, 2vw, 34px);
     /* one unit: a hundredth of the page's width, held to the screen's height on very wide
        screens, so the biggest works still fit it */
     --u: min(1vw, 1.75svh);
@@ -161,17 +194,71 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     width: 100%;
     color: var(--cream);
     background: var(--navy);
-    overflow: hidden;
+    /* clip, not hidden: hidden makes this a scroll container of its own inside the page's
+       scroller, which can catch a trackpad gesture without being able to scroll. Where clip
+       isn't supported the page's scroller cuts the works' slide-in sideways, and .stitch its foot */
+    overflow: clip;
   }
 
-  /* ---------- the stitch, under everything ---------- */
+  /* ---------- the hoop, behind everything ---------- */
+  .hoop {
+    --d: calc(var(--u) * 88);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* it stays with the screen… */
+  .hoop__screen {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .hoop svg {
+    position: absolute;
+    left: calc(50% - var(--d) / 2);
+    top: calc(50% - var(--d) / 2);
+    width: var(--d);
+    /* (the global reset's max-width: 100% would shrink it on portrait) */
+    max-width: none;
+    height: var(--d);
+    overflow: visible;
+    fill: none;
+    /* the works' light */
+    stroke: rgb(190 212 255);
+    stroke-width: 1.5px;
+    stroke-opacity: 0.36;
+    /* …crossing it slowly: --hoop (0..1, ricami.ts) takes it, glow and all, from just under the screen to
+       just over it */
+    translate: 0 calc((1 - 2 * var(--hoop, 0)) * (50svh + var(--d) / 2 + var(--glow) / 2));
+    will-change: translate;
+  }
+  .hoop path {
+    vector-effect: non-scaling-stroke;
+  }
+  .hoop__halo {
+    stroke-opacity: 0.013;
+  }
+  /* it doesn't travel: it lies on the page, behind the first works */
+  @media (prefers-reduced-motion: reduce) {
+    .hoop {
+      --hoop: 0.5;
+    }
+    .hoop__screen {
+      position: absolute;
+      top: 120svh;
+      left: 0;
+      right: 0;
+    }
+  }
+
+  /* ---------- the stitch, under the works ---------- */
   .stitch {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: 0;
-    overflow: visible;
+    overflow: hidden;
     pointer-events: none;
   }
   .stitch__line {
@@ -309,9 +396,13 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     width: 100%;
     height: auto;
     aspect-ratio: var(--ratio);
+    border-radius: var(--round);
+    /* lit from behind, like a star: an icy rim and halo, bluer as it fades out (plain white
+       reads as yellowish against the navy) */
     box-shadow:
-      0 calc(var(--u) * 1.2) calc(var(--u) * 3) rgb(0 0 0 / 0.5),
-      0 0 0 1px rgb(255 255 255 / 0.06);
+      0 0 calc(var(--glow) * 0.25) rgb(222 234 255 / 0.55),
+      0 0 var(--glow) rgb(180 206 255 / 0.3),
+      0 0 calc(var(--glow) * 2.6) rgb(140 176 255 / 0.2);
   }
   /* the caption under the work, on the page's inner side */
   .w__cap {
@@ -386,6 +477,9 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     .works {
       height: calc(var(--u) * var(--mh));
     }
+    .hoop {
+      --d: 156vw;
+    }
     .w {
       left: calc(var(--u) * var(--mx));
       top: calc(var(--u) * var(--my));
@@ -407,6 +501,13 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     .w--m-right .w__cap {
       justify-content: flex-end;
       text-align: right;
+    }
+    /* the biggest bleed off the screen's edge: square there, round on the inner side */
+    .w--xl.w--m-left img {
+      border-radius: 0 var(--round) var(--round) 0;
+    }
+    .w--xl.w--m-right img {
+      border-radius: var(--round) 0 0 var(--round);
     }
     /* off the edge the biggest bleed past */
     .w--xl .w__cap {

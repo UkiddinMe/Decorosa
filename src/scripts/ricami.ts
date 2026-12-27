@@ -4,6 +4,7 @@
 // scrolled: the stretch down to just below mid-screen is shown, through a mask whose one
 // dash grows along the path, and a needle leads it, turned to the curve. Laid out again
 // whenever the page's size changes. Under reduced motion it is all sewn, and no needle.
+// Behind it all, the great hoop crosses the screen, bottom to top, over the works' stretch.
 import { prefersReduced } from './motion';
 import { onScrollFrame } from './hscroll';
 
@@ -11,6 +12,8 @@ import { onScrollFrame } from './hscroll';
 const TIP = [103 / 303, 847 / 850];
 /** how far down the screen the stitch has got to */
 const FRONT = 0.62;
+/** how far down the screen the first work's top has got to when the hoop starts to show */
+const HOOP_FROM = 0.7;
 /** samples along the path, for finding how far along it a height is */
 const SAMPLES = 600;
 
@@ -37,6 +40,8 @@ export function ricamiStitch(viewport: HTMLElement): () => void {
   const needle = svg?.querySelector<SVGGElement>('[data-needle]');
   const hero = root?.querySelector<HTMLElement>('[data-page-hero]');
   if (!root || !svg || !line || !sewn || !needle || !hero) return () => {};
+  const hoop = root.querySelector<HTMLElement>('[data-hoop]');
+  const first = root.querySelector<HTMLElement>('[data-work]');
   const still = prefersReduced();
 
   let total = 0;
@@ -81,12 +86,27 @@ export function ricamiStitch(viewport: HTMLElement): () => void {
     needle.style.opacity = len > 2 && len < total - 2 ? '1' : '0';
   };
 
+  /** `--hoop`: 0 as the first work is well in, 1 when the works' foot reaches the screen's */
+  const slideHoop = (): void => {
+    if (still || !hoop || !first) return;
+    const screen = viewport.clientHeight;
+    const box = root.getBoundingClientRect();
+    const start = first.getBoundingClientRect().top - box.top - screen * HOOP_FROM;
+    const at = viewport.getBoundingClientRect().top - box.top;
+    const p = (at - start) / (box.height - screen - start);
+    hoop.style.setProperty('--hoop', Math.max(0, Math.min(1, p)).toFixed(4));
+  };
+
   const resized = new ResizeObserver(() => {
     layout();
     sew();
+    slideHoop();
   });
   resized.observe(root);
-  const off = onScrollFrame(viewport, sew);
+  const off = onScrollFrame(viewport, () => {
+    sew();
+    slideHoop();
+  });
   if (still) needle.style.display = 'none';
   return () => {
     resized.disconnect();

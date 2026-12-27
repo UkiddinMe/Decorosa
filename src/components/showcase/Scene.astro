@@ -24,7 +24,7 @@ const isFront = (p: Panel) =>
 ---
 
 <!-- 3D experience: a sticky scene inside a tall scroll driver -->
-<section class="viewport" data-driver data-travel={travel} style={`height:${driverVh}svh`}>
+<section class="viewport" data-driver data-travel={travel} style={`height:calc(${driverVh} * var(--svh))`}>
   <!-- clip on a plain 2D sticky wrapper; perspective on a separate inner element so
        WebKit/Safari doesn't flatten the 3D (overflow + perspective on one node is buggy) -->
   <div class="scene-clip" data-scene>

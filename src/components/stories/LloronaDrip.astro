@@ -154,7 +154,7 @@ const width = Math.max(...xs) + 1 - left;
     <svg
       class={`drip drip--${media}`}
       viewBox={`${left.toFixed(2)} -0.5 ${width.toFixed(2)} ${len + 1}`}
-      style={`left:${x}%;top:${y}%;margin-left:calc(${left.toFixed(2)} * var(--drip-u, 1svh));width:calc(${width.toFixed(2)} * var(--drip-u, 1svh));height:calc(${len + 1} * var(--drip-u, 1svh))`}
+      style={`left:${x}%;top:${y}%;margin-left:calc(${left.toFixed(2)} * var(--drip-u, var(--svh)));width:calc(${width.toFixed(2)} * var(--drip-u, var(--svh)));height:calc(${len + 1} * var(--drip-u, var(--svh)))`}
       aria-hidden="true">
       <linearGradient id={`${fadeId}-${media}`} class="drip__dry" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={len}>
         {
