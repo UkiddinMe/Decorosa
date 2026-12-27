@@ -140,10 +140,15 @@ src/
                           portrait: no boards, the rope down both edges,
                           lanterns on wall brackets, the shots full-width squares;
                           the Susan runs off both edges; dragged, it spins (desktop too)
-                          BeccoStory: a Mondrian in the dresser's paints — black lines
-                          (the grids' gaps over a black ground), cells in its drawers'
-                          inside colours and its outside's cream; photos, film and words
-                          are cells
+                          GiunglaStory: a Mondrian in the boards' paints — black lines
+                          (the grids' gaps over a black ground), cells in their primary
+                          colours and cream; photos and words are cells. Its photos are
+                          stand-ins (crops of the only shot) until the artist sends more
+                          BeccoStory: the dresser on plain green among plants, a liana
+                          over the corner; a photo; the words on a pink sky; two photos with
+                          the film between them, all full-bleed and edge to edge, a second
+                          liana over the film's edge, a drawn toucan perched before the
+                          last. Eight naively painted plants in all, each at its own depth
                           AttacchiniStory: one photo and the ink drawing, so it zooms —
                           the piece and the words in two identical dots, then
                           the heads (ringed in chalk), the photo whole, then flowers,
@@ -185,6 +190,7 @@ src/
     artifacts.ts          SINGLE SOURCE OF TRUTH for the artist's artifacts
     motion.ts             What moves on each artifact, and how (per-piece node trees)
     artifact-motion.json  Generated: where each motion layer sits on its cut-out
+    becco-plants.json     Generated: each Becco plant's size and where it is rooted
     bio.ts                The "I AM" timeline events
     routes.ts             IT↔EN route map (language toggle + hreflang)
     images.ts             The pictures' smaller copies: srcset/sizes helpers (see below)
@@ -223,6 +229,10 @@ scripts/build-image-assets.py
                           paints out what isn't the piece, e.g. Drago's roses)
 scripts/build-story-assets.py
                           One-off: the story pages' assets (see Content model)
+scripts/build-becco-plants.mjs
+                          Draws the Becco page's plants and its toucan, as
+                          procedural SVG, -> assets/stories/becco-plants/ + their
+                          smaller copies + data/becco-plants.json; `[name …]` redraws some
 scripts/image_sizes.py    Every picture's smaller copies (`<name>-500/-800/-1200.webp`);
                           run by the build-*.py scripts, or alone
 scripts/postcss-svh-fallback.mjs
@@ -254,8 +264,8 @@ Every artifact detail page follows **justinesoulie.fr's work pages**
 *and* mobile versions — but each one gets its **own, very different style and moodboard**,
 drawn from that piece's material: the tiger is black-and-white ink with the tiger's
 colours; the Llorona is the rough stone wall it was photographed against; the Drago is
-the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *Metto il becco* is a Mondrian of the colours
-painted inside its compartments, the text in the cream of its outside; *Gli attacchini*
+the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *La giungla dei colori primari* is a Mondrian of its boards' paints;
+*Metto il becco* is a few of the toucans' own plants, naively painted, under the pink of the courtyard it was shot in; *Gli attacchini*
 is the guinea fowls' dotted plumage, with details of its only photo zoomed in lenses;
 *Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves;
 *Ricami* (a collection: its page runs downwards on every screen, to set the collections
@@ -371,6 +381,8 @@ turning piece (IMG_0535).
 For Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/…`): only
 the files the artist renamed for the page, `Img<n>` (to webp) and `Vid.mov` (the drawers
 being opened, muted at 720px).
+For the Giungla (`MY/4. Giungla dei colori/…`): stand-in crops of its only photo
+(`GIUNGLA_CROPS`), one per picture cell; new photos replace them there and in GiunglaStory.
 For the Attacchini (`MY/2. Attacchini/…`): the photo and the ink drawing to webp, plus
 crops of the photo (`ATTACCHINI_CROPS`, enlarged 3x — the photo is small).
 For Si sta come d'inverno (`MY/3. Si sta come d_inverno/…`): the collage
@@ -387,7 +399,7 @@ grid's top row, its joints at one lean; the floor's joints meet `JOINT_CALM` tim
 off than the photo's, so they lean less. `floor-tall` (portrait): the same lines below the
 collage, down to `TALL_BOTTOM`, tiles ever larger: its rows turn `ROW_CALM` times slower than the
 photo's, its joints as square to them as the photo's last (eased back by `JOINT_EASE` lower down; just below it they keep the photo's fan, turning over `JOINT_TURN`). Run it per story:
-`python scripts/build-story-assets.py tigre|llorona|drago|becco|attacchini|si-sta-come|ricami`.
+`python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami`.
 For Ricami (`MY/9. Ricami/ricami/…`): 9 of the 15 photos (no work twice) to webp, named for the page, a
 few cropped to the piece (`RICAMI_CROPS`).
 

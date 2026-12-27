@@ -1,15 +1,18 @@
 ---
-// Metto il becco nelle vostre credenze's detail page, told — like every story — as a sideways
-// run of full-height slices (a column on portrait screens, the block at the end). Its idea
-// is the dresser's own secret: cream outside, every compartment painted inside a different
-// colour. So the page is a Mondrian — black lines, cells in the colours of the drawers'
-// insides (mustard, emerald, turquoise, cobalt, coral, violet), the big ones in the cream of
-// its outside. The photos and the film are cells of the grid; the words sit in a cream one.
-// Every slice is a grid whose gaps, over the black ground, are the lines.
-// Assets: scripts/build-story-assets.py becco -> public/assets/stories/becco/.
+// Metto il becco nelle vostre credenze's detail page: the dresser on plain green among the
+// plants its two toucans live among (naively painted), one photo full-bleed, the words under
+// the pink of the courtyard it was shot in, the other photos and the film full-bleed, edge to edge,
+// a liana over the film's edge and a toucan perched before the last. Eight plants in all,
+// each at its own depth (`jungle`) but that last liana, still where the film starts.
+// Sideways, or downwards on portrait screens (the block at the end).
+// Assets: scripts/build-story-assets.py becco -> public/assets/stories/becco/;
+// scripts/build-becco-plants.mjs -> public/assets/stories/becco-plants/.
+import '@fontsource/averia-serif-libre/400.css';
+import '@fontsource/averia-serif-libre/700.css';
 import ArtifactPiece from '../works/ArtifactPiece.astro';
 import { withBase } from '../../data/routes';
 import { sized } from '../../data/images';
+import plants from '../../data/becco-plants.json';
 import type { Artifact } from '../../data/artifacts';
 
 interface Props {
@@ -21,272 +24,406 @@ const txt = artifact.i18n[lang];
 const src = (name: string): string => withBase(`/assets/stories/becco/${name}`);
 const alt = txt.title;
 const photo = (name: string, w: number, h: number) => sized(`/assets/stories/becco/${name}.webp`, w, h);
+const drawn = (name: keyof typeof plants) => sized(`/assets/stories/becco-plants/${name}.webp`, plants[name].w, plants[name].h);
+
+/** the plants by where they stand; `depth` is their speed against the page's (over 1 is nearer) */
+const jungle = {
+  stage: [
+    { name: 'palm', depth: 0.7 },
+    { name: 'banana', depth: 1.1 },
+    { name: 'calathea', depth: 1.2 },
+    { name: 'liana', depth: 1.2 },
+  ],
+  meadow: [
+    { name: 'monstera', depth: 1.1 },
+    { name: 'fern', depth: 1.2 },
+    { name: 'heliconia', depth: 1.25 },
+  ],
+} as const;
+const looks = (name: keyof typeof plants, depth: number): string => {
+  const { w, h, x, y } = plants[name];
+  return `--ratio: ${(w / h).toFixed(4)}; --depth: ${depth}; --root: ${x * 100}% ${y * 100}%`;
+};
 ---
 
 <div class="becco">
-  <!-- The piece on its stage -->
-  <section class="s hero">
-    <i class="c cream" style="grid-area: c"></i>
-    <i class="c blue" style="grid-area: b"></i>
-    <i class="c cream" style="grid-area: e"></i>
-    <i class="c mustard" style="grid-area: a"></i>
-    <i class="c turquoise" style="grid-area: d"></i>
-    <div class="c stage" style="grid-area: s">
-      <div class="hero__piece" data-page-hero>
-        {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
-      </div>
+  <section class="stage">
+    {
+      jungle.stage.map(({ name, depth }) => (
+        <span class={`plant ${name}`} style={looks(name, depth)} data-pan>
+          <img {...drawn(name)} sizes="(orientation: portrait) 90vw, 80svh" alt="" />
+        </span>
+      ))
+    }
+    <div class="hero" data-page-hero>
+      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
     </div>
   </section>
 
-  <section class="s text">
-    <div class="c cream words" style="grid-area: t">
-      <h1 class="words__title">{txt.title}</h1>
+  <figure class="shot shot--square">
+    <img {...photo('open', 1440, 1440)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
+  </figure>
+
+  <section class="meadow">
+    <svg class="ground" viewBox="0 0 50 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3C7 1 12 1 19 3S33 5 41 2.6C44 1.7 47 1.3 50 1.2V10H0Z"></path></svg>
+    <i class="sun"></i>
+    {
+      jungle.meadow.map(({ name, depth }) => (
+        <span class={`plant ${name}`} style={looks(name, depth)} data-pan>
+          <img {...drawn(name)} sizes="(orientation: portrait) 70vw, 70svh" alt="" loading="lazy" />
+        </span>
+      ))
+    }
+    <div class="words">
+      <h1>{txt.title}</h1>
       {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
-      <p class="words__body">{txt.body}</p>
+      <p>{txt.body}</p>
     </div>
-    <i class="c cream" style="grid-area: f"></i>
-    <i class="c coral" style="grid-area: g"></i>
   </section>
 
-  <section class="s whole">
-    <figure class="c pic" style="grid-area: p">
-      <img {...photo('whole', 1800, 1647)} sizes="(orientation: portrait) 100vw, 110svh" alt={alt} loading="lazy" />
-    </figure>
-    <i class="c emerald" style="grid-area: a"></i>
-    <i class="c cream" style="grid-area: b"></i>
-    <i class="c violet" style="grid-area: c"></i>
-  </section>
+  <figure class="shot shot--whole">
+    <img {...photo('whole', 1800, 1647)} sizes="(orientation: portrait) 100vw, 110svh" alt={alt} loading="lazy" />
+  </figure>
 
-  <section class="s film">
-    <i class="c mustard" style="grid-area: a"></i>
-    <i class="c cream" style="grid-area: b"></i>
-    <i class="c blue" style="grid-area: c"></i>
-    <figure class="c pic" style="grid-area: v">
-      <video src={src('drawers.mp4')} poster={src('drawers.webp')} width="720" height="1280" muted loop playsinline preload="none" data-play></video>
-    </figure>
-  </section>
+  <figure class="shot shot--film">
+    <video src={src('drawers.mp4')} poster={src('drawers.webp')} width="720" height="1280" muted loop playsinline preload="none" data-play></video>
+    <span class="plant liana" style={looks('liana', 1)}>
+      <img {...drawn('liana')} sizes="(orientation: portrait) 40vw, 40svh" alt="" loading="lazy" />
+    </span>
+  </figure>
 
-  <section class="s pair">
-    <figure class="c pic" style="grid-area: t">
-      <img {...photo('top', 1800, 1800)} sizes="(orientation: portrait) 50vw, 60svh" alt={alt} loading="lazy" />
-    </figure>
-    <i class="c turquoise" style="grid-area: g"></i>
-    <i class="c cream" style="grid-area: h"></i>
-    <figure class="c pic" style="grid-area: o">
-      <img {...photo('open', 1440, 1440)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
-    </figure>
-    <i class="c cream" style="grid-area: x"></i>
-    <i class="c coral" style="grid-area: y"></i>
-  </section>
+  <figure class="shot shot--square">
+    <img {...photo('top', 1800, 1800)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
+    <img class="toucan" {...drawn('toucan')} sizes="(orientation: portrait) 60vw, 54svh" alt="" loading="lazy" />
+  </figure>
 </div>
 
 <style>
   .becco {
-    /* the dresser's paints: its cream outside, the insides of its compartments */
     --u: 1svh;
-    --l: calc(var(--u) * 1.3);
-    --ink: #121212;
-    --cream: #f1e9dc;
-    --mustard: #e2a42c;
-    --emerald: #2f8a6c;
-    --turquoise: #3aa7a6;
-    --blue: #2552b4;
-    --coral: #e2553f;
-    --violet: #5d4f9e;
+    --cream: #f3ead8;
+    --ink: #14211a;
+    --green: #2c5f43;
+    --sky: linear-gradient(#e0a4ae, #f7dec8 80%);
 
+    position: relative;
+    isolation: isolate;
     display: flex;
-    gap: var(--l);
     height: 100%;
-    padding-right: var(--l);
-    background: var(--ink);
+    overflow-y: clip;
+    background: var(--green);
     color: var(--ink);
   }
-  .s {
-    flex: 0 0 auto;
-    display: grid;
-    gap: var(--l);
-    height: 100%;
-  }
-  .c {
-    position: relative;
-    display: block;
-    margin: 0;
-    min-width: 0;
-    min-height: 0;
-  }
-  .cream {
-    background: var(--cream);
-  }
-  .mustard {
-    background: var(--mustard);
-  }
-  .emerald {
-    background: var(--emerald);
-  }
-  .turquoise {
-    background: var(--turquoise);
-  }
-  .blue {
-    background: var(--blue);
-  }
-  .coral {
-    background: var(--coral);
-  }
-  .violet {
-    background: var(--violet);
-  }
-  .pic img,
-  .pic video {
-    display: block;
+  .ground {
+    position: absolute;
+    left: 0;
+    bottom: 0;
     width: 100%;
+    height: calc(var(--u) * 17);
+    fill: var(--green);
+  }
+  .stage,
+  .meadow,
+  .shot {
+    flex: 0 0 auto;
+    position: relative;
     height: 100%;
-    object-fit: cover;
+    margin: 0;
   }
 
-  /* Hero: the piece on the big stage cell, standing on its bottom line */
-  .hero {
-    width: calc(var(--u) * 124);
-    max-width: 100vw;
-    grid-template-columns: calc(var(--u) * 22) 1fr calc(var(--u) * 18);
-    grid-template-rows: calc(var(--u) * 34) 1fr calc(var(--u) * 20);
-    grid-template-areas: 'a s b' 'c s d' 'c s e';
-  }
-  .stage {
-    background: var(--coral);
-  }
-  .hero__piece {
+  /* A plant: a box where it stands, `--tall` high, padded along the page's axis so that
+     `--pan` (measured on it) still runs while the drawing, lagging or ahead, is on screen.
+     The drawing moves at `--depth` times the page's speed, in place at mid-screen, and
+     sways on its root. */
+  .plant {
+    --wide: calc(var(--tall) * var(--ratio));
+    --pad: calc(var(--u) * 40);
     position: absolute;
-    left: 50%;
-    bottom: 0;
-    height: 84%;
-    aspect-ratio: 665 / 1200;
+    left: var(--at);
+    bottom: var(--foot, calc(var(--u) * -4));
+    z-index: 2;
+    width: calc(var(--wide) + 2 * var(--pad));
+    height: var(--tall);
     translate: -50% 0;
-    filter: drop-shadow(calc(var(--u) * 1) calc(var(--u) * 1.2) calc(var(--u) * 1.4) rgb(60 10 0 / 0.4));
+    pointer-events: none;
+  }
+  .plant img {
+    position: absolute;
+    left: var(--pad);
+    top: 0;
+    width: var(--wide);
+    max-width: none;
+    height: var(--tall);
+    transform-origin: var(--root);
+    translate: calc(var(--pan, 0) * (50vw + var(--wide) / 2 + var(--pad)) * (var(--depth) - 1)) 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .plant img {
+      animation: sway 6s ease-in-out infinite alternate;
+    }
+    .plant:nth-child(even) img {
+      animation-duration: 7.5s;
+      animation-delay: -3s;
+    }
+  }
+  @keyframes sway {
+    from {
+      rotate: -1.2deg;
+    }
+    to {
+      rotate: 1.2deg;
+    }
+  }
+
+  /* The dresser, on nothing but the ground's green; its last plant reaches over the next
+     picture */
+  .stage {
+    z-index: 1;
+    /* where the dresser's left side is */
+    --start: max(calc(var(--u) * 30), calc(50vw - var(--u) * 40));
+    width: calc((var(--start) + var(--u) * 104) * 0.75);
+  }
+  .hero {
+    position: absolute;
+    left: var(--start);
+    bottom: calc(var(--u) * 5);
+    z-index: 1;
+    width: calc(var(--u) * 46);
+    aspect-ratio: 665 / 1200;
     /* the run's card stamps the same name on itself on click, so it morphs into this */
     view-transition-name: artifact-hero;
   }
 
-  /* The words, in the outside's cream */
-  .text {
-    width: clamp(320px, 36vw, 580px);
-    grid-template-columns: 1fr calc(var(--u) * 16);
-    grid-template-rows: 1fr calc(var(--u) * 16);
-    grid-template-areas: 't t' 'f g';
+  /* The words on the open sky, two plants before them and one after, over the next photo */
+  .meadow {
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    padding: calc(var(--u) * 12) calc(var(--u) * 50) 0 calc(var(--u) * 16);
+    background: var(--sky);
+  }
+  .sun {
+    position: absolute;
+    right: calc(var(--u) * 7);
+    top: calc(var(--u) * 9);
+    width: calc(var(--u) * 17);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #f6c766;
   }
   .words {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    position: relative;
+    z-index: 1;
+    display: grid;
     gap: var(--space-s);
-    padding: var(--space-l) var(--space-m);
-    container-type: inline-size;
+    width: clamp(280px, calc(var(--u) * 48), 540px);
+    font-family: 'Averia Serif Libre', Georgia, serif;
+    font-size: var(--step-0);
+    line-height: 1.5;
   }
-  .words__title {
-    font-family: var(--font-futura);
-    font-size: clamp(2rem, 13cqi, 4.6rem);
-    line-height: 0.95;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
+  h1 {
+    font-family: inherit;
+    font-size: clamp(2rem, calc(var(--u) * 7), 4.4rem);
+    font-weight: 700;
+    line-height: 1.02;
     text-wrap: balance;
   }
   .words__sub {
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--coral);
+    font-size: 1.2em;
+    color: #9c2f20;
   }
-  .words__body {
+  .words p {
     max-width: 36ch;
-    font-size: var(--step--1);
-    line-height: 1.6;
+  }
+  /* a phone on its side: the words stay clear of the plants under them */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .meadow {
+      padding-top: calc(var(--u) * 8);
+    }
+    .words {
+      gap: var(--space-2xs);
+      font-size: 0.85rem;
+    }
   }
 
-  /* The dresser whole, the screen's height, a column of compartments beside it */
-  .whole {
-    grid-template-columns: calc(100svh * 1800 / 1647) calc(var(--u) * 20);
-    grid-template-rows: calc(var(--u) * 26) 1fr calc(var(--u) * 32);
-    grid-template-areas: 'p a' 'p b' 'p c';
+  /* Photos and film, full-bleed and edge to edge */
+  .shot > :is(img:not(.toucan), video) {
+    display: block;
+    width: auto;
+    height: 100%;
+    object-fit: cover;
   }
-  /* The drawers being opened, the film the screen's height */
-  .film {
-    grid-template-columns: calc(var(--u) * 20) calc(100svh * 9 / 16);
-    grid-template-rows: calc(var(--u) * 40) 1fr calc(var(--u) * 22);
-    grid-template-areas: 'a v' 'b v' 'c v';
+  .shot--whole {
+    aspect-ratio: 1800 / 1647;
   }
-  /* The violet top over the drawers, and the open cupboards the screen's height */
-  .pair {
-    grid-template-columns: calc(var(--u) * 30) calc(var(--u) * 28) 100svh calc(var(--u) * 18);
-    grid-template-rows: calc(var(--u) * 58) 1fr;
-    grid-template-areas: 't t o x' 'g h o y';
+  .shot--film {
+    aspect-ratio: 9 / 16;
+  }
+  .shot--square {
+    aspect-ratio: 1;
   }
 
-  /* The fixed pills: cream cells ruled in black; the bar is the coral. */
+  /* Where the eight stand */
+  .palm {
+    --tall: calc(var(--u) * 92);
+    --at: calc(var(--start) - var(--u) * 20);
+    z-index: 0;
+  }
+  .banana {
+    --tall: calc(var(--u) * 78);
+    --at: calc(var(--start) + var(--u) * 60);
+    z-index: 0;
+  }
+  .calathea {
+    --tall: calc(var(--u) * 42);
+    --at: calc(var(--start) - var(--u) * 12);
+  }
+  .liana {
+    --tall: calc(var(--u) * 58);
+    /* 8u in when the page opens, its parallax (from mid-screen) undone */
+    --at: calc((var(--u) * 8 + 50vw * (var(--depth) - 1)) / var(--depth));
+    --foot: calc(var(--u) * 44);
+  }
+  .shot--film .liana {
+    --at: 0%;
+  }
+  .monstera {
+    --tall: calc(var(--u) * 50);
+    --at: 0%;
+    --foot: calc(var(--u) * -10);
+    z-index: 0;
+  }
+  .fern {
+    --tall: calc(var(--u) * 32);
+    --at: calc(var(--u) * 24);
+    --foot: calc(var(--u) * -12);
+  }
+  .heliconia {
+    --tall: calc(var(--u) * 66);
+    --at: calc(100% + var(--u) * 8);
+  }
+
+  /* Perched before the last picture and still on it; its branch runs on out of the page */
+  .toucan {
+    position: absolute;
+    right: calc(var(--u) * -1.5);
+    top: calc(var(--u) * 18);
+    width: calc(var(--u) * 54);
+    height: auto;
+  }
+
+  /* The fixed pills in the dresser's cream; the bar in the beak's yellow */
   :global(html:has(.becco) :is(.back-link, .lang-toggle)) {
     mix-blend-mode: normal;
-    background: #f1e9dc;
-    color: #121212;
-    box-shadow: 0 0 0 3px #121212;
+    background: #f3ead8;
+    color: #14211a;
   }
   :global(html:has(.becco) .artifact__progress) {
-    background: #e2553f;
+    background: #f5b93c;
   }
 
-  /* Portrait: the same grid read downwards — each slice the screen's width, its cells
-     re-laid for a column; lines sized to the width. */
+  /* Portrait: the same column downwards, every slice the screen's full width; the words
+     have their plants below them */
   @media (orientation: portrait) {
     .becco {
       --u: 1vw;
-      --l: 2.2vw;
       flex-direction: column;
       height: auto;
-      padding: 0 0 var(--l);
+      overflow: clip;
     }
-    .s {
+    .meadow,
+    .shot {
       width: 100%;
       height: auto;
     }
+    .stage {
+      /* the photo after it covers the trees' feet */
+      z-index: auto;
+      --wide: min(66vw, 34svh);
+      width: 100%;
+      height: calc((92svh + 24vw) * 0.75);
+    }
     .hero {
-      max-width: none;
-      height: min(100svh, 175vw);
-      grid-template-columns: 1fr 1fr calc(var(--u) * 28);
-      grid-template-rows: calc(var(--u) * 18) 1fr calc(var(--u) * 16);
-      grid-template-areas: 'a a b' 's s s' 'c d e';
+      left: calc(50% - var(--wide) / 2);
+      bottom: 14vw;
+      width: var(--wide);
     }
-    .hero__piece {
-      height: 92%;
+    .meadow {
+      /* the photo after it covers the plants' feet */
+      z-index: 0;
+      padding: 38vw 9vw 50vw;
     }
-    .text {
-      grid-template-columns: calc(var(--u) * 26) 1fr;
-      grid-template-rows: auto calc(var(--u) * 14);
-      grid-template-areas: 't t' 'g f';
+    .meadow .ground {
+      height: 20vw;
+    }
+    .sun {
+      right: 10vw;
+      top: 9vw;
+      width: 22vw;
     }
     .words {
-      padding: 14vw 8vw;
+      width: 100%;
     }
-    .whole {
-      grid-template-columns: 1fr 2fr 1fr;
-      grid-template-rows: auto calc(var(--u) * 18);
-      grid-template-areas: 'p p p' 'a b c';
+    h1 {
+      font-size: 11.5vw;
     }
-    .whole .pic {
-      aspect-ratio: 1800 / 1647;
+    .shot > :is(img:not(.toucan), video) {
+      width: 100%;
+      height: auto;
+      aspect-ratio: inherit;
     }
-    .film {
-      grid-template-columns: calc(var(--u) * 24) 1fr;
-      grid-template-rows: 1fr 1fr 1fr;
+    .plant {
+      width: var(--wide);
+      height: calc(var(--tall) + 2 * var(--pad));
+      bottom: calc(var(--foot) - var(--pad));
     }
-    .film .pic {
-      aspect-ratio: 9 / 16;
+    .plant img {
+      left: 0;
+      top: var(--pad);
+      translate: 0 calc(var(--pan, 0) * (50svh + var(--tall) / 2 + var(--pad)) * (var(--depth) - 1));
     }
-    .pair {
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: auto auto auto calc(var(--u) * 16);
-      grid-template-areas: 'o o' 't g' 't h' 'x y';
+    /* `--foot` is measured from the foot of the block each stands in */
+    .palm {
+      --tall: 150vw;
+      --at: 6vw;
+      --foot: -28vw;
     }
-    .pair .pic {
-      aspect-ratio: 1;
+    .banana {
+      --tall: 117vw;
+      --at: 92vw;
+      --foot: -16vw;
+    }
+    .calathea {
+      /* (its stems start off the screen's edge) */
+      --tall: 60vw;
+      --at: -3vw;
+      --foot: -26vw;
+    }
+    .liana {
+      --tall: 72vw;
+      --at: 8vw;
+      --foot: calc(100% - 68vw);
+    }
+    .shot--film {
+      overflow: clip;
+    }
+    .shot--film .liana {
+      --at: 8vw;
+    }
+    .monstera {
+      --tall: 54vw;
+      --at: 14vw;
+      --foot: -18vw;
+    }
+    .fern {
+      --tall: 38vw;
+      --at: 54vw;
+      --foot: -16vw;
+    }
+    .heliconia {
+      --tall: 50vw;
+      --at: 88vw;
+      --foot: -14vw;
     }
   }
-
 </style>
