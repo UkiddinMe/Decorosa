@@ -32,8 +32,8 @@ files the artist marked for the page, `Img<n>` and `Vid` (the rest are left alon
   * the photos, straight to webp;
   * the drawers being opened (Vid.mov), muted at 720px, with a poster.
 
-Giungla (`MY/4. Giungla dei colori/...`): stand-in crops of its only photo, one per picture
-cell of the page, until the artist sends the rest.
+Giungla (`MY/4. Giungla dei colori/...`): four of the eleven photos, each cropped to its
+picture cell of the page (the rest are near-duplicates of these).
 
 Attacchini (`MY/2. Attacchini/...`): one photo and the staged ink drawing, nothing more:
   * both to webp;
@@ -465,20 +465,18 @@ def becco_film() -> None:
 
 
 GIUNGLA_SRC = os.path.join(DATA, 'MY', '4. Giungla dei colori')
-# Stand-ins cut from the only photo there is (2940x3768), one per picture cell of the page,
-# until the artist sends more: name -> box on it
+# One per picture cell of the page: name -> photo, box on it
 GIUNGLA_CROPS = {
-    'boards': (283, 160, 2743, 2411),
-    'tall': (773, 160, 2743, 3662),
-    'leopard': (320, 2487, 1450, 3617),
-    'panther': (1645, 185, 2695, 1235),
+    'tigers': ('IMG_7198.jpeg', (230, 0, 2800, 2351)),
+    'tall': ('IMG_7216.jpeg', (620, 0, 2540, 3414)),
+    'leopard': ('IMG_7196.jpeg', (16, 60, 1976, 2020)),
+    'panther': ('IMG_7210.jpeg', (1560, 880, 2650, 1970)),
 }
 
 
 def giungla_crops() -> None:
-    img = load(GIUNGLA_SRC, 'la giungla dei colori primari.jpeg')
-    for name, box in GIUNGLA_CROPS.items():
-        save_webp(img.crop(box), name)
+    for name, (raw, box) in GIUNGLA_CROPS.items():
+        save_webp(load(GIUNGLA_SRC, raw).crop(box), name)
 
 
 ATTACCHINI_SRC = os.path.join(DATA, 'MY', '2. Attacchini')

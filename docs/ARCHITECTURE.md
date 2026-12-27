@@ -136,8 +136,7 @@ src/
                           the Susan runs off both edges; dragged, it spins (desktop too)
                           GiunglaStory: a Mondrian in the boards' paints — black lines
                           (the grids' gaps over a black ground), cells in their primary
-                          colours and cream; photos and words are cells. Its photos are
-                          stand-ins (crops of the only shot) until the artist sends more
+                          colours and cream; photos and words are cells
                           BeccoStory: the dresser on plain green among plants, a liana
                           over the corner; a photo; the words on a pink sky; two photos with
                           the film between them, all full-bleed and edge to edge, a second
@@ -385,8 +384,8 @@ turning piece (IMG_0535).
 For Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/…`): only
 the files the artist renamed for the page, `Img<n>` (to webp) and `Vid.mov` (the drawers
 being opened, muted at 720px).
-For the Giungla (`MY/4. Giungla dei colori/…`): stand-in crops of its only photo
-(`GIUNGLA_CROPS`), one per picture cell; new photos replace them there and in GiunglaStory.
+For the Giungla (`MY/4. Giungla dei colori/…`): four of its eleven photos, each cropped
+to its picture cell (`GIUNGLA_CROPS`).
 For the Attacchini (`MY/2. Attacchini/…`): the photo and the ink drawing to webp, plus
 crops of the photo (`ATTACCHINI_CROPS`, enlarged 3x — the photo is small).
 For Si sta come d'inverno (`MY/3. Si sta come d_inverno/…`): the collage
