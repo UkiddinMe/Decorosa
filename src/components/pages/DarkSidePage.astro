@@ -6,7 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
 import SiteMenu from '../SiteMenu.astro';
 import { t } from '../../data/i18n';
-import { availableArtifacts, artifactIcon, artifactPath } from '../../data/artifacts';
+import { availableArtifacts, artifactArt, artifactPath } from '../../data/artifacts';
 import { withBase } from '../../data/routes';
 import { sized } from '../../data/images';
 
@@ -73,14 +73,19 @@ const panels = [d.commissioni, d.collaborazioni] as const;
           <div class="accordion__body">
             <ul class="products">
               {
-                availableArtifacts.map((a) => (
-                  <li>
-                    <a href={withBase(artifactPath(a.id, lang))}>
-                      <span class="products__icon">{artifactIcon(a)}</span>
-                      <span>{a.i18n[lang].title}</span>
-                    </a>
-                  </li>
-                ))
+                availableArtifacts.map((a) => {
+                  const art = artifactArt(a);
+                  return (
+                    <li>
+                      <a href={withBase(artifactPath(a.id, lang))}>
+                        <span class="products__thumb">
+                          {art && <img {...sized(art.src, art.w, art.h)} sizes="6rem" alt="" loading="lazy" decoding="async" />}
+                        </span>
+                        <span>{a.i18n[lang].title}</span>
+                      </a>
+                    </li>
+                  );
+                })
               }
             </ul>
           </div>
@@ -289,8 +294,7 @@ const panels = [d.commissioni, d.collaborazioni] as const;
   }
 
   /* --- Product list ---------------------------------------------------------------
-     One row per *available* artifact: the world's focal glyph as a placeholder icon (swap
-     for a real thumbnail with the rest of the artwork) plus its title, the whole row
+     One row per *available* artifact: its cut-out in miniature plus its title, the whole row
      linking to the same detail page the "MY" cards open. */
   .products {
     list-style: none;
@@ -346,10 +350,16 @@ const panels = [d.commissioni, d.collaborazioni] as const;
     scale: 1 1;
     opacity: 1;
   }
-  .products__icon {
-    font-family: var(--font-emoji);
-    font-size: 2.4em;
-    line-height: 1;
+  /* one box for all, so the titles line up whatever each piece's shape */
+  .products__thumb {
+    flex: 0 0 auto;
+    width: clamp(4.5rem, 18vw, 6rem);
+    aspect-ratio: 1;
+  }
+  .products__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
   /* --- Contacts call-to-action ----------------------------------------------------- */

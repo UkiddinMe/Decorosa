@@ -51,7 +51,7 @@ src/
                           right; the text glows softly as the brightest thing), then a native
                           <details name> accordion: Commissioni, Collaborazioni and
                           Prodotti disponibili — the last one a list of every artifact
-                          as icon + title (hover spreads the row's wash from its centre
+                          as miniature cut-out + title (hover spreads the row's wash from its centre
                           outwards), linking to the same detail pages the "MY"
                           cards open. A centred pill link to Contacts closes the column
     Ladder.astro          The vector ladder SVG (shared by landing + showcase)
@@ -97,6 +97,8 @@ src/
                           for the one flagged `tiger` in artifacts.ts, a TigerPiece
       WorkHint.astro      The card's own small spray-painted "click" arrow (a bowed take on
                           the contacts one), at the piece's top-left (caption `works.hint`)
+      AvailableBadge.astro The yellow spinning starburst at the bottom-left of a piece still for
+                          sale (label `works.available` in i18n)
       ArtifactPiece.astro A cut-out as a live SVG: its moving parts laid back over it
                           (tree in motion.ts) + the CSS that animates them while live.
                           Used by the card and by its detail hero
@@ -145,13 +147,12 @@ src/
                           the Susan runs off both edges; dragged, it spins (desktop too)
                           GiunglaStory: a Mondrian in the boards' paints — black lines
                           (the grids' gaps over a black ground), cells in their primary
-                          colours and cream; photos and words are cells. Its photos are
-                          stand-ins (crops of the only shot) until the artist sends more
-                          BeccoStory: the dresser on plain green among plants, a liana
-                          over the corner; a photo; the words on a pink sky; two photos with
-                          the film between them, all full-bleed and edge to edge, a second
-                          liana over the film's edge, a drawn toucan perched before the
-                          last. Eight naively painted plants in all, each at its own depth
+                          colours and cream; photos and words are cells
+                          BeccoStory: the dresser and the words beside it (portrait: over
+                          it) in a jungle clearing painted in greens, six plants before
+                          it, each at its own depth; three photos and the film, full-bleed
+                          and edge to edge, a heliconia and a second liana over two seams,
+                          a drawn toucan perched before the last
                           AttacchiniStory: one photo and the ink drawing, so it zooms —
                           the piece and the words in two identical dots, then
                           the heads (ringed in chalk), the photo whole, then flowers,
@@ -248,7 +249,7 @@ scripts/build-image-assets.py
 scripts/build-story-assets.py
                           One-off: the story pages' assets (see Content model)
 scripts/build-becco-plants.mjs
-                          Draws the Becco page's plants and its toucan, as
+                          Draws the Becco page's plants, toucan and clearing, as
                           procedural SVG, -> assets/stories/becco-plants/ + their
                           smaller copies + data/becco-plants.json; `[name …]` redraws some
 scripts/image_sizes.py    Every picture's smaller copies (`<name>-500/-800/-1200.webp`);
@@ -283,7 +284,7 @@ Every artifact detail page follows **justinesoulie.fr's work pages**
 drawn from that piece's material: the tiger is black-and-white ink with the tiger's
 colours; the Llorona is the rough stone wall it was photographed against; the Drago is
 the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *La giungla dei colori primari* is a Mondrian of its boards' paints;
-*Metto il becco* is a few of the toucans' own plants, naively painted, under the pink of the courtyard it was shot in; *Gli attacchini*
+*Metto il becco* is a clearing among the toucans' own plants, naively painted, on brushed greens; *Gli attacchini*
 is the guinea fowls' dotted plumage, with details of its only photo zoomed in lenses;
 *Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves;
 *Divano* is the pomegranate branch painted on its seat, let loose along the page on raw linen;
@@ -304,7 +305,7 @@ that floats frameless at its own `width`.
 **`src/data/artifacts.ts`** — one entry per artwork: `id` (slug, also the cut-out's
 name, `public/assets/artifacts/<id>.webp`), `image` (its intrinsic size), `world` (which `worlds/*` component renders
 its detail scenery), an optional `available` flag (only flagged pieces make
-`availableArtifacts`, the list the dark-side page shows) and IT/EN `i18n`
+`availableArtifacts`, the list the dark-side page shows, and wear the works run's star) and IT/EN `i18n`
 title/subtitle/body, plus optional `chapters` (the extra text blocks a story shows, in
 order), and an optional `collection` flag (a set of works, not one: its page runs
 downwards on every screen — `.artifact--down` in ArtifactPage, `data-down` for
@@ -396,8 +397,8 @@ turning piece (IMG_0535).
 For Metto il becco (`MY/7. Metto il becco/metto il becco nelle vostre credenze/…`): only
 the files the artist renamed for the page, `Img<n>` (to webp) and `Vid.mov` (the drawers
 being opened, muted at 720px).
-For the Giungla (`MY/4. Giungla dei colori/…`): stand-in crops of its only photo
-(`GIUNGLA_CROPS`), one per picture cell; new photos replace them there and in GiunglaStory.
+For the Giungla (`MY/4. Giungla dei colori/…`): four of its eleven photos, each cropped
+to its picture cell (`GIUNGLA_CROPS`).
 For the Attacchini (`MY/2. Attacchini/…`): the photo and the ink drawing to webp, plus
 crops of the photo (`ATTACCHINI_CROPS`, enlarged 3x — the photo is small).
 For Si sta come d'inverno (`MY/3. Si sta come d_inverno/…`): the collage

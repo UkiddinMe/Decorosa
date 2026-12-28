@@ -5,7 +5,6 @@
 // paints (yellow, red, blue, and their sky blue, pink and green), the big ones in the cream
 // of the middle board. The photos are cells of the grid; the words sit in a cream one.
 // Every slice is a grid whose gaps, over the black ground, are the lines.
-// The photos are STAND-INS: crops of the only shot there is, until the artist sends more.
 // Assets: scripts/build-story-assets.py giungla -> public/assets/stories/giungla/.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
 import { sized } from '../../data/images';
@@ -48,7 +47,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/giu
 
   <section class="s whole">
     <figure class="c pic" style="grid-area: p">
-      <img {...photo('boards', 1800, 1647)} sizes="(orientation: portrait) 100vw, 110svh" alt={alt} loading="lazy" />
+      <img {...photo('tigers', 1800, 1647)} sizes="(orientation: portrait) 100vw, 110svh" alt={alt} loading="lazy" />
     </figure>
     <i class="c green" style="grid-area: a"></i>
     <i class="c cream" style="grid-area: b"></i>
@@ -60,18 +59,18 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/giu
     <i class="c cream" style="grid-area: b"></i>
     <i class="c blue" style="grid-area: c"></i>
     <figure class="c pic" style="grid-area: v">
-      <img {...photo('tall', 1013, 1800)} sizes="(orientation: portrait) 76vw, 57svh" alt={alt} loading="lazy" />
+      <img {...photo('tall', 1012, 1800)} sizes="(orientation: portrait) 76vw, 57svh" alt={alt} loading="lazy" />
     </figure>
   </section>
 
   <section class="s pair">
     <figure class="c pic" style="grid-area: t">
-      <img {...photo('leopard', 1130, 1130)} sizes="(orientation: portrait) 50vw, 60svh" alt={alt} loading="lazy" />
+      <img {...photo('leopard', 1800, 1800)} sizes="(orientation: portrait) 50vw, 60svh" alt={alt} loading="lazy" />
     </figure>
     <i class="c sky" style="grid-area: g"></i>
     <i class="c cream" style="grid-area: h"></i>
     <figure class="c pic" style="grid-area: o">
-      <img {...photo('panther', 1050, 1050)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
+      <img {...photo('panther', 1090, 1090)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
     </figure>
     <i class="c cream" style="grid-area: x"></i>
     <i class="c red" style="grid-area: y"></i>
@@ -199,7 +198,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/giu
     line-height: 1.6;
   }
 
-  /* The boards, the screen's height, a column of colours beside them */
+  /* The tigers' stool, the screen's height, a column of colours beside them */
   .whole {
     grid-template-columns: calc(100svh * 1800 / 1647) calc(var(--u) * 20);
     grid-template-rows: calc(var(--u) * 26) 1fr calc(var(--u) * 32);
@@ -211,7 +210,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/giu
     grid-template-rows: calc(var(--u) * 40) 1fr calc(var(--u) * 22);
     grid-template-areas: 'a v' 'b v' 'c v';
   }
-  /* The leopard over two cells, and the panther the screen's height */
+  /* The leopard's stool over two cells, and the panther the screen's height */
   .pair {
     grid-template-columns: calc(var(--u) * 30) calc(var(--u) * 28) 100svh calc(var(--u) * 18);
     grid-template-rows: calc(var(--u) * 58) 1fr;

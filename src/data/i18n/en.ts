@@ -86,6 +86,7 @@ export const en: Dict = {
     heading: 'MY',
     backToShowcase: 'Back to the menu',
     hint: 'click',
+    available: 'available',
   },
   artifact: {
     next: 'Next work',
