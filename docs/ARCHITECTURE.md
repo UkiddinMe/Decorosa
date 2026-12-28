@@ -185,8 +185,8 @@ src/
                           piece, the carpet and the sofa, cut-outs on a plain wall and
                           floor, set `GAP` wider apart than drawn; the words on the wall
                           over the carpet; now and then the TV throws a short beam. On
-                          portrait the room is pinned at the screen's foot and slides
-                          sideways as the page scrolls down
+                          portrait the room is smaller, at the screen's foot, and the page
+                          still runs sideways (`across` in ArtifactPage)
     worlds/               One component per artifact aesthetic (Disco / Jungle / Desert);
                           pure scenery, the artifact page slots its hero + caption in
   scripts/                Client-side TS (see ANIMATIONS.md)

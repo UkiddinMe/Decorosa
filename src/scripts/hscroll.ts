@@ -1,7 +1,7 @@
 // Shared plumbing for the three horizontally-developing sections (bio timeline, works
 // run, artifact detail pages). Each of them is one element that scrolls sideways;
 // what differs is only what they do with the scroll position. The artifact pages turn
-// vertical on portrait screens (`PORTRAIT`), so the measuring helpers take an axis.
+// vertical on portrait screens (`PORTRAIT`; all but Supportiamo's), so the measuring helpers take an axis.
 
 /** Where the artifact pages run top-to-bottom instead of sideways (same query in CSS). */
 export const PORTRAIT = '(orientation: portrait)';
@@ -25,6 +25,78 @@ export function wheelToScroll(el: HTMLElement, axis: Axis = 'x'): () => void {
   };
   el.addEventListener('wheel', onWheel, { passive: false });
   return () => el.removeEventListener('wheel', onWheel);
+}
+
+/** how fast the glide after an up-and-down swipe dies out (ms, exponential) */
+const GLIDE_MS = 325;
+
+/**
+ * A finger dragged up or down scrolls `el` sideways, and glides on when lifted. For a
+ * sideways page on portrait screens, among others that run downwards. Needs
+ * `touch-action: pan-x` on `el`: sideways swipes stay the browser's, which then cancels
+ * the pointer.
+ */
+export function dragToScroll(el: HTMLElement): () => void {
+  let finger: number | null = null;
+  let y = 0;
+  let time = 0;
+  let speed = 0; // px/ms
+  let at = 0;
+  let frame = 0;
+  const glide = (now: number): void => {
+    const dt = Math.max(0, now - time);
+    time = now;
+    at += speed * dt;
+    speed *= Math.exp(-dt / GLIDE_MS);
+    el.scrollLeft = at;
+    const end = el.scrollWidth - el.clientWidth;
+    if (Math.abs(speed) > 0.02 && at > 0 && at < end) frame = requestAnimationFrame(glide);
+  };
+  const onDown = (event: PointerEvent): void => {
+    if (event.pointerType !== 'touch' || !event.isPrimary) return;
+    cancelAnimationFrame(frame);
+    finger = event.pointerId;
+    y = event.clientY;
+    time = event.timeStamp;
+    speed = 0;
+    at = el.scrollLeft;
+  };
+  const onMove = (event: PointerEvent): void => {
+    if (event.pointerId !== finger) return;
+    const moved = y - event.clientY;
+    const dt = Math.max(1, event.timeStamp - time);
+    speed += (moved / dt - speed) * Math.min(1, dt / 40);
+    y = event.clientY;
+    time = event.timeStamp;
+    at = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, at + moved));
+    el.scrollLeft = at;
+  };
+  const onUp = (event: PointerEvent): void => {
+    if (event.pointerId !== finger) return;
+    finger = null;
+    // a finger that rested before lifting leaves the page where it is
+    if (event.timeStamp - time > 80) return;
+    time = performance.now();
+    frame = requestAnimationFrame(glide);
+  };
+  const onCancel = (): void => {
+    finger = null;
+  };
+  // a wheel takes over from the glide
+  const stop = (): void => cancelAnimationFrame(frame);
+  el.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+  el.addEventListener('wheel', stop, { passive: true });
+  return () => {
+    stop();
+    el.removeEventListener('pointerdown', onDown);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    el.removeEventListener('wheel', stop);
+  };
 }
 
 /** Run `fn` on scroll and resize, coalesced to one call per animation frame. */

@@ -16,6 +16,7 @@
 // the same scroll retires it for good.
 // `down` (a detail page that runs downwards on every screen): the small arrow points down
 // on landscape screens too.
+// `across` (one that runs sideways on every screen): it points right on portrait ones too.
 // `once` (detail pages): plays once, on the first such page of the visit only (in-memory,
 // kept by the ClientRouter across navigations; a full reload starts over).
 import { mulberry32 } from '../data/random';
@@ -33,11 +34,13 @@ interface Props {
   once?: boolean;
   /** the small arrow points down on every screen */
   down?: boolean;
+  /** the small arrow points right on every screen */
+  across?: boolean;
   /** the showcase's coiled arrow */
   coil?: boolean;
   seed?: number;
 }
-const { label, scroller, tone = 'light', portraitTone = tone, once = false, down = false, coil = false, seed = 5 } =
+const { label, scroller, tone = 'light', portraitTone = tone, once = false, down = false, across = false, coil = false, seed = 5 } =
   Astro.props;
 
 type Pt = [number, number];
@@ -131,6 +134,7 @@ const arrows = coil
   data-tone-portrait={portraitTone}
   data-once={once || undefined}
   data-down={down || undefined}
+  data-across={across || undefined}
   data-scroller={scroller}
   aria-hidden="true"
 >
@@ -370,13 +374,13 @@ const arrows = coil
     }
   }
   @media (orientation: portrait) {
-    .scroll-hint[data-small] {
+    .scroll-hint[data-small]:not([data-across]) {
       width: 54px;
     }
-    .scroll-hint__arrow--down {
+    .scroll-hint:not([data-across]) .scroll-hint__arrow--down {
       display: block;
     }
-    .scroll-hint__arrow--right:has(+ .scroll-hint__arrow--down) {
+    .scroll-hint:not([data-across]) .scroll-hint__arrow--right:has(+ .scroll-hint__arrow--down) {
       display: none;
     }
   }

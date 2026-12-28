@@ -14,8 +14,10 @@ interface Props {
   lang: 'it' | 'en';
   /** closes a page that runs downwards on every screen: laid out as on portrait ones */
   down?: boolean;
+  /** closes a page that runs sideways on every screen: laid out as on landscape ones */
+  across?: boolean;
 }
-const { artifact, lang, down = false } = Astro.props;
+const { artifact, lang, down = false, across = false } = Astro.props;
 const dict = t(lang);
 const next = artifacts[(artifacts.indexOf(artifact) + 1) % artifacts.length];
 const art = artifactArt(next);
@@ -25,7 +27,7 @@ const art = artifactArt(next);
 const img = art && (({ width, height, ...rest }) => rest)(sized(art.src, art.w, art.h));
 ---
 
-<a class:list={['next-work', { 'next-work--down': down }]} href={withBase(artifactPath(next.id, lang))} data-next>
+<a class:list={['next-work', { 'next-work--down': down, 'next-work--across': across }]} href={withBase(artifactPath(next.id, lang))} data-next>
   <span class="next-work__label">{dict.artifact.next}</span>
   <span class="next-work__media" data-next-media>
     {
@@ -119,12 +121,12 @@ const img = art && (({ width, height, ...rest }) => rest)(sized(art.src, art.w, 
       no-repeat, rgb(0 0 0 / 0.15);
   }
   @media (orientation: portrait) {
-    .next-work {
+    .next-work:not(.next-work--across) {
       width: 100%;
       height: auto;
       min-height: 70svh;
     }
-    .next-work__media {
+    .next-work:not(.next-work--across) .next-work__media {
       width: min(62vw, 36svh);
     }
   }

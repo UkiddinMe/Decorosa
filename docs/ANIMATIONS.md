@@ -529,7 +529,11 @@ column scrolled top-to-bottom (touch natively, the wheel through `wheelToScroll`
 screen, its `NextWork` and scroll hint laid out as on portrait: slices go full-width,
 `--pan` motions run on the other axis, worlds are
 `220svh` tall with re-placed focals. (Downward pages must not nest an `overflow: hidden`
-wrapper as tall as the page: use `clip`, or it may catch trackpad gestures.) `artifact.ts` picks the axis at init and re-inits
+wrapper as tall as the page: use `clip`, or it may catch trackpad gestures.) The exception is
+Supportiamo (`across` in `ArtifactPage`, `data-across`): sideways on portrait too, `NextWork`
+to the right of the room and the hint pointing right. There sideways swipes are native
+(`touch-action: pan-x`) and up-and-down ones scroll it sideways as well (`dragToScroll`, with
+a glide on release); either fills `NextWork`'s bar past the end. `artifact.ts` picks the axis at init and re-inits
 when the orientation flips; every measure below follows it. It writes, per frame:
 
 - `--pan` on every `[data-pan]` slice: −1..1 as it crosses the screen (1 entering right /
@@ -613,10 +617,7 @@ DivanoStory: its branch is still; only the photo fruits drift inside their mask,
 SupportiamoStory's moves, CSS only. *The TV's light* (`tv`, 13s loop, on for ~5s): one
 opacity animation shared by an SVG (the lit screen, and the beam, widening to the right and
 fading out along the wall) and `.sofa--lit`, a faint yellow wash masked to the sofa's shape and multiplied, so its ink stays
-black; off under reduced motion. *Portrait*: its block is 2.4 screens tall and its stage
-sticky, so `--pan` runs 1.4/3.4 → -1.4/3.4 while pinned; CSS turns that into `--along` (0..1),
-which slides the room from the cabinet to the sofa (reduced motion: swiped by hand). The
-piece itself is still: no `motion.ts` entry.
+black; off under reduced motion. The piece itself is still: no `motion.ts` entry.
 
 BeccoStory's plants, CSS only on `--pan`: each of the eight (`.plant`, a `[data-pan]` box
 where it stands) holds a drawing that crosses the screen at `--depth` × the page's speed

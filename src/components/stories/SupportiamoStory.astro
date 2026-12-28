@@ -3,9 +3,8 @@
 // first, then the carpet with the words on the wall over it, then the sofa it is watched from.
 // The three are cut-outs on a plain wall and floor, set `GAP` further apart than drawn. Now
 // and then the TV comes on: its light opens out to the right, and the sofa faintly catches it.
-// Landscape: the room runs sideways at the screen's height. On portrait screens, rather than
-// being stacked, it is pinned at the foot of the screen and slides sideways as the page is
-// scrolled down (`--pan`), from the cabinet to the sofa.
+// The room runs sideways on every screen (`across` in ArtifactPage): at the screen's height
+// on landscape, smaller and standing at its foot on portrait.
 // Assets: scripts/build-story-assets.py supportiamo -> public/assets/stories/supportiamo/.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
 import { sized, sizedSrc, sizesAttr } from '../../data/images';
@@ -30,34 +29,30 @@ const GAP = 0.3;
 const U = 900;
 ---
 
-<div class="supportiamo" style={`--gap:${GAP}`} data-pan>
-  <div class="stage">
-    <div class="view">
-      <div class="room">
-        <img class="carpet" {...cut('carpet', 2048, 312, 1.002)} alt="" />
-        <div class="piece-box" role="img" aria-label={txt.title} data-page-hero>
-          {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
-        </div>
-        <!-- the TV's light: its screen, and the beam, widening and fading out along the wall -->
-        <svg class="light" viewBox={`0 0 ${U * (2 + 2 * GAP)} ${U}`} aria-hidden="true">
-          <defs>
-            <linearGradient id="tv-beam">
-              <stop offset="0" stop-color="#efdc9c" stop-opacity="0.9"></stop>
-              <stop offset="0.5" stop-color="#f3e3ac" stop-opacity="0.45"></stop>
-              <stop offset="1" stop-color="#f7ebc2" stop-opacity="0"></stop>
-            </linearGradient>
-          </defs>
-          <path fill="#efdc9c" d="M342 299.5 739 300.5 735.5 521.5 344.5 521.5Z"></path>
-          <path fill="url(#tv-beam)" d="M739 300.5 1080 184 1080 644 735.5 521.5Z"></path>
-        </svg>
-        <img class="sofa" {...cut('sofa', 1615, 906, 0.7886)} alt="" />
-        <i class="sofa sofa--lit" style={`--shape:url(${withBase(sizedSrc(file('sofa'), 1200))})`} aria-hidden="true"></i>
-        <div class="words">
-          <h1 class="words__title">{txt.title}</h1>
-          {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
-          <p class="words__body">{txt.body}</p>
-        </div>
-      </div>
+<div class="supportiamo" style={`--gap:${GAP}`}>
+  <div class="room">
+    <img class="carpet" {...cut('carpet', 2048, 312, 1.002)} alt="" />
+    <div class="piece-box" role="img" aria-label={txt.title} data-page-hero>
+      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+    </div>
+    <!-- the TV's light: its screen, and the beam, widening and fading out along the wall -->
+    <svg class="light" viewBox={`0 0 ${U * (2 + 2 * GAP)} ${U}`} aria-hidden="true">
+      <defs>
+        <linearGradient id="tv-beam">
+          <stop offset="0" stop-color="#efdc9c" stop-opacity="0.9"></stop>
+          <stop offset="0.5" stop-color="#f3e3ac" stop-opacity="0.45"></stop>
+          <stop offset="1" stop-color="#f7ebc2" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <path fill="#efdc9c" d="M342 299.5 739 300.5 735.5 521.5 344.5 521.5Z"></path>
+      <path fill="url(#tv-beam)" d="M739 300.5 1080 184 1080 644 735.5 521.5Z"></path>
+    </svg>
+    <img class="sofa" {...cut('sofa', 1615, 906, 0.7886)} alt="" />
+    <i class="sofa sofa--lit" style={`--shape:url(${withBase(sizedSrc(file('sofa'), 1200))})`} aria-hidden="true"></i>
+    <div class="words">
+      <h1 class="words__title">{txt.title}</h1>
+      {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
+      <p class="words__body">{txt.body}</p>
     </div>
   </div>
 </div>
@@ -68,13 +63,12 @@ const U = 900;
     --side: 100svh;
     --ink: #02060f;
 
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-end;
     height: 100%;
     color: var(--ink);
     background: #fff;
-  }
-  .stage {
-    position: relative;
-    height: 100%;
   }
   .room {
     position: relative;
@@ -219,41 +213,11 @@ const U = 900;
     .supportiamo {
       /* the cabinet fills the width; on a squat screen, leave it some wall */
       --side: min(110vw, 62svh);
-      height: 240svh;
-    }
-    .stage {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      overflow: clip;
-    }
-    .view {
-      position: absolute;
-      inset: auto 0 0;
-    }
-    .room {
-      /* how far the page has gone while the stage is pinned, 0..1: this block is 2.4
-         screens tall, so --pan goes from 1.4/3.4 (its top at the screen's) to -1.4/3.4 */
-      --along: clamp(0, 0.5 - var(--pan, 0.4118) * 1.2143, 1);
-      translate: calc((100vw - 100%) * var(--along)) 0;
-      will-change: translate;
     }
     /* small as the room is here, the words take all the wall there is, up to its top */
     .words {
       top: calc(var(--side) * 0.25);
       width: calc(var(--side) * 0.8);
-    }
-  }
-  /* --pan is never written under reduced motion: the room is swiped sideways instead */
-  @media (orientation: portrait) and (prefers-reduced-motion: reduce) {
-    .supportiamo {
-      height: 100svh;
-    }
-    .view {
-      overflow-x: auto;
-    }
-    .room {
-      translate: none;
     }
   }
 </style>

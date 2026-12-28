@@ -1,7 +1,8 @@
 ---
 // Detail page of one artifact, developing to the right (downwards on portrait screens —
 // the `(orientation: portrait)` blocks here and in stories/worlds — and, for a collection,
-// downwards on every screen: `.artifact--down`) and entered by the card flying in
+// downwards on every screen: `.artifact--down`; for Supportiamo, sideways on every
+// screen: `.artifact--across`) and entered by the card flying in
 // from the "MY" run (view-transition-name: artifact-hero). An artifact with a story
 // component (stories/*) is told by it; the others still get a parallax world with their
 // hero + caption. Either way the page ends on the next artifact (NextWork).
@@ -46,6 +47,8 @@ const stories: Partial<Record<string, typeof TigreStory>> = {
   supportiamo: SupportiamoStory,
 };
 const down = !!artifact.collection;
+/** one long room, which stacking would break up: sideways on portrait screens too */
+const across = artifact.id === 'supportiamo';
 const Story = stories[artifact.id];
 const tone = Story || artifact.world === 'desert' ? 'light' : 'dark';
 /** stories whose opening screen is dark in the scroll hint's corner (bottom-left), on
@@ -66,8 +69,15 @@ const hintTone = (dark?: true) => (dark ? 'dark' : tone);
 <BaseLayout lang={lang} title={`${txt.title} — DECOROSA`}>
   <SiteMenu lang={lang} />
 
-  <main class:list={['artifact', { 'artifact--down': down }]}>
-    <div class="artifact__viewport" data-artifact data-down={down || undefined} tabindex="0" aria-label={txt.title}>
+  <main class:list={['artifact', { 'artifact--down': down, 'artifact--across': across }]}>
+    <div
+      class="artifact__viewport"
+      data-artifact
+      data-down={down || undefined}
+      data-across={across || undefined}
+      tabindex="0"
+      aria-label={txt.title}
+    >
       <div class="artifact__track">
         {
           Story ? (
@@ -87,11 +97,11 @@ const hintTone = (dark?: true) => (dark ? 'dark' : tone);
             </World>
           )
         }
-        <NextWork artifact={artifact} lang={lang} down={down} />
+        <NextWork artifact={artifact} lang={lang} down={down} across={across} />
       </div>
     </div>
     <span class="artifact__progress" data-progress aria-hidden="true"></span>
-    <ScrollHint tone={hintTone(corner?.landscape)} portraitTone={hintTone(corner?.portrait)} down={down} once />
+    <ScrollHint tone={hintTone(corner?.landscape)} portraitTone={hintTone(corner?.portrait)} down={down} across={across} once />
   </main>
 
   <script>
@@ -169,11 +179,16 @@ const hintTone = (dark?: true) => (dark ? 'dark' : tone);
     flex: 0 0 auto;
   }
   @media (orientation: portrait) {
-    .artifact__viewport {
+    .artifact:not(.artifact--across) .artifact__viewport {
       overflow-x: hidden;
       overflow-y: auto;
     }
-    .artifact__track {
+    /* sideways swipes are the browser's, up-and-down ones artifact.ts turns sideways */
+    .artifact--across .artifact__viewport {
+      touch-action: pan-x pinch-zoom;
+      overscroll-behavior-x: contain;
+    }
+    .artifact:not(.artifact--across) .artifact__track {
       flex-direction: column;
       width: 100%;
       height: auto;

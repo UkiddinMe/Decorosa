@@ -1,6 +1,7 @@
 // Artifact detail page: the page develops to the right — vertical wheel becomes
 // horizontal scroll — or, on portrait screens (`PORTRAIT`) and for a collection
-// (`data-down`) on every screen, plainly downwards; every
+// (`data-down`) on every screen, plainly downwards (never for a `data-across` page, whose
+// up-and-down swipes `dragToScroll` turns sideways); every
 // measure below follows that axis, and turning the device re-inits on the other one. Worlds drift their [data-depth] layers; stories (stories/*) read
 // `--pan` ([data-pan], -1..1 as the slice crosses the screen), play their [data-play]
 // videos while on screen, and carry their [data-lamp] after the pointer; the Drago's street runs in drago.ts, the Inverno's leaves in leaves.ts, the Ricami's stitch in ricami.ts. Every page ends on NextWork: scrolling (or dragging) on
@@ -14,6 +15,7 @@ import {
   PORTRAIT,
   type Axis,
   wheelToScroll,
+  dragToScroll,
   onScrollFrame,
   applyDepthParallax,
 } from './hscroll';
@@ -123,8 +125,10 @@ function nextWork(viewport: HTMLElement, axis: Axis): void {
   let endSince = 0;
   let lastWheel = 0;
   let frame = 0;
-  /** finger coordinate where a drag reached the end; null while not pulling */
-  let touchFrom: number | null = null;
+  /** where the finger was when its drag reached the end; null while not pulling */
+  let touchFrom: { x: number; y: number } | null = null;
+  /** both ways of swiping scroll the page, so both pull */
+  const eitherWay = viewport.hasAttribute('data-across') && matchMedia(PORTRAIT).matches;
   const atEnd = (): boolean =>
     axis === 'x'
       ? viewport.scrollLeft >= viewport.scrollWidth - viewport.clientWidth - 2
@@ -171,13 +175,14 @@ function nextWork(viewport: HTMLElement, axis: Axis): void {
     'touchmove',
     (event) => {
       const touch = (event as TouchEvent).touches[0];
-      const at = axis === 'x' ? touch.clientX : touch.clientY;
       if (!atEnd()) {
         touchFrom = null;
         return;
       }
-      touchFrom ??= at;
-      fill((touchFrom - at) / PULL_TOUCH_PX);
+      touchFrom ??= { x: touch.clientX, y: touch.clientY };
+      const x = touchFrom.x - touch.clientX;
+      const y = touchFrom.y - touch.clientY;
+      fill((eitherWay ? Math.max(x, y) : axis === 'x' ? x : y) / PULL_TOUCH_PX);
     },
     { passive: true },
   );
@@ -194,12 +199,15 @@ function init(): void {
   if (!viewport) return;
 
   const portrait = matchMedia(PORTRAIT);
-  const axis: Axis = portrait.matches || viewport.hasAttribute('data-down') ? 'y' : 'x';
+  const across = viewport.hasAttribute('data-across');
+  const axis: Axis =
+    (portrait.matches && !across) || viewport.hasAttribute('data-down') ? 'y' : 'x';
   listen(portrait, 'change', () => {
     teardown();
     init();
   });
   cleanup.push(wheelToScroll(viewport, axis));
+  if (across && portrait.matches) cleanup.push(dragToScroll(viewport));
   const bar = document.querySelector<HTMLElement>('[data-progress]');
   const pans = Array.from(viewport.querySelectorAll<HTMLElement>('[data-pan]'));
   const still = prefersReduced();
