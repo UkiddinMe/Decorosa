@@ -1,0 +1,217 @@
+---
+// The site menu: a fixed logo at the top left (the starburst on phones, the wordmark from
+// 768px) that opens a modal <dialog> with the sections — full screen on phones, a panel in
+// the corner on wider screens. The wordmark inside it leads home. On every page but the
+// landing (already the logo) and the showcase (already the menu). Behaviour: menu.ts.
+import LogoMark from './LogoMark.astro';
+import { t } from '../data/i18n';
+import { panels } from '../data/panels';
+import { normalize, withBase } from '../data/routes';
+
+interface Props {
+  lang: 'it' | 'en';
+}
+const { lang } = Astro.props;
+const dict = t(lang);
+const isIt = lang === 'it';
+const path = normalize(Astro.url.pathname);
+const privacy = isIt ? '/privacy' : '/en/privacy';
+
+const colors = ['var(--c-green)', 'var(--c-orange)', 'var(--c-purple)', 'var(--c-yellow)'];
+const contacts = isIt ? '/contatti' : '/en/contact';
+const entries = [
+  ...panels.map((p) => ({ label: dict.menu.sections[p.id], href: p.href[lang] })),
+  { label: dict.nav.contacts, href: contacts },
+].map((e, i) => ({
+  ...e,
+  color: colors[i],
+  // detail pages belong to the works, the privacy notice to the contacts
+  current:
+    path === e.href || path.startsWith(`${e.href}/`) || (e.href === contacts && path === privacy),
+}));
+---
+
+<button class="menu-mark" type="button" aria-haspopup="dialog" aria-label={dict.menu.open} data-menu-open>
+  <span class="menu-mark__star"><LogoMark star /></span>
+  <span class="menu-mark__word"><LogoMark /></span>
+</button>
+
+<dialog class="menu" aria-label={dict.menu.label} data-menu>
+  <div class="menu__panel">
+    <div class="menu__head">
+      <a class="menu__home" href={withBase(isIt ? '/' : '/en')} aria-label={dict.menu.home}><LogoMark /></a>
+      <button class="menu__close" type="button" data-menu-close>{dict.nav.close}</button>
+    </div>
+    <nav class="menu__nav">
+      {
+        entries.map((e) => (
+          <a
+            class:list={['menu__link', { 'menu__link--current': e.current }]}
+            style={`--color:${e.color}`}
+            href={withBase(e.href)}
+            aria-current={e.current ? (path === e.href ? 'page' : 'true') : undefined}
+          >
+            {e.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/menu.ts';
+</script>
+
+<style>
+  /* A paper plate of its own: the glyphs are black, grey and coloured, and the pages
+     behind range from white to night. */
+  .menu-mark {
+    position: fixed;
+    top: var(--menu-mark-top);
+    left: var(--space-s);
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    width: var(--menu-mark-w);
+    height: var(--menu-mark-h);
+    padding: 0;
+    border: 1.5px solid var(--c-black);
+    border-radius: 999px;
+    background: var(--c-white);
+    cursor: pointer;
+  }
+  .menu-mark__star {
+    width: 2.1rem;
+    transition: rotate var(--dur-med) var(--ease-out);
+  }
+  .menu-mark__word {
+    display: none;
+    width: 8.75rem;
+  }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-black);
+    opacity: 0;
+    transition:
+      opacity 0.25s ease-out,
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+  }
+  .menu[open] {
+    opacity: 1;
+  }
+  .menu::backdrop {
+    background: none;
+  }
+  .menu__panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--c-white);
+    translate: 0 -0.75rem;
+    transition: translate 0.4s var(--ease-out);
+  }
+  .menu[open] .menu__panel {
+    translate: none;
+  }
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+    }
+    .menu[open] .menu__panel {
+      translate: 0 -0.75rem;
+    }
+  }
+  .menu__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-s);
+  }
+  .menu__home {
+    width: 11rem;
+  }
+  .menu__close {
+    min-height: 2.75rem;
+    padding: 0 1.1em;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    cursor: pointer;
+  }
+  .menu__nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .menu__link {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0.4em var(--space-m);
+    border-top: 1.5px solid var(--c-black);
+    font-family: var(--font-futura);
+    font-size: 1.9rem;
+    line-height: 1.1;
+    text-decoration: none;
+    transition: background-color 0.25s ease-out;
+  }
+  .menu__link--current,
+  .menu__link:active,
+  .menu__link:focus-visible {
+    background: var(--color);
+  }
+  .menu__link:focus-visible {
+    outline-color: var(--c-black);
+    outline-offset: -6px;
+  }
+  @media (hover: hover) {
+    .menu-mark:hover .menu-mark__star {
+      rotate: 30deg;
+    }
+    .menu__link:hover {
+      background: var(--color);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .menu-mark__star {
+      display: none;
+    }
+    .menu-mark__word {
+      display: block;
+    }
+    .menu {
+      background: rgb(0 0 0 / 0.35);
+    }
+    .menu__panel {
+      width: 27rem;
+      height: auto;
+      max-height: calc(100% - 2 * var(--space-s));
+      /* laid right over the logo that opened it */
+      margin: var(--menu-mark-top) var(--space-s) var(--space-s);
+      border: 1.5px solid var(--c-black);
+      border-radius: 1.4rem;
+    }
+    .menu__link {
+      min-height: 4.75rem;
+    }
+  }
+</style>

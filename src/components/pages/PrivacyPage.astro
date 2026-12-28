@@ -5,6 +5,7 @@
 // under the contact form; its back link returns there.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
+import SiteMenu from '../SiteMenu.astro';
 import { t } from '../../data/i18n';
 
 interface Props {
@@ -15,6 +16,7 @@ const dict = t(lang);
 ---
 
 <BaseLayout lang={lang} title={`${dict.privacy.heading} — DECOROSA`}>
+  <SiteMenu lang={lang} />
   <BackLink href={lang === 'it' ? '/contatti' : '/en/contact'} label={dict.nav.contacts} />
 
   <div class="privacy__wash" aria-hidden="true"></div>
@@ -50,7 +52,8 @@ const dict = t(lang);
     z-index: 1;
     max-width: 42rem;
     margin-inline: auto;
-    padding: calc(var(--space-l) + var(--space-s)) var(--space-m) var(--space-l);
+    /* at least clear of the fixed logo, on phones */
+    padding: max(var(--space-l) + var(--space-s), 4.5rem) var(--space-m) var(--space-l);
   }
   .privacy__title {
     font-family: var(--font-futura);

@@ -31,6 +31,10 @@ const { href, label, tone = 'light' } = Astro.props;
        white pages */
     mix-blend-mode: multiply;
   }
+  /* beside the menu's logo, on the pages that have it */
+  :global(html:has(.menu-mark)) .back-link {
+    left: calc(var(--space-s) + var(--menu-mark-w) + 0.6rem);
+  }
   .back-link[data-tone='dark'] {
     background: transparent;
     color: #eef1ff;

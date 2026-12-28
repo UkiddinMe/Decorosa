@@ -185,8 +185,8 @@ const svg = (name: string) => withBase(`${dir}/${name}.svg`);
     object-fit: cover;
   }
 
-  /* The fixed pills: white on the black wall, black on the white one; the bar is sage. */
-  :global(html:has(.inverno) :is(.back-link, .lang-toggle)) {
+  /* The language pill: white on the black wall, black on the white one; the bar is sage. */
+  :global(html:has(.inverno) .lang-toggle) {
     mix-blend-mode: normal;
     background: #fff;
     color: #141414;

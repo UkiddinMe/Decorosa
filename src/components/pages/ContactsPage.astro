@@ -5,6 +5,7 @@
 // uppercase letterspaced micro-labels, hairline rules, pill CTA with a growing arrow.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
+import SiteMenu from '../SiteMenu.astro';
 import { t } from '../../data/i18n';
 import { withBase } from '../../data/routes';
 
@@ -22,6 +23,7 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
 ---
 
 <BaseLayout lang={lang} title={`${dict.contacts.heading} — DECOROSA`}>
+  <SiteMenu lang={lang} />
   <BackLink href={lang === 'it' ? '/' : '/en'} label={dict.nav.back} />
 
   <!-- Two barely-there washes in brand colours, fixed so the page keeps its white-paper
@@ -131,7 +133,8 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
     min-height: 100svh;
     max-width: var(--maxw);
     margin-inline: auto;
-    padding: var(--space-l) var(--space-m);
+    /* the top always clears the fixed logo and back pill, however short the screen */
+    padding: max(var(--space-l), 5.5rem) var(--space-m) var(--space-l);
     display: grid;
     align-content: center;
     gap: var(--space-l);

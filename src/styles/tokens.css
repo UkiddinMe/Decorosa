@@ -40,6 +40,13 @@
   --space-m: clamp(1.25rem, 1rem + 1.25vw, 2.5rem);
   --space-l: clamp(2.5rem, 1.8rem + 3.5vw, 6rem);
   --maxw: 72rem;
+  /* The menu's fixed logo (SiteMenu.astro); the back pill sits right of it. */
+  --menu-mark-w: 2.75rem;
+  --menu-mark-h: 2.75rem;
+  /* centred on the line of the corner pills */
+  --menu-mark-top: calc(
+    var(--space-s) + 1.1 * var(--step--1) + 1.5px - var(--menu-mark-h) / 2
+  );
   /* The landing ladder's stage box (LadderEntry.astro) — here because the wordmark's
      height cap below has to know how much room the ladder takes. */
   --entry-stage-w: clamp(5.5rem, 13.5vw, 8rem);
@@ -120,6 +127,12 @@
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-med: 0.6s;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --menu-mark-w: 10.75rem;
+  }
 }
 
 /* Narrower viewports: shrink the whole 3D projection rather than re-laying out — this

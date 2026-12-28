@@ -2,6 +2,7 @@
 // "I AM" — the artist's life as a horizontally scrolled ruler. Shared by both locales.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
+import SiteMenu from '../SiteMenu.astro';
 import { bioEvents } from '../../data/bio';
 import { withBase } from '../../data/routes';
 import { sized } from '../../data/images';
@@ -61,6 +62,7 @@ const layout = bioEvents.map((_, index) => {
 ---
 
 <BaseLayout lang={lang} title={`${dict.bio.heading} — DECOROSA`}>
+  <SiteMenu lang={lang} />
   <BackLink href={lang === 'it' ? '/showcase' : '/en/showcase'} label={dict.nav.back} />
 
   <main class="bio">

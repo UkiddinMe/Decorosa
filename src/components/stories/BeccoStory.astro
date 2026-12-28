@@ -314,8 +314,8 @@ const looks = (name: keyof typeof plants, depth: number): string => {
     height: auto;
   }
 
-  /* The fixed pills in the dresser's cream; the bar in the beak's yellow */
-  :global(html:has(.becco) :is(.back-link, .lang-toggle)) {
+  /* The language pill in the dresser's cream; the bar in the beak's yellow */
+  :global(html:has(.becco) .lang-toggle) {
     mix-blend-mode: normal;
     background: #f3ead8;
     color: #14211a;

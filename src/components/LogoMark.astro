@@ -1,0 +1,44 @@
+---
+// The wordmark as a small still image: no link, no label, no motion (Logo.astro is the
+// landing's live one). `star` draws the starburst-TM alone. Fills its container's width.
+import { TM_SRC, boxStyle, glyphs, height, width } from '../data/logo';
+import { withBase } from '../data/routes';
+
+interface Props {
+  star?: boolean;
+}
+const { star = false } = Astro.props;
+const burst = glyphs.find((g) => g.key === 'starburst')!;
+const shown = star ? [burst] : glyphs;
+const ratio = star ? `${burst.w} / ${burst.h}` : `${width} / ${height}`;
+---
+
+<span class="mark" style={`aspect-ratio:${ratio}`} aria-hidden="true">
+  {
+    shown.map((g) => (
+      <span class="mark__glyph" style={star ? 'left:0;top:0;width:100%' : boxStyle(g)}>
+        <img src={withBase(g.src)} alt="" />
+        {g.key === 'starburst' && <img class="mark__tm" src={withBase(TM_SRC)} alt="" />}
+      </span>
+    ))
+  }
+</span>
+
+<style>
+  .mark {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+  .mark__glyph {
+    position: absolute;
+  }
+  .mark__glyph img {
+    width: 100%;
+    height: auto;
+  }
+  .mark__glyph .mark__tm {
+    position: absolute;
+    inset: 0;
+  }
+</style>

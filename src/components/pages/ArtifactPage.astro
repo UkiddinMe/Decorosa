@@ -6,7 +6,7 @@
 // component (stories/*) is told by it; the others still get a parallax world with their
 // hero + caption. Either way the page ends on the next artifact (NextWork).
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BackLink from '../BackLink.astro';
+import SiteMenu from '../SiteMenu.astro';
 import ArtifactPiece from '../works/ArtifactPiece.astro';
 import DiscoWorld from '../worlds/DiscoWorld.astro';
 import JungleWorld from '../worlds/JungleWorld.astro';
@@ -24,14 +24,12 @@ import SupportiamoStory from '../stories/SupportiamoStory.astro';
 import NextWork from '../works/NextWork.astro';
 import ScrollHint from '../ScrollHint.astro';
 import type { Artifact } from '../../data/artifacts';
-import { t } from '../../data/i18n';
 
 interface Props {
   artifact: Artifact;
   lang: 'it' | 'en';
 }
 const { artifact, lang } = Astro.props;
-const dict = t(lang);
 const txt = artifact.i18n[lang];
 const worlds = { disco: DiscoWorld, jungle: JungleWorld, desert: DesertWorld } as const;
 const World = worlds[artifact.world];
@@ -66,11 +64,7 @@ const hintTone = (dark?: true) => (dark ? 'dark' : tone);
 ---
 
 <BaseLayout lang={lang} title={`${txt.title} — DECOROSA`}>
-  <BackLink
-    href={lang === 'it' ? '/opere' : '/en/works'}
-    label={dict.nav.backToWorks}
-    tone={tone}
-  />
+  <SiteMenu lang={lang} />
 
   <main class:list={['artifact', { 'artifact--down': down }]}>
     <div class="artifact__viewport" data-artifact data-down={down || undefined} tabindex="0" aria-label={txt.title}>
