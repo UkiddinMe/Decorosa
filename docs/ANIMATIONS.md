@@ -621,6 +621,7 @@ BeccoStory's plants, CSS only on `--pan`: each of the eight (`.plant`, a `[data-
 where it stands) holds a drawing that crosses the screen at `--depth` × the page's speed
 (1.05 far to 1.25 near; never under 1, which reads as moving backwards) and is exactly in place at mid-screen. The box is padded along the
 axis (`--pad`) so `--pan`, which stops at ±1, doesn't freeze while the drawing still shows.
+On portrait the rise is capped (`--rise`) so a root never clears the picture hiding it.
 They sway ±1.2° on their roots (`--root`, from `becco-plants.json`); the film's
 liana only sways, and the toucan is still on its picture. Under reduced motion all stand still, in place.
 

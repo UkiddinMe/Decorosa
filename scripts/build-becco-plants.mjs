@@ -1,9 +1,10 @@
 // One-off: draws the plants of Metto il becco's page (stories/BeccoStory.astro) — ones
-// toucans live among — and a toucan after the dresser's. Naive painting: flat two-tone
-// leaves, every vein drawn, an ink outline.
+// toucans live among —, a toucan after the dresser's, and the clearing they all stand in.
+// Naive painting: flat two-tone leaves, every vein drawn, an ink outline.
 // Each is an SVG made of a few primitives, rendered and trimmed to
 // public/assets/stories/becco-plants/<name>.webp (+ its smaller copies, as image_sizes.py
-// makes them); its size and where it is rooted go to src/data/becco-plants.json.
+// makes them); its size and where it is rooted go to src/data/becco-plants.json. The clearing
+// is two opaque pictures, clearing.webp and (portrait screens) clearing-tall.webp.
 //   node scripts/build-becco-plants.mjs [name …]
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
@@ -378,13 +379,35 @@ async function build(name) {
   return [name, { w, h, x: +((info.trimOffsetLeft - left) / info.width).toFixed(4), y: +((info.trimOffsetTop - top) / info.height).toFixed(4) }];
 }
 
-const names = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(plants);
+/** the clearing: nothing but brushed greens, lighter around `glow` */
+const CLEARINGS = {
+  clearing: { size: [2400, 1200], glow: [0.56, 0.36] },
+  'clearing-tall': { size: [900, 2000], glow: [0.5, 0.3] },
+};
+async function buildClearing(name) {
+  const { size: [w, h], glow: [gx, gy] } = CLEARINGS[name];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+    <radialGradient id="air" gradientUnits="userSpaceOnUse" cx="${gx * w}" cy="${gy * h}" r="${Math.max(w, h) * 0.6}"><stop stop-color="#47835a"/><stop offset="0.45" stop-color="#38704e"/><stop offset="1" stop-color="#1f4c38"/></radialGradient>
+    <linearGradient id="foot" x1="0" x2="0" y1="0" y2="1"><stop offset="0.6" stop-color="#12342a" stop-opacity="0"/><stop offset="1" stop-color="#12342a" stop-opacity="0.75"/></linearGradient>
+    <rect width="100%" height="100%" fill="url(#air)"/>
+    <rect width="100%" height="100%" fill="url(#foot)"/></svg>`;
+  const dabs = await sharp(await mottle).resize(w, h, { fit: 'cover' }).ensureAlpha().composite([{ input: Buffer.from([0, 0, 0, 70]), raw: { width: 1, height: 1, channels: 4 }, tile: true, blend: 'dest-in' }]).png({ compressionLevel: 1 }).toBuffer();
+  const painted = await sharp(Buffer.from(svg)).composite([{ input: dabs }]).removeAlpha().png({ compressionLevel: 1 }).toBuffer();
+  const long = Math.max(w, h);
+  const files = await Promise.all([long, ...LEVELS].map((level) => sharp(painted).resize({ width: Math.round((w * level) / long) })
+    .webp({ quality: 78, effort: 4 }).toFile(new URL(`${name}${level === long ? '' : `-${level}`}.webp`, OUT).pathname.replace(/^\/(?=[A-Z]:)/, ''))));
+  console.log(name, `${w}x${h}`, files.map((f) => `${Math.round(f.size / 1024)}K`).join(' '));
+}
+
+const asked = process.argv.slice(2);
+const wanted = (all) => (asked.length ? all.filter((name) => asked.includes(name)) : all);
 await mkdir(OUT, { recursive: true });
-const known = process.argv.length > 2 ? JSON.parse(await readFile(MANIFEST, 'utf8')) : {};
+const known = asked.length ? JSON.parse(await readFile(MANIFEST, 'utf8')) : {};
 // four at a time
 const done = {};
-const queue = [...names];
+const queue = wanted(Object.keys(plants));
 await Promise.all(range(4, async () => {
   for (let name = queue.shift(); name; name = queue.shift()) Object.assign(done, Object.fromEntries([await build(name)]));
 }));
+for (const name of wanted(Object.keys(CLEARINGS))) await buildClearing(name);
 await writeFile(MANIFEST, `${JSON.stringify(Object.fromEntries(Object.keys(plants).filter((n) => done[n] ?? known[n]).map((n) => [n, done[n] ?? known[n]])), null, 2)}\n`);
