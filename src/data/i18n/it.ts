@@ -6,10 +6,10 @@ export type Dict = {
     enter: string;
     contacts: string;
     back: string;
-    backToWorks: string;
-    mainWorks: string;
     close: string;
   };
+  /** the site menu; `sections` keyed by the showcase panels' ids */
+  menu: { label: string; open: string; home: string; sections: Record<string, string> };
   slogan: { lead: string; items: string[] };
   contacts: {
     heading: string;
@@ -65,9 +65,13 @@ export const it: Dict = {
     enter: 'Entra nel mood',
     contacts: 'Contatti',
     back: 'Indietro',
-    backToWorks: 'Tutte le opere',
-    mainWorks: 'Opere principali',
     close: 'Chiudi',
+  },
+  menu: {
+    label: 'Menu',
+    open: 'Apri il menu',
+    home: 'DECOROSA, pagina iniziale',
+    sections: { bio: 'Bio', works: 'Opere', 'dark-side': 'Dark Side of the Mood' },
   },
   slogan: {
     lead: 'Un progetto artistico che vuole dare nuova vita a qualcosa che non sapevi potesse essere «bello»',

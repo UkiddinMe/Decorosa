@@ -3,6 +3,7 @@
 // up to the showcase. Shared by both locales.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
+import SiteMenu from '../SiteMenu.astro';
 import ArtifactCard from '../works/ArtifactCard.astro';
 import EndCard from '../works/EndCard.astro';
 import ScrollHint from '../ScrollHint.astro';
@@ -22,6 +23,7 @@ const CARD = 300;
 ---
 
 <BaseLayout lang={lang} title={`${dict.works.heading} — DECOROSA`}>
+  <SiteMenu lang={lang} />
   <BackLink href={isIt ? '/showcase' : '/en/showcase'} label={dict.nav.back} />
 
   <!-- the cards' click hints' paint: one wobble per flipbook frame (WorkHint.astro) -->

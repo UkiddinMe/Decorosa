@@ -4,6 +4,7 @@
 // as DiscoWorld standing in the corners. Shared by both locales.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
+import SiteMenu from '../SiteMenu.astro';
 import { t } from '../../data/i18n';
 import { availableArtifacts, artifactArt, artifactPath } from '../../data/artifacts';
 import { withBase } from '../../data/routes';
@@ -19,6 +20,7 @@ const panels = [d.commissioni, d.collaborazioni] as const;
 ---
 
 <BaseLayout lang={lang} title={`${d.heading} — DECOROSA`} tone="dark">
+  <SiteMenu lang={lang} />
   <BackLink href={lang === 'it' ? '/showcase' : '/en/showcase'} label={dict.nav.back} tone="dark" />
 
   <!-- The backdrop is a viewport-fixed layer, so the gradient and both drawings stay put

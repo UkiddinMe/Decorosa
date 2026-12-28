@@ -217,8 +217,8 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/giu
     grid-template-areas: 't t o x' 'g h o y';
   }
 
-  /* The fixed pills: cream cells ruled in black; the bar is the red. */
-  :global(html:has(.giungla) :is(.back-link, .lang-toggle)) {
+  /* The language pill: cream cells ruled in black; the bar is the red. */
+  :global(html:has(.giungla) .lang-toggle) {
     mix-blend-mode: normal;
     background: #f7ecdc;
     color: #121212;

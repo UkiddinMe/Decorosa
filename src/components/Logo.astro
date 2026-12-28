@@ -3,7 +3,7 @@
 // manifest. Every glyph is an independent, absolutely-positioned element so any of them
 // can be linked/animated. The starburst-TM glyph is the Contacts link, and is the only
 // one split into two transparent layers — a spinning star and a static TM (see below).
-import layout from '../data/logo-layout.json';
+import { TM_SRC, boxStyle, glyphs, height, width } from '../data/logo';
 import { withBase } from '../data/routes';
 
 interface Props {
@@ -13,12 +13,6 @@ interface Props {
   contactsLabel: string;
 }
 const { contactsHref, contactsLabel } = Astro.props;
-const { width, height, glyphs } = layout;
-const pct = (n: number, total: number) => `${(n / total) * 100}%`;
-const boxStyle = (g: (typeof glyphs)[number]) =>
-  `left:${pct(g.x, width)};top:${pct(g.y, height)};width:${pct(g.w, width)}`;
-// Same crop as the star, holding only the white TM counter-glyphs.
-const TM_SRC = '/assets/logo/starburst-tm.png';
 
 // The triangle stacked three times between the label and the star, pointing down at it: a
 // solid black shape in the manner of the wordmark's D, its sides barely bowed and its

@@ -10,9 +10,13 @@ export const en: Dict = {
     enter: 'Get in the mood',
     contacts: 'Contact',
     back: 'Back',
-    backToWorks: 'All works',
-    mainWorks: 'Main works',
     close: 'Close',
+  },
+  menu: {
+    label: 'Menu',
+    open: 'Open the menu',
+    home: 'DECOROSA, home page',
+    sections: { bio: 'Bio', works: 'Works', 'dark-side': 'Dark Side of the Mood' },
   },
   slogan: {
     lead: 'An artistic project that gives new life to something you never knew could be «beautiful»',

@@ -495,8 +495,8 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
   }
 
 
-  /* The fixed pills read light-on-dark here, over the night wall; the bar is gilt. */
-  :global(html:has(.llorona) :is(.back-link, .lang-toggle)) {
+  /* The language pill reads light-on-dark here, over the night wall; the bar is gilt. */
+  :global(html:has(.llorona) .lang-toggle) {
     mix-blend-mode: normal;
     background: rgb(20 11 6 / 0.45);
     color: #f1e3d0;

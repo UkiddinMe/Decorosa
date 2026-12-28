@@ -300,8 +300,8 @@ const ribs = Array.from({ length: 15 }, (_, i) => i * 11 - 54).flatMap((x) => [
     stroke-width: 1.9;
   }
 
-  /* The fixed pills: linen lettered in crimson; the bar is a fruit's coral. */
-  :global(html:has(.divano) :is(.back-link, .lang-toggle)) {
+  /* The language pill: linen lettered in crimson; the bar is a fruit's coral. */
+  :global(html:has(.divano) .lang-toggle) {
     mix-blend-mode: normal;
     background: #f1e7d5;
     color: #8e1a1d;

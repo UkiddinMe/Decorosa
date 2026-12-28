@@ -311,9 +311,9 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     translate: calc(var(--pan, 0) * 11%) 0;
   }
 
-  /* The fixed pills sink into white by multiplying — which would sink them out of sight
-     over the black slices — so here they keep their own white. */
-  :global(html:has(.story) :is(.back-link, .lang-toggle)) {
+  /* The language pill sinks into white by multiplying — which would sink it out of sight
+     over the black slices — so here it keeps its own white. */
+  :global(html:has(.story) .lang-toggle) {
     mix-blend-mode: normal;
   }
 

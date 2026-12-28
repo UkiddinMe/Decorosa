@@ -13,6 +13,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
 | Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Site menu | `src/components/SiteMenu.astro`, `src/scripts/menu.ts` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro` |
 
 **Reduced motion:** everything below is skipped when `prefers-reduced-motion` is on
@@ -419,7 +420,7 @@ fixed two-line box (a long label overflows it instead of growing the card), so a
 cards keep the same height and stay aligned as they scale. On click the clicked
 card's media is stamped with `view-transition-name: artifact-hero`; the artifact page's
 hero carries the same name in CSS, so Astro's View Transition morphs the card into the
-page. Coming back (back pill or browser back) from a detail page, the run opens centred on that card instead: `came-from.ts` records the path
+page. Coming back (menu or browser back) from a detail page, the run opens centred on that card instead: `came-from.ts` records the path
 each SPA swap leaves, and `works.ts` matches it against the `href` of the cards marked
 `data-return` (every artifact card; not the
 back-to-showcase card, so arriving from the showcase still starts at the first card).
@@ -631,6 +632,14 @@ the end also goes there: wheel delta past the end fills `--pull` (1400px to fill
 back when let go), ignored for 450ms after the end is reached so the momentum that got
 there doesn't count. On touch screens a finger dragged on past the end fills it instead
 (180px of travel, measured from where the drag reached the end; drains on lift).
+
+## Site menu — `SiteMenu.astro` + `menu.ts`
+
+CSS only: the dialog fades (0.25s) while its panel settles down 0.75rem. `@starting-style`
+plays it on opening, `transition: display/overlay allow-discrete` keeps it on screen while it
+closes; browsers without them just show and hide it. `menu.ts` locks the page's scroll while
+it is open. On hover the phone's starburst turns a little and an entry fills with its brand
+colour (the current section stays filled).
 
 ## Dark-side accordion — `DarkSidePage.astro`
 
