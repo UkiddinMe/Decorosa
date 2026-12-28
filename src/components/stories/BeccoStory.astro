@@ -1,9 +1,9 @@
 ---
-// Metto il becco nelle vostre credenze's detail page: the dresser on plain green among the
-// plants its two toucans live among (naively painted), one photo full-bleed, the words under
-// the pink of the courtyard it was shot in, the other photos and the film full-bleed, edge to edge,
-// a liana over the film's edge and a toucan perched before the last. Eight plants in all,
-// each at its own depth (`jungle`) but that last liana, still where the film starts.
+// Metto il becco nelle vostre credenze's detail page: the dresser and its words in a jungle
+// clearing, among the plants its two toucans live among (naively painted); then the photos
+// and the film full-bleed, edge to edge, plants over two of their seams and a toucan perched
+// before the last. Eight plants in all, each at its own depth (`jungle`) but that last
+// liana, still where the film starts.
 // Sideways, or downwards on portrait screens (the block at the end).
 // Assets: scripts/build-story-assets.py becco -> public/assets/stories/becco/;
 // scripts/build-becco-plants.mjs -> public/assets/stories/becco-plants/.
@@ -26,61 +26,53 @@ const alt = txt.title;
 const photo = (name: string, w: number, h: number) => sized(`/assets/stories/becco/${name}.webp`, w, h);
 const drawn = (name: keyof typeof plants) => sized(`/assets/stories/becco-plants/${name}.webp`, plants[name].w, plants[name].h);
 
-/** the plants by where they stand; `depth` is their speed against the page's (over 1 is nearer; none under
+/** the clearing's plants; `depth` is their speed against the page's (over 1 is nearer; none under
     1: lagging, it would seem to go backwards past the dresser) */
-const jungle = {
-  stage: [
-    { name: 'palm', depth: 1.05 },
-    { name: 'banana', depth: 1.1 },
-    { name: 'calathea', depth: 1.2 },
-    { name: 'liana', depth: 1.2 },
-  ],
-  meadow: [
-    { name: 'monstera', depth: 1.1 },
-    { name: 'fern', depth: 1.2 },
-    { name: 'heliconia', depth: 1.25 },
-  ],
-} as const;
+const jungle = [
+  { name: 'palm', depth: 1.05 },
+  { name: 'banana', depth: 1.1 },
+  { name: 'monstera', depth: 1.1 },
+  { name: 'calathea', depth: 1.2 },
+  { name: 'fern', depth: 1.2 },
+  { name: 'liana', depth: 1.2 },
+] as const;
+const clearing = sized('/assets/stories/becco-plants/clearing.webp', 2400, 1200);
+const clearingTall = sized('/assets/stories/becco-plants/clearing-tall.webp', 900, 2000);
 const looks = (name: keyof typeof plants, depth: number): string => {
   const { w, h, x, y } = plants[name];
-  return `--ratio: ${(w / h).toFixed(4)}; --depth: ${depth}; --root: ${x * 100}% ${y * 100}%`;
+  return `--ratio: ${(w / h).toFixed(4)}; --depth: ${depth}; --root: ${x * 100}% ${y * 100}%; --under: ${(1 - y).toFixed(4)}`;
 };
 ---
 
 <div class="becco">
   <section class="stage">
+    <picture>
+      <source media="(orientation: portrait)" srcset={clearingTall.srcset} sizes="110vw" width="900" height="2000" />
+      <img class="clearing" {...clearing} sizes="max(200svh, 115vw)" alt="" />
+    </picture>
     {
-      jungle.stage.map(({ name, depth }) => (
+      jungle.map(({ name, depth }) => (
         <span class={`plant ${name}`} style={looks(name, depth)} data-pan>
           <img {...drawn(name)} sizes="(orientation: portrait) 90vw, 80svh" alt="" />
-        </span>
-      ))
-    }
-    <div class="hero" data-page-hero>
-      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
-    </div>
-  </section>
-
-  <figure class="shot shot--square">
-    <img {...photo('open', 1440, 1440)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
-  </figure>
-
-  <section class="meadow">
-    <svg class="ground" viewBox="0 0 50 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3C7 1 12 1 19 3S33 5 41 2.6C44 1.7 47 1.3 50 1.2V10H0Z"></path></svg>
-    <i class="sun"></i>
-    {
-      jungle.meadow.map(({ name, depth }) => (
-        <span class={`plant ${name}`} style={looks(name, depth)} data-pan>
-          <img {...drawn(name)} sizes="(orientation: portrait) 70vw, 70svh" alt="" loading="lazy" />
         </span>
       ))
     }
     <div class="words">
       <h1>{txt.title}</h1>
       {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
-      <p>{txt.body}</p>
+      <p class="words__body">{txt.body}</p>
+    </div>
+    <div class="hero" data-page-hero>
+      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
     </div>
   </section>
+
+  <figure class="shot shot--square shot--open">
+    <img {...photo('open', 1440, 1440)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} loading="lazy" />
+    <span class="plant heliconia" style={looks('heliconia', 1.25)} data-pan>
+      <img {...drawn('heliconia')} sizes="(orientation: portrait) 55vw, 70svh" alt="" loading="lazy" />
+    </span>
+  </figure>
 
   <figure class="shot shot--whole">
     <img {...photo('whole', 1800, 1647)} sizes="(orientation: portrait) 100vw, 110svh" alt={alt} loading="lazy" />
@@ -103,9 +95,7 @@ const looks = (name: keyof typeof plants, depth: number): string => {
   .becco {
     --u: 1svh;
     --cream: #f3ead8;
-    --ink: #14211a;
     --green: #2c5f43;
-    --sky: linear-gradient(#e0a4ae, #f7dec8 80%);
 
     position: relative;
     isolation: isolate;
@@ -113,18 +103,9 @@ const looks = (name: keyof typeof plants, depth: number): string => {
     height: 100%;
     overflow-y: clip;
     background: var(--green);
-    color: var(--ink);
-  }
-  .ground {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: calc(var(--u) * 17);
-    fill: var(--green);
+    color: var(--cream);
   }
   .stage,
-  .meadow,
   .shot {
     flex: 0 0 auto;
     position: relative;
@@ -176,13 +157,22 @@ const looks = (name: keyof typeof plants, depth: number): string => {
     }
   }
 
-  /* The dresser, on nothing but the ground's green; its last plant reaches over the next
+  /* The clearing: the dresser, the words beside it; its last plant reaches over the next
      picture */
   .stage {
     z-index: 1;
     /* where the dresser's left side is */
     --start: max(calc(var(--u) * 30), calc(50vw - var(--u) * 40));
-    width: calc((var(--start) + var(--u) * 104) * 0.75);
+    /* how far on from there the clearing runs */
+    --run: calc(var(--u) * 137);
+    width: calc(var(--start) + var(--run));
+  }
+  .clearing {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .hero {
     position: absolute;
@@ -195,25 +185,10 @@ const looks = (name: keyof typeof plants, depth: number): string => {
     view-transition-name: artifact-hero;
   }
 
-  /* The words on the open sky, two plants before them and one after, over the next photo */
-  .meadow {
-    z-index: 1;
-    display: flex;
-    align-items: flex-start;
-    padding: calc(var(--u) * 12) calc(var(--u) * 50) 0 calc(var(--u) * 16);
-    background: var(--sky);
-  }
-  .sun {
-    position: absolute;
-    right: calc(var(--u) * 7);
-    top: calc(var(--u) * 9);
-    width: calc(var(--u) * 17);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #f6c766;
-  }
   .words {
-    position: relative;
+    position: absolute;
+    left: calc(var(--start) + var(--u) * 53);
+    top: calc(var(--u) * 13);
     z-index: 1;
     display: grid;
     gap: var(--space-s);
@@ -231,17 +206,18 @@ const looks = (name: keyof typeof plants, depth: number): string => {
   }
   .words__sub {
     font-size: 1.2em;
-    color: #9c2f20;
+    color: #f5b93c;
   }
   .words p {
     max-width: 36ch;
   }
   /* a phone on its side: the words stay clear of the plants under them */
   @media (orientation: landscape) and (max-height: 500px) {
-    .meadow {
-      padding-top: calc(var(--u) * 8);
+    .stage {
+      --run: calc(var(--u) * 156);
     }
     .words {
+      top: calc(var(--u) * 8);
       gap: var(--space-2xs);
       font-size: 0.85rem;
     }
@@ -264,45 +240,47 @@ const looks = (name: keyof typeof plants, depth: number): string => {
     aspect-ratio: 1;
   }
 
-  /* Where the eight stand */
+  /* Where the eight stand; those of the clearing at `--x` when the page opens, their
+     parallax (from mid-screen) undone */
+  .stage .plant {
+    --at: calc((var(--x) + 50vw * (var(--depth) - 1)) / var(--depth));
+  }
   .palm {
     --tall: calc(var(--u) * 92);
-    /* just left of the dresser when the page opens, its parallax (from mid-screen) undone */
-    --at: calc((var(--start) - var(--u) * 2 + 50vw * (var(--depth) - 1)) / var(--depth));
+    --x: calc(var(--start) - var(--u) * 2);
     z-index: 0;
   }
   .banana {
     --tall: calc(var(--u) * 78);
-    --at: calc(var(--start) + var(--u) * 60);
+    --x: calc(var(--start) + var(--run) + var(--u) * 2);
+    z-index: 0;
+  }
+  .monstera {
+    --tall: calc(var(--u) * 46);
+    --x: calc(var(--start) + var(--u) * 66);
+    --foot: calc(var(--u) * -12);
     z-index: 0;
   }
   .calathea {
     --tall: calc(var(--u) * 42);
-    --at: calc(var(--start) - var(--u) * 12);
+    --x: calc(var(--start) - var(--u) * 12);
+  }
+  .fern {
+    --tall: calc(var(--u) * 34);
+    --x: calc(var(--start) + var(--u) * 95);
+    --foot: calc(var(--u) * -10);
   }
   .liana {
     --tall: calc(var(--u) * 58);
-    /* 8u in when the page opens, its parallax (from mid-screen) undone */
-    --at: calc((var(--u) * 8 + 50vw * (var(--depth) - 1)) / var(--depth));
+    --x: calc(var(--u) * 8);
     --foot: calc(var(--u) * 44);
   }
   .shot--film .liana {
     --at: 0%;
   }
-  .monstera {
-    --tall: calc(var(--u) * 50);
-    --at: 0%;
-    --foot: calc(var(--u) * -10);
-    z-index: 0;
-  }
-  .fern {
-    --tall: calc(var(--u) * 32);
-    --at: calc(var(--u) * 24);
-    --foot: calc(var(--u) * -12);
-  }
   .heliconia {
     --tall: calc(var(--u) * 66);
-    --at: calc(100% + var(--u) * 8);
+    --at: 100%;
   }
 
   /* Perched before the last picture and still on it; its branch runs on out of the page */
@@ -325,7 +303,7 @@ const looks = (name: keyof typeof plants, depth: number): string => {
   }
 
   /* Portrait: the same column downwards, every slice the screen's full width; the words
-     have their plants below them */
+     over the dresser, both on the first screen */
   @media (orientation: portrait) {
     .becco {
       --u: 1vw;
@@ -333,41 +311,36 @@ const looks = (name: keyof typeof plants, depth: number): string => {
       height: auto;
       overflow: clip;
     }
-    .meadow,
     .shot {
+      /* over the feet of the clearing's plants */
+      z-index: 1;
       width: 100%;
       height: auto;
     }
     .stage {
-      /* the photo after it covers the trees' feet */
-      z-index: auto;
-      --wide: min(66vw, 34svh);
       width: 100%;
-      height: calc((92svh + 24vw) * 0.75);
-    }
-    .hero {
-      left: calc(50% - var(--wide) / 2);
-      bottom: 14vw;
-      width: var(--wide);
-    }
-    .meadow {
-      /* the photo after it covers the plants' feet */
-      z-index: 0;
-      padding: 38vw 9vw 50vw;
-    }
-    .meadow .ground {
-      height: 20vw;
-    }
-    .sun {
-      right: 10vw;
-      top: 9vw;
-      width: 22vw;
+      height: auto;
+      padding: 17vw 7vw 20vw;
     }
     .words {
+      position: relative;
+      left: auto;
+      top: auto;
+      gap: 2.5vw;
       width: 100%;
     }
     h1 {
-      font-size: 11.5vw;
+      font-size: 10.5vw;
+    }
+    .words__sub {
+      margin: 0;
+    }
+    .hero {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      width: min(62vw, 25svh);
+      margin: 5vw auto 0;
     }
     .shot > :is(img:not(.toucan), video) {
       width: 100%;
@@ -382,45 +355,54 @@ const looks = (name: keyof typeof plants, depth: number): string => {
     .plant img {
       left: 0;
       top: var(--pad);
-      translate: 0 calc(var(--pan, 0) * (50svh + var(--tall) / 2 + var(--pad)) * (var(--depth) - 1));
+      /* never up so far that its root clears the picture hiding it */
+      --rise: calc(var(--foot) + var(--tall) * var(--under) + 2vw);
+      translate: 0 max(var(--rise), calc(var(--pan, 0) * (50svh + var(--tall) / 2 + var(--pad)) * (var(--depth) - 1)));
     }
     /* `--foot` is measured from the foot of the block each stands in */
+    .stage .plant {
+      --at: var(--x);
+    }
     .palm {
       --tall: 150vw;
-      --at: 6vw;
-      --foot: -28vw;
+      --x: 6vw;
+      --foot: -20vw;
     }
     .banana {
-      --tall: 117vw;
-      --at: 92vw;
-      --foot: -16vw;
+      --tall: 125vw;
+      --x: 94vw;
+      --foot: -12vw;
+    }
+    .monstera {
+      --tall: 46vw;
+      --x: 88vw;
+      --foot: -20vw;
     }
     .calathea {
-      /* (its stems start off the screen's edge) */
-      --tall: 60vw;
-      --at: -3vw;
-      --foot: -26vw;
+      --tall: 50vw;
+      --x: 8vw;
+      --foot: -22vw;
+    }
+    .fern {
+      --tall: 36vw;
+      --x: 48vw;
+      --foot: -16vw;
     }
     .liana {
-      --tall: 72vw;
-      --at: 8vw;
-      --foot: calc(100% - 68vw);
+      --tall: 62vw;
+      --x: 95vw;
+      --foot: calc(100% - 54vw);
     }
+    /* (hung, not rooted) */
+    .liana img {
+      --rise: -100svh;
+    }
+    .shot--open,
     .shot--film {
       overflow: clip;
     }
     .shot--film .liana {
       --at: 8vw;
-    }
-    .monstera {
-      --tall: 54vw;
-      --at: 14vw;
-      --foot: -18vw;
-    }
-    .fern {
-      --tall: 38vw;
-      --at: 54vw;
-      --foot: -16vw;
     }
     .heliconia {
       --tall: 50vw;

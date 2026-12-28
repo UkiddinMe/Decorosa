@@ -139,11 +139,11 @@ src/
                           GiunglaStory: a Mondrian in the boards' paints — black lines
                           (the grids' gaps over a black ground), cells in their primary
                           colours and cream; photos and words are cells
-                          BeccoStory: the dresser on plain green among plants, a liana
-                          over the corner; a photo; the words on a pink sky; two photos with
-                          the film between them, all full-bleed and edge to edge, a second
-                          liana over the film's edge, a drawn toucan perched before the
-                          last. Eight naively painted plants in all, each at its own depth
+                          BeccoStory: the dresser and the words beside it (portrait: over
+                          it) in a jungle clearing painted in greens, six plants before
+                          it, each at its own depth; three photos and the film, full-bleed
+                          and edge to edge, a heliconia and a second liana over two seams,
+                          a drawn toucan perched before the last
                           AttacchiniStory: one photo and the ink drawing, so it zooms —
                           the piece and the words in two identical dots, then
                           the heads (ringed in chalk), the photo whole, then flowers,
@@ -238,7 +238,7 @@ scripts/build-image-assets.py
 scripts/build-story-assets.py
                           One-off: the story pages' assets (see Content model)
 scripts/build-becco-plants.mjs
-                          Draws the Becco page's plants and its toucan, as
+                          Draws the Becco page's plants, toucan and clearing, as
                           procedural SVG, -> assets/stories/becco-plants/ + their
                           smaller copies + data/becco-plants.json; `[name …]` redraws some
 scripts/image_sizes.py    Every picture's smaller copies (`<name>-500/-800/-1200.webp`);
@@ -273,7 +273,7 @@ Every artifact detail page follows **justinesoulie.fr's work pages**
 drawn from that piece's material: the tiger is black-and-white ink with the tiger's
 colours; the Llorona is the rough stone wall it was photographed against; the Drago is
 the night street of its moodboard (`moodboard.jpg`, which closes the page as its last slice); *La giungla dei colori primari* is a Mondrian of its boards' paints;
-*Metto il becco* is a few of the toucans' own plants, naively painted, under the pink of the courtyard it was shot in; *Gli attacchini*
+*Metto il becco* is a clearing among the toucans' own plants, naively painted, on brushed greens; *Gli attacchini*
 is the guinea fowls' dotted plumage, with details of its only photo zoomed in lenses;
 *Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves;
 *Divano* is the pomegranate branch painted on its seat, let loose along the page on raw linen;
