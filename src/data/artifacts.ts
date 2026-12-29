@@ -97,16 +97,15 @@ export const artifacts: Artifact[] = [
     id: 'si-sta-come',
     image: { w: 932, h: 829 },
     world: 'desert',
+    year: 2018,
     i18n: {
       it: {
         title: "Si sta come d'inverno sui tavoli le foglie",
-        subtitle: 'Lorem ipsum',
-        body: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+        body: "Tavolino su commissione con effetto marmorizzato e venature nere, quasi a raffigurare un'elegante foglia sul piano d'appoggio.",
       },
       en: {
         title: "Si sta come d'inverno sui tavoli le foglie",
-        subtitle: 'Lorem ipsum',
-        body: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+        body: 'A small table made to commission, with a marbled effect and black veining, almost as if to depict an elegant leaf on the tabletop.',
       },
     },
   },
