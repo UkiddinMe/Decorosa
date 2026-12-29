@@ -9,9 +9,10 @@
 // into view and drifting at its own depth (`--pan`, artifact.ts). A red running stitch is
 // sewn from the needle's tip through every work, down the page, as it
 // is scrolled; a needle leads it (scripts/ricami.ts). Captions: `chapters`, in order, by title
-// only (an untitled work has none). The backpack is a cut-out: its shadow follows its outline.
+// only (the untitled work has none, but a quote on its outer side: RicamiQuote). The backpack is a cut-out: its shadow follows its outline.
 // Assets: scripts/build-story-assets.py ricami -> public/assets/stories/ricami/.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
+import RicamiQuote from './RicamiQuote.astro';
 import { sized } from '../../data/images';
 import { withBase } from '../../data/routes';
 import type { Artifact } from '../../data/artifacts';
@@ -28,14 +29,16 @@ type Size = 'xl' | 'l' | 'm' | 's';
 /**
  * The works in page order: photo, its pixel size, how much it matters, and where it sits on
  * a landscape page — left edge (`x`), top (`y`) and width (`w`), in units of a 100-unit-wide
- * page (`--u`); the portrait layout is worked out from these below. `cut`: a cut-out.
+ * page (`--u`); the portrait layout is worked out from these below, unless given (`m`).
+ * `cut`: a cut-out.
  */
-const WORKS: { name: string; px: [number, number]; size: Size; x: number; y: number; w: number; cut?: boolean }[] = [
+const WORKS: { name: string; px: [number, number]; size: Size; x: number; y: number; w: number; m?: { x: number; w: number }; cut?: boolean }[] = [
   { name: 'monkey', px: [1332, 1800], size: 'xl', x: 5, y: 4, w: 44 },
   { name: 'corva', px: [886, 886], size: 'l', x: 60, y: 16, w: 30 },
   { name: 'mangroves', px: [1200, 1145], size: 'l', x: 61, y: 64, w: 31 },
   { name: 'gorilla', px: [1396, 1800], size: 'xl', x: 8, y: 82, w: 42 },
-  { name: 'fish', px: [1125, 1420], size: 'm', x: 64, y: 116, w: 24 },
+  // (set in from the edge, to leave the quote its room)
+  { name: 'fish', px: [1125, 1420], size: 'm', x: 60, y: 116, w: 24, m: { x: 4, w: 56 } },
   { name: 'leopard', px: [1800, 1129], size: 'xl', x: 13, y: 158, w: 74 },
   { name: 'backpack', px: [1016, 1144], size: 's', x: 5, y: 216, w: 23, cut: true },
   { name: 'tarot', px: [677, 1038], size: 's', x: 75, y: 224, w: 18 },
@@ -55,9 +58,9 @@ const GAP = 20;
 let bottom = 8;
 let prev: { y: number; h: number; w: number; left: boolean } | null = null;
 const portrait = WORKS.map((p) => {
-  const w = PORTRAIT_W[p.size];
+  const w = p.m?.w ?? PORTRAIT_W[p.size];
   const left = p.x + p.w / 2 < 50;
-  const x = p.size === 'xl' ? (left ? 0 : 100 - w) : left ? MARGIN : 100 - MARGIN - w;
+  const x = p.m ? p.m.x : p.size === 'xl' ? (left ? 0 : 100 - w) : left ? MARGIN : 100 - MARGIN - w;
   const h = tall(w, p.px);
   const beside = prev && prev.left !== left && prev.w + w <= 100 - 2 * MARGIN;
   const y = beside && prev ? prev.y + prev.h * 0.55 : bottom + GAP;
@@ -75,6 +78,7 @@ const works = WORKS.map((p, i) => ({
   img: sized(`${dir}/${p.name}.webp`, p.px[0], p.px[1]),
   sizes: `(orientation: portrait) ${portrait[i].w}vw, min(${p.w}vw, ${+(p.w * 1.75).toFixed(1)}svh)`,
   title: txt.chapters?.[i]?.title,
+  quote: txt.chapters?.[i]?.body,
 }));
 
 /** the title fills its column, whatever its length (Futura capitals ≈ 0.64em each) */
@@ -149,6 +153,11 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
               decoding="async"
             />
             {p.title && <figcaption class="w__cap">{p.title}</figcaption>}
+            {p.quote && (
+              <div class="w__quote">
+                <RicamiQuote text={p.quote} lang={lang} />
+              </div>
+            )}
           </figure>
         </li>
       ))
@@ -367,6 +376,15 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     text-align: right;
   }
 
+  /* the quote, between the work and the page's edge, level with its middle */
+  .w__quote {
+    position: absolute;
+    left: calc(100% + var(--u) * 1.5);
+    top: 50%;
+    width: calc(var(--u) * 13);
+    translate: 0 -50%;
+  }
+
   /* ---------- the page's own parts, over the threads ---------- */
   :global(html:has(.ricami) .lang-toggle) {
     mix-blend-mode: normal;
@@ -420,6 +438,10 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     }
     .w__in {
       translate: calc(var(--side) * var(--enter) * var(--u) * 30) calc(var(--pan, 0) * var(--drift) * var(--u) * 0.6);
+    }
+    .w__quote {
+      left: calc(100% + var(--u) * 3);
+      width: calc(var(--u) * 34);
     }
     .w .w__cap {
       text-align: left;

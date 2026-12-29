@@ -622,7 +622,10 @@ from the opening needle's tip through every work's centre (under them) and off t
 rebuilt on resize, drawn four times (three wide faint strokes are its shadow, cheaper than a blur
 this tall); a mask's single dash, as long as the path, shows it down to 62% of the screen, and a
 small needle, turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
-place, the photo still at its middle) and the stitch is shown whole, needle-less.
+place, the photo still at its middle) and the stitch is shown whole, needle-less. The quote's water
+letters (`RicamiQuote`) are plain paths, each bobbing and leaning by a CSS transform a beat after
+the one before (`ripple`), so a slow wave runs through the words; skipped off screen
+(`content-visibility`), still under reduced motion.
 
 DivanoStory: its branch is still; only the photo fruits drift inside their mask, on `--pan`.
 

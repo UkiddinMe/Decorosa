@@ -184,7 +184,9 @@ src/
                           sewn from the needle through them all as it is scrolled
                           (ricami.ts). Each work has rounded corners and a gentle
                           shadow, the backpack's (a cut-out, `cut`) off its outline;
-                          titles from `chapters`, none under an untitled work (''). On
+                          titles from `chapters`, none under the untitled work (''), which
+                          has a quote (its `body`) between it and the page's edge, in
+                          drawn water letters (RicamiQuote, ricami-quote.json). On
                           portrait one column, the biggest off the screen's edge, the
                           small ones beside the one before where they fit
                           DivanoStory (+ DivanoBranch, divano-fruit.ts): the sofa in its own
@@ -277,6 +279,8 @@ scripts/build-image-assets.py
                           paints out what isn't the piece, e.g. Drago's roses)
 scripts/build-story-assets.py
                           One-off: the story pages' assets (see Content model)
+scripts/build-ricami-quote.py  The Ricami quote's liquid letters, traced to ricami-quote.json;
+                          its words must match artifacts.ts
 scripts/build-becco-plants.mjs
                           Draws the Becco page's plants, toucan and clearing, as
                           procedural SVG, -> assets/stories/becco-plants/ + their
