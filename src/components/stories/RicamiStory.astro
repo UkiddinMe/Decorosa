@@ -1,10 +1,10 @@
 ---
 // Ricami's page: a collection, so it runs downwards on every screen (`collection` in
 // artifacts.ts) and reads as a gallery rather than one work's story. Its ground is the
-// artist's own photo of her leftover threads, whole and just as it is (the words carry a tight
-// dark outline to be read on it): it stays with the screen and travels slowly under the page, its top at the page's
-// top and its foot at the foot. The artist's spool and needle open it (the live piece, its
-// thread swaying) beside the title. Then the works, laid out on both sides of the page at
+// artist's own photo of her leftover threads, whole and just as it is (the works' titles carry a
+// tight dark outline to be read on it): it stays with the screen and travels slowly under the
+// page, its top at the page's top and its foot at the foot. The artist's spool and needle open
+// it (the live piece, its thread swaying) beside the title, on a cream cloth sewn down. Then the works, laid out on both sides of the page at
 // four sizes — the importance each is given — each coming in from its own side as it rises
 // into view and drifting at its own depth (`--pan`, artifact.ts). A red running stitch is
 // sewn from the needle's tip through every work, down the page, as it
@@ -91,7 +91,7 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
 <div
   class="ricami"
   data-ricami
-  style={`--h:${landscapeH.toFixed(1)};--mh:${portraitH.toFixed(1)};--title:${fit(50, 15)};--m-title:${fit(86, 24)}`}
+  style={`--h:${landscapeH.toFixed(1)};--mh:${portraitH.toFixed(1)};--title:${fit(40, 12)};--m-title:${fit(74, 21)}`}
 >
   <!-- the threads, behind the whole page -->
   <div class="ground" data-pan aria-hidden="true">
@@ -100,6 +100,19 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
       <img src={withBase(`${dir}/heap.webp`)} srcset={heap('', 1920, 2560)} sizes="max(100vw, 98svh)" width="1920" height="2560" alt="" fetchpriority="high" decoding="sync" />
     </picture>
   </div>
+
+  <header class="intro">
+    <div class="intro__cloth">
+      <svg class="intro__hem" aria-hidden="true"><rect width="100%" height="100%" /></svg>
+      <div class="intro__piece" data-page-hero>
+        {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+      </div>
+      <div class="intro__words">
+        <h1 class="intro__title">{txt.title}</h1>
+        <p class="intro__body">{txt.body}</p>
+      </div>
+    </div>
+  </header>
 
   <!-- the running stitch (scripts/ricami.ts draws its path through every work) -->
   <svg class="stitch" data-stitch aria-hidden="true">
@@ -112,16 +125,6 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
       <ellipse cx="0.5" cy="0" rx="3.6" ry="1.3" />
     </g>
   </svg>
-
-  <header class="intro">
-    <div class="intro__piece" data-page-hero>
-      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
-    </div>
-    <div class="intro__words">
-      <h1 class="intro__title">{txt.title}</h1>
-      <p class="intro__body">{txt.body}</p>
-    </div>
-  </header>
 
   <ol class="works">
     {
@@ -173,27 +176,12 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
 
     position: relative;
     width: 100%;
-    color: var(--cream);
-    /* what makes the words readable wherever the threads pass under them: an outline drawn
-       tight round the letters (`--rim` thick), and a little shade just outside it */
-    --rim: clamp(2.4px, 0.2vw, 3px);
-    --rim-d: calc(var(--rim) * 0.707);
+    /* the dark that outlines what lies straight on the threads */
     --rim-ink: #1a1014;
     /* clip, not hidden: hidden makes this a scroll container of its own inside the page's
        scroller, which can catch a trackpad gesture without being able to scroll. Where clip
        isn't supported the page's scroller cuts the works' slide-in sideways, and .stitch its foot */
     overflow: clip;
-  }
-
-  .intro__title,
-  .intro__body,
-  .w__cap {
-    text-shadow:
-      var(--rim) 0 var(--rim-ink), calc(var(--rim) * -1) 0 var(--rim-ink),
-      0 var(--rim) var(--rim-ink), 0 calc(var(--rim) * -1) var(--rim-ink),
-      var(--rim-d) var(--rim-d) var(--rim-ink), calc(var(--rim-d) * -1) var(--rim-d) var(--rim-ink),
-      var(--rim-d) calc(var(--rim-d) * -1) var(--rim-ink), calc(var(--rim-d) * -1) calc(var(--rim-d) * -1) var(--rim-ink),
-      0 0 calc(var(--rim) * 2) var(--rim-ink), 0 1px calc(var(--rim) * 3) rgb(26 16 20 / 0.6);
   }
 
   /* ---------- the threads, behind everything ---------- */
@@ -219,7 +207,7 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     will-change: translate;
   }
 
-  /* ---------- the stitch, under the works ---------- */
+  /* ---------- the stitch, on the opening's cloth, under the works ---------- */
   .stitch {
     position: absolute;
     inset: 0;
@@ -253,27 +241,53 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     fill: var(--rim-ink);
   }
 
-  /* ---------- the opening: the spool beside the title ---------- */
+  /* ---------- the opening: the spool beside the title, on a cream cloth sewn down ---------- */
   .intro {
     position: relative;
-    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: max(11svh, 4.5rem) 0 8svh;
+  }
+  .intro__cloth {
+    /* the cloth's edge, its stitch halfway across */
+    --hem: calc(var(--u) * 1.3);
+    --corner: clamp(6px, 0.7vw, 12px);
+    position: relative;
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    gap: calc(var(--u) * 6);
-    max-width: calc(var(--u) * 100);
-    min-height: 100svh;
-    margin: 0 auto;
-    padding: 10svh calc(var(--u) * 10) 6svh calc(var(--u) * 8);
+    gap: calc(var(--u) * 5);
+    width: calc(var(--u) * 72);
+    padding: 6svh calc(var(--u) * 7) 6svh calc(var(--u) * 6);
+    background: #f8f3e7;
+    border-radius: var(--corner);
+    box-shadow: 0 1px 2px rgb(20 8 4 / 0.5), 0 0.5rem 1rem rgb(20 8 4 / 0.4), 0 1.4rem 3rem rgb(20 8 4 / 0.45);
+    color: #1c1815;
+  }
+  .intro__hem {
+    position: absolute;
+    inset: calc(var(--hem) / 2);
+    width: calc(100% - var(--hem));
+    height: calc(100% - var(--hem));
+    max-width: none;
+    overflow: visible;
+    fill: none;
+    stroke: #e8452c;
+    stroke-width: clamp(1.5px, calc(var(--u) * 0.16), 3px);
+    stroke-linecap: round;
+    stroke-dasharray: clamp(7px, calc(var(--u) * 0.75), 14px) clamp(5px, calc(var(--u) * 0.5), 9px);
+    pointer-events: none;
+  }
+  .intro__hem rect {
+    rx: calc(var(--corner) * 0.6);
   }
   .intro__piece {
     grid-column: 2;
     grid-row: 1;
-    height: 78svh;
+    height: 64svh;
     aspect-ratio: 303 / 850;
     display: flex;
-    /* a hair of light round it, or its black needle is lost on the threads; then its shadow */
-    filter: drop-shadow(0 0 1px var(--cream)) drop-shadow(0 0 1px var(--cream)) drop-shadow(0 1.6svh 2.4svh rgb(0 0 0 / 0.45));
     /* the run's card stamps the same name on itself on click, so it morphs into this */
     view-transition-name: artifact-hero;
   }
@@ -285,7 +299,6 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     gap: calc(var(--u) * 1.6);
   }
   .intro__title {
-    --rim: max(3px, calc(var(--u) * 0.32));
     margin: 0;
     font-family: var(--font-futura);
     font-size: calc(var(--u) * var(--title));
@@ -296,8 +309,7 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
   .intro__body {
     max-width: 40ch;
     margin: 0;
-    font-size: calc(var(--step-0) * 1.2);
-    font-weight: 600;
+    font-size: var(--step-0);
     line-height: 1.6;
   }
 
@@ -380,6 +392,17 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     line-height: 1.35;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    color: var(--cream);
+    /* what makes it readable wherever the threads pass under it: an outline drawn tight round
+       the letters (`--rim` thick), and a little shade just outside it */
+    --rim: clamp(2.4px, 0.2vw, 3px);
+    --rim-d: calc(var(--rim) * 0.707);
+    text-shadow:
+      var(--rim) 0 var(--rim-ink), calc(var(--rim) * -1) 0 var(--rim-ink),
+      0 var(--rim) var(--rim-ink), 0 calc(var(--rim) * -1) var(--rim-ink),
+      var(--rim-d) var(--rim-d) var(--rim-ink), calc(var(--rim-d) * -1) var(--rim-d) var(--rim-ink),
+      var(--rim-d) calc(var(--rim-d) * -1) var(--rim-ink), calc(var(--rim-d) * -1) calc(var(--rim-d) * -1) var(--rim-ink),
+      0 0 calc(var(--rim) * 2) var(--rim-ink), 0 1px calc(var(--rim) * 3) rgb(26 16 20 / 0.6);
   }
   .w--right .w__cap {
     text-align: right;
@@ -413,12 +436,19 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     .ground img {
       --tall: 130svh;
     }
-    /* the words, then the spool under them on the right, its needle pointing on down */
+    /* the words, then the spool under them on the right */
     .intro {
+      padding: 5.5rem 0 4svh;
+    }
+    .intro__cloth {
+      --hem: 3.2vw;
       grid-template-columns: 1fr;
-      align-content: space-between;
-      gap: 4svh;
-      padding: 15svh 6vw 2svh;
+      gap: 3svh;
+      width: 92vw;
+      padding: 9vw 8vw;
+    }
+    .intro__words {
+      gap: 3.5vw;
     }
     .intro__title {
       font-size: calc(var(--u) * var(--m-title));
@@ -427,11 +457,11 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
       grid-column: 1;
       grid-row: 2;
       justify-self: end;
-      height: min(52svh, 90vw);
-      margin-right: 8vw;
+      height: min(32svh, 80vw);
+      margin-right: 4vw;
     }
     .intro__body {
-      font-size: calc(var(--step-0) * 1.06);
+      font-size: var(--step--1);
     }
     .w__cap {
       font-size: var(--step-0);

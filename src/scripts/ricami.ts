@@ -79,6 +79,8 @@ export function ricamiStitch(viewport: HTMLElement): () => void {
     const last = Math.min(dash, len - whole * (dash + gap));
     const dashes = `${`${dash} ${gap} `.repeat(whole)}${last.toFixed(1)} ${total}`;
     for (const line of lines) line.style.strokeDasharray = dashes;
+    // (nothing sewn yet: its round ends would still leave a dot on the needle's tip)
+    svg.style.visibility = len > 2 ? '' : 'hidden';
     const p = path.getPointAtLength(len);
     const q = path.getPointAtLength(Math.min(total, len + 4));
     const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
