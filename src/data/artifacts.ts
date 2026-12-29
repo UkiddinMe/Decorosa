@@ -79,16 +79,17 @@ export const artifacts: Artifact[] = [
     id: 'attacchini',
     image: { w: 597, h: 1043 },
     world: 'disco',
+    year: 2018,
     i18n: {
       it: {
         title: 'Gli attacchini',
         subtitle: 'The dark side of the mood',
-        body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.',
+        body: 'Tipico pannello in legno utilizzato negli ingressi di ogni casa degli anni sessanta che si rispetti. La funzione è quella di accogliere e far appendere i cappotti agli ospiti. Sotto i tre appendini ho rappresentato tre tacchini, ed è venuto da sé chiamare l\'opera "gli attacchini".',
       },
       en: {
         title: 'Attacchini',
         subtitle: 'The dark side of the mood',
-        body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.',
+        body: 'A typical wooden panel, used in the entrance hall of every self-respecting home of the 1960s. Its purpose is to welcome guests and let them hang up their coats. Under the three hooks I depicted three turkeys, and calling the work "gli attacchini" came naturally.',
       },
     },
   },

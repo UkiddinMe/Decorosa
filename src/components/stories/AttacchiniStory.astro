@@ -6,6 +6,7 @@
 // The ground is the guinea fowls' own plumage: black, dotted in chalk and powder blue.
 // Assets: scripts/build-story-assets.py attacchini -> public/assets/stories/attacchini/.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
+import YearMade from '../works/YearMade.astro';
 import { sized } from '../../data/images';
 import type { Artifact } from '../../data/artifacts';
 
@@ -42,6 +43,7 @@ const heads = [
       <h1 class="words__title">{txt.title}</h1>
       {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
       <p class="words__body">{txt.body}</p>
+      <YearMade year={artifact.year} lang={lang} />
     </div>
   </section>
 
@@ -186,6 +188,25 @@ const heads = [
     line-height: 1.6;
   }
 
+  /* a phone on its side: the words smaller, to fit their dot */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .words {
+      gap: 0.4rem;
+      padding: 0 9%;
+    }
+    .words__title {
+      font-size: 1.6rem;
+    }
+    .words__sub {
+      font-size: 0.75rem;
+    }
+    .words__body {
+      max-width: 42ch;
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
+  }
+
   /* Lenses: round crops of the photo, ringed in chalk like the painted outlines, closing in
      on their detail as they reach the middle of the screen (and staying there after) */
   .lens {
@@ -288,8 +309,13 @@ const heads = [
       width: 88vw;
       top: 50%;
     }
+    /* the words' dot is bigger, running off both sides, to hold the whole text */
     .text {
-      height: 88vw;
+      height: 124vw;
+    }
+    .words {
+      width: 124vw;
+      padding: 0 23vw;
     }
     .heads {
       height: 182vw;

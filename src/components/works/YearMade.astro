@@ -31,4 +31,9 @@ const { year, lang } = Astro.props;
     text-transform: uppercase;
     color: var(--year-ink, inherit);
   }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .year {
+      font-size: 0.7rem;
+    }
+  }
 </style>
