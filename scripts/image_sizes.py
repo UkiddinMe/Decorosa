@@ -19,9 +19,10 @@ from PIL import Image
 PUB = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'assets'))
 SIZES = (500, 800, 1200)
 SIZED = re.compile(r'-(?:' + '|'.join(map(str, SIZES)) + r')\.webp$')
-# in a story's folder, not photos: the tiled walls and floor, the stripes background and
+# in a story's folder, not photos: the tiled walls and floor, the stripes and threads backgrounds and
 # the videos' posters
-STORY_SKIP = {'wall', 'floor', 'stripes', 'teaser', 'demo', 'rolltop', 'rolltop-front', 'turn', 'door', 'drawers'}
+STORY_SKIP = {'wall', 'floor', 'stripes', 'teaser', 'demo', 'rolltop', 'rolltop-front', 'turn', 'door', 'drawers',
+              'threads', 'threads-tall'}
 
 
 def rel(pattern: str) -> list[str]:

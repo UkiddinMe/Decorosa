@@ -206,12 +206,15 @@ def srgb(path):
 
 
 def timeline():
-    """Whole pictures, 1600px at most on the long side: the panel shows them uncropped,
-    and the card frames its own part of them (`focus` in bio.ts)."""
+    """Whole pictures, 1600px at most on the long side: the panel and the card both show
+    them uncropped. Their sizes are in bio.ts."""
     for name, slug in TIMELINE.items():
         img = srgb(os.path.join(DATA, 'I AM', 'I AM', name))
         if slug == 'portogallo-5':
             img = img.crop((0, 4, *img.size))  # a black line runs along this shot's top edge
+        if slug == 'ritorno-sassuolo':
+            # from under the painted window's first row and a half of panes to just below it
+            img = img.crop((0, 121, img.width, 926))
         save(resize(img, round(img.width * min(1, 1600 / max(img.size)))), f'bio/{slug}', quality=86)
 
     older = os.path.join(DATA, 'I AM', 'I AM', 'file per timeline')
@@ -222,9 +225,8 @@ def timeline():
         src = Image.open(os.path.join(older, f'{page} fumetto.JPG')).convert('RGB')
         save(src, f'bio/fumetto-{page}', quality=86)
 
-    # The workshop sign (2022): a wide piece in a tall shot. The timeline cards are near-square
-    # and cover-cropped, so frame a square on the sign — hand-measured on this photo, wall
-    # above and floor below — instead of letting CSS cut the lettering off.
+    # The workshop sign (2022): a wide piece in a tall shot, so frame a square on the sign —
+    # hand-measured on this photo, wall above and floor below.
     entrata = Image.open(os.path.join(older, 'entrata.jpeg')).convert('RGB')
     save(resize(entrata.crop((250, 905, 2700, 3355)), 1200), 'bio/entrata', quality=86)
 

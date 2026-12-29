@@ -12,7 +12,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Showcase spiral | `src/scripts/showcase.ts`, `showcase/Scene.astro`, `PanelCard.astro`, `Ladder3D.astro` |
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
-| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Site menu | `src/components/SiteMenu.astro`, `src/scripts/menu.ts` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro`, `src/components/MailForm.astro` |
 
@@ -369,28 +369,33 @@ for good; no pill. On phones it stands above the next panel, which peeks in at t
 The `once` flag is in-memory only; a full reload starts over.
 
 **Bio timeline** (`bio.ts`, `BioPage.astro`). A ruler of spray-can strokes, one group per
-event with the event's own (taller, tinted) stroke dead centre of its slot; the track's
+event with the event's own (taller) stroke dead centre of its slot; the track's
 lead-out is `50vw − (last slot)/2` so the scroll ends with the last event dead centre,
 while the lead-in is half of the same figure (`25vw − (first slot)/4`) — the page opens
 with the first event left of centre so the following events peek in from the right and
-signal the scroll direction. A seeded RNG in the frontmatter lays every event out — slot width (years sit at
-uneven distances, tick count follows so density stays even), near-square photo size and
-aspect ratio, and the per-tick jitter (height, tilt, opacity) — so the irregularity is
+signal the scroll direction. The page uses black, white and greys only, apart from the
+pictures (the focus ring too: `--accent` is black there). Each card shows its picture whole,
+in the picture's own proportions, and all cards have about the same area (`--side`², the
+width being `--side × √(w/h)`), so standing and lying ones balance. A slot is its card at
+full swell (×1.19) plus some empty ruler (`--air`), so neighbours never touch. A seeded RNG
+in the frontmatter gives the irregularity — the air (years sit at uneven distances, tick
+count follows so density stays even), a few percent of card size, and the per-tick jitter
+(height, tilt) — so the irregularity is
 identical on server and client and stable across builds. The spray look is one SVG filter
 (`#spray`) applied to each ruler group: a slow displacement bends the strokes off-straight,
 a blur is the overspray, a fast displacement the paint dust, and an alpha ramp gives back
 the body the blur cost. `--near` swells each photo
 as it crosses the middle. The photo is always on show; its label (title + description) is
 a dark tab tucked behind it (`z-index: -2` in the card's stacking context, under the
-comic's plates) that slides out of its right edge, bottom-aligned, a tint stripe on the
-shared edge; under 40rem it rises above the card instead. `--hover` drives it (plus a
+comic's plates) that slides out of its right edge, bottom-aligned; under 40rem it rises
+above the card instead (on short phones the ruler stands lower, to make room). `--hover` drives it (plus a
 little extra swell): set by `:hover` only under `(hover: hover)` — a tap would stick it
 on — and by `:focus-visible`. On touch (`hover: none`) `markCentreEvent` in `bio.ts` puts
 `data-active` on the event nearest the centre (within 35% of the viewport width, a 24px
 handover margin so a scroll stopping between two events never flickers), which sets
 `--hover` too; it runs even under reduced motion, since the label is content. The label
 is `pointer-events: none` and its slot is lifted (`z-index`) while it shows. A
-multi-page event (the comic) shows as a pile: two tinted plates behind the top page,
+multi-page event (the comic) shows as a pile: two grey plates behind the top page,
 fanned a little further apart on hover. An event with `popOut` (Portugal) also pops its
 other photos out on hover or keyboard focus, on desktops only (`(hover: hover)` and 60rem):
 `.bio-pop`, a sibling behind the card, holds them in a column as tall as the viewport allows
@@ -399,8 +404,8 @@ place one after the other, last out first back in. It stands left of the card, o
 label when `pickPopSide` in `bio.ts` finds no room there (`data-flip`). It is
 `pointer-events: none` like the label, and simply appears under reduced motion. A card with media is a button that opens that
 event's `<dialog>` as a panel over nearly the whole viewport (96vw × 94svh): close row,
-artwork row, caption. A card whose media is a video has no still to show, so it keeps its
-tint under a play mark. The panel's layout hangs off `.bio-zoom[open]`, never the dialog
+artwork row, caption. A card whose media is a video has no still to show, so it is a
+grey square under a play mark. The panel's layout hangs off `.bio-zoom[open]`, never the dialog
 itself — a plain `display: grid` there outranks the UA's `dialog:not([open])` rule and
 leaves every panel sitting open on the page. The artwork row is a flex row taking every pixel left over — each
 page whole and as tall as the panel allows, the set scrolling sideways (`justify-content:
@@ -607,14 +612,13 @@ keeps it. The drawn dial is slanted, so each hand's angle and length go through 
 homography fitted to the numerals. Hidden until first set; stopped while the tab is hidden and
 on `astro:before-swap`, set again on `visibilitychange` and `astro:after-swap`.
 
-RicamiStory's moves: each work (`[data-pan]`) slides in from its side, tilted and faint,
+RicamiStory's moves, CSS only, on `--pan`: each work (`[data-pan]`) slides in from its side, tilted,
 until a fifth of the way up the screen (`--enter`, from `--pan`), and drifts along the axis
 by `--pan` × its size's `--drift` — the big ones ahead of the scroll, the small behind it
-(×0.6 on portrait); behind them one great hollow embroidery hoop (`.hoop`, sticky) goes down the page slower than the scroll: `ricami.ts` writes `--hoop`, 0 (just under the screen) once the first work is well in, 1 (just over it) at the works' foot; under reduced motion it lies still behind the first works. The running stitch (`ricami.ts`): one Catmull-Rom path from the opening needle's tip through
-every work's centre (under them) and off the page's foot, rebuilt on resize; a mask's
-single dash, as long as the path, shows it down to 62% of the screen, and a small needle,
-turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
-place) and the stitch is shown whole, needle-less.
+(×0.6 on portrait). Behind them the photo of the threads (`.ground img`, fixed, taller than the
+screen) travels slowly up by the `--pan` of `.ground`, a box as tall as the story: its top shows
+at the opening, its foot by the next work. Under reduced motion `--pan` is never written: all in
+place, the photo still at its middle.
 
 DivanoStory: its branch is still; only the photo fruits drift inside their mask, on `--pan`.
 

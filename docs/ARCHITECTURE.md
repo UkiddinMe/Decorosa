@@ -174,16 +174,16 @@ src/
                           words on the white wall, the one photo framed; leaves blow
                           across it all (leaves.ts)
                           RicamiStory: a collection, so a gallery running downwards on
-                          every screen: plain deep navy, the live spool beside the title,
-                          then the embroideries on both sides at four sizes (their
-                          importance), sliding in from their side and drifting at their
-                          own depth; a red running stitch sewn from the needle through
-                          them all as it is scrolled (ricami.ts). Each work has rounded
-                          corners and a soft star-like glow (`--round`, `--glow`), the
-                          backpack (a cut-out, `cut`) only the glow; titles from
-                          `chapters`, none under an untitled work ('');
-                          one great outlined embroidery hoop follows the screen behind them. On portrait one column,
-                          the small ones beside the one before where they fit
+                          every screen: behind it all, the next work too, the artist's photo of
+                          her leftover threads (`.ground`: fixed, travelling slowly by
+                          `--pan`; a middle strip of it on portrait); on it cream cloths
+                          with a running stitch in the threads' colours (`.cloth`, `.sewn`):
+                          one with the live spool beside the title, then the embroideries
+                          on both sides at four sizes (their importance), sliding in from
+                          their side and drifting at their own depth. The backpack (a
+                          cut-out, `cut`) lies on the threads itself, its title on a tag;
+                          titles from `chapters`, none under an untitled work (''). On
+                          portrait one column, the small ones beside the one before where they fit
                           DivanoStory (+ DivanoBranch, divano-fruit.ts): the sofa in its own
                           room (sage wall, brick tiles), then the seat's raw linen, along
                           which its painted pomegranate branch carries on (still, no motion;
@@ -221,7 +221,6 @@ src/
     showcase-return.ts    Hidden start pose of the showcase's return glide (BaseLayout)
     bio.ts  works.ts  artifact.ts    One controller per horizontal section
     drago.ts              The Drago page's dragon body (canvas), lantern swing, Susan spin
-    ricami.ts             The Ricami page's running stitch and the needle leading it
     vestiti.ts            The Vestiti page's swinging line, its sewn seams, photo swaps on tap
     pieces.ts             The pieces' `.is-live` switch (hover, or a touch cycle)
                           + scripted moves: eyes, drawn veins
@@ -315,7 +314,7 @@ is the guinea fowls' dotted plumage, with details of its only photo zoomed in le
 *Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves;
 *Divano* is the pomegranate branch painted on its seat, let loose along the page on raw linen;
 *Ricami* (a collection: its page runs downwards on every screen, to set the collections
-apart from the single works) is a plain navy gallery sewn through by one red thread;
+apart from the single works) lies on the artist's own heap of leftover threads, each work on a sewn cloth;
 *Supportiamo* is the artist's white ink room, cabinet and sofa facing across the carpet;
 *Vestiti* (a collection, but sideways on landscape) is a black clothes line on white, its garments' photos pegged on it;
 *Le jeu de vivre* is the drawer's bottom corner, flat: yellow, chequers and the snake along them.
@@ -354,18 +353,18 @@ the patch behind it) in the script, re-run it, add the nodes here, and — for a
 of move — a `m-<name>` rule + keyframes in `ArtifactPiece.astro`.
 
 **`src/data/bio.ts`** — the "I AM" timeline: `id` (also the asset name), the `year` label,
-a placeholder `tint`, optional `media` and IT/EN title + optional description, plus an
+optional `media` and IT/EN title + optional description, plus an
 optional per-locale `year` override (the last slot reads OGGI / TODAY). One ruler tick +
 year + card per entry; years may repeat (two 2016 slots, three 2018 ones) since order, not
 the number, drives the layout. The 15 entries carry the artist's own copy. Any card
 that has media opens a full-screen panel on the whole set (the comic is five pages); an
 `.mp4`/`.webm` src plays as a video there. The card's face is the first media item when
-that is an image, otherwise the card keeps its tint and wears a play mark. `focus` is the
-part of a photo the near-square card is cropped around; `popOut` makes the photos after the
+that is an image, otherwise the card is a grey square with a play mark. Its `w`/`h`
+give the card its proportions: photos are never cropped. `popOut` makes the photos after the
 cover pop out into a column on desktop hover (Portugal, see ANIMATIONS.md). No `media` key at
-all and the card is a plain tint that does not open anything, which is 1997 (`scuola`). The
+all and the card is a plain grey square that does not open anything, which is 1997 (`scuola`). The
 photos come from `I AM/I AM/`: `build-image-assets.py bio` remakes just them, upright, in sRGB
-and without metadata (the originals carry GPS positions).
+and without metadata (the originals carry GPS positions), and crops the 2016 Sassuolo one.
 
 The showcase panels and all timeline events but one carry real artwork. Every artifact does too:
 the first (`tigre-contro-tigre`) is the tiger chest, the rest a cut-out each — card and hero
@@ -382,7 +381,7 @@ between the two frames) and both are then cut down the same hand-measured column
 two strips the page scales, `my-mouth.webp` (open) and `my-mouth-shut.webp`. The script
 prints where that column sits, for `mouth.box` in `panels.ts`. The timeline photos are the
 plain end of it: the comic pages pass through at their scan size, the workshop sign is
-cropped square on the sign (the cards are near-square and cover-cropped). Then: an
+cropped square on the sign. Then: an
 ink-density alpha for the DSOTM shape (and its twitch strip: the 8 flips/rotations, each
 warped so the convergence point `HUB` stays put),
 hand-framed crops for the two photos ("I AM", and the works page's back-to-showcase
@@ -449,7 +448,9 @@ photo's, its joints as square to them as the photo's last (eased back by `JOINT_
 `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti|jeu`.
 For Ricami (`MY/12. Ricami/ricami/…`): 8 of the photos (no work twice) to webp, named for the page, a
 few cropped to the piece (`RICAMI_CROPS`), and the backpack (`Backpack.jpeg`) cut out by the
-matting model at twice its size, its rim repainted like the Llorona's (`lift`).
+matting model at twice its size, its rim repainted like the Llorona's (`lift`); and the page's
+ground, `sfondo ricami.HEIC` (needs `pillow_heif`), to sRGB, softened and quietened: `threads`, whole, for
+landscape, and `threads-tall`, its middle strip, for portrait (no smaller copies: `STORY_SKIP`).
 For Supportiamo (`MY/10. Supportiamo/…`): the two pictures of the drawn room, mirrored (so
 the cabinet comes first, the sofa after it), joined and taken apart into cut-outs, the flat
 wall and floor flooded away: carpet, sofa, and the cabinet with the TV and plant on it — the
