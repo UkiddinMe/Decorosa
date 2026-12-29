@@ -178,8 +178,9 @@ src/
                           RicamiStory: a collection, so a gallery running downwards on
                           every screen: behind it all the artist's photo of
                           her leftover threads (`.ground`: fixed, travelling slowly by
-                          `--pan`; a middle strip of it on portrait), dimmed so the
-                          cream words read on it with only a soft text shadow; the live
+                          `--pan`; a middle strip of it on portrait), shown just as
+                          it is: the cream words, the stitch and the quote carry a tight
+                          dark outline (`--rim`) to stand out on it; the live
                           spool beside the title, then the embroideries
                           on both sides at four sizes (their importance), sliding in from
                           their side and drifting at their own depth; a red running stitch
@@ -459,8 +460,8 @@ photo's, its joints as square to them as the photo's last (eased back by `JOINT_
 For Ricami (`MY/12. Ricami/ricami/…`): 8 of the photos (no work twice) to webp, named for the page, a
 few cropped to the piece (`RICAMI_CROPS`), and the backpack (`Backpack.jpeg`) cut out by the
 matting model at twice its size, its rim repainted like the Llorona's (`lift`); and the page's
-ground, `sfondo ricami.HEIC` (needs `pillow_heif`), to sRGB, softened and quietened: `threads`, whole, for
-landscape, and `threads-tall`, its middle strip, for portrait (no smaller copies: `STORY_SKIP`).
+ground, `sfondo ricami.HEIC` (needs `pillow_heif`), to sRGB and only sized, its look untouched: `heap`, whole, for
+landscape, and `heap-tall`, its middle strip, for portrait, each with a `-2x` for dense screens (none of the usual smaller copies: `STORY_SKIP`).
 For Supportiamo (`MY/10. Supportiamo/…`): the two pictures of the drawn room, mirrored (so
 the cabinet comes first, the sofa after it), joined and taken apart into cut-outs, the flat
 wall and floor flooded away: carpet, sofa, and the cabinet with the TV and plant on it — the

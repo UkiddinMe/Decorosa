@@ -1,8 +1,8 @@
 ---
 // Ricami's page: a collection, so it runs downwards on every screen (`collection` in
 // artifacts.ts) and reads as a gallery rather than one work's story. Its ground is the
-// artist's own photo of her leftover threads, whole, dimmed so that words and works stand out
-// on it: it stays with the screen and travels slowly under the page, its top at the page's
+// artist's own photo of her leftover threads, whole and just as it is (the words carry a tight
+// dark outline to be read on it): it stays with the screen and travels slowly under the page, its top at the page's
 // top and its foot at the foot. The artist's spool and needle open it (the live piece, its
 // thread swaying) beside the title. Then the works, laid out on both sides of the page at
 // four sizes — the importance each is given — each coming in from its own side as it rises
@@ -24,6 +24,9 @@ interface Props {
 const { artifact, lang } = Astro.props;
 const txt = artifact.i18n[lang];
 const dir = '/assets/stories/ricami';
+/** the photo of the threads (`shape`: '' whole, '-tall' its strip) and its copy for dense screens */
+const heap = (shape: string, w: number, dense: number) =>
+  `${withBase(`${dir}/heap${shape}.webp`)} ${w}w, ${withBase(`${dir}/heap${shape}-2x.webp`)} ${dense}w`;
 
 type Size = 'xl' | 'l' | 'm' | 's';
 /**
@@ -93,15 +96,15 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
   <!-- the threads, behind the whole page -->
   <div class="ground" data-pan aria-hidden="true">
     <picture>
-      <source media="(orientation: portrait)" srcset={withBase(`${dir}/threads-tall.webp`)} width="900" height="2070" />
-      <img src={withBase(`${dir}/threads.webp`)} width="1920" height="2560" alt="" fetchpriority="high" decoding="async" />
+      <source media="(orientation: portrait)" srcset={heap('-tall', 900, 1200)} sizes="max(100vw, 57svh)" width="900" height="2070" />
+      <img src={withBase(`${dir}/heap.webp`)} srcset={heap('', 1920, 2560)} sizes="max(100vw, 98svh)" width="1920" height="2560" alt="" fetchpriority="high" decoding="sync" />
     </picture>
   </div>
 
   <!-- the running stitch (scripts/ricami.ts draws its path through every work) -->
   <svg class="stitch" data-stitch aria-hidden="true">
-    <!-- the same path three times: its soft shadow, wide then narrow, then the thread itself -->
-    {[3, 1.9].map((w) => <path class="stitch__line stitch__shade" data-stitch-line style={`--wide:${w}`} />)}
+    <!-- the same path twice: its dark outline, then the thread itself -->
+    <path class="stitch__line stitch__edge" data-stitch-line />
     <path class="stitch__line" data-stitch-line />
     <!-- the needle leading it: drawn like the artist's, pointing along +x, its eye at 0 0 -->
     <g class="stitch__needle" data-needle>
@@ -171,12 +174,26 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     position: relative;
     width: 100%;
     color: var(--cream);
-    /* what makes the words readable wherever the threads pass under them */
-    text-shadow: 0 0 0.12em rgb(12 8 10 / 0.9), 0 0.05em 0.4em rgb(12 8 10 / 0.85), 0 0 1.1em rgb(12 8 10 / 0.7);
+    /* what makes the words readable wherever the threads pass under them: an outline drawn
+       tight round the letters (`--rim` thick), and a little shade just outside it */
+    --rim: clamp(2.4px, 0.2vw, 3px);
+    --rim-d: calc(var(--rim) * 0.707);
+    --rim-ink: #1a1014;
     /* clip, not hidden: hidden makes this a scroll container of its own inside the page's
        scroller, which can catch a trackpad gesture without being able to scroll. Where clip
        isn't supported the page's scroller cuts the works' slide-in sideways, and .stitch its foot */
     overflow: clip;
+  }
+
+  .intro__title,
+  .intro__body,
+  .w__cap {
+    text-shadow:
+      var(--rim) 0 var(--rim-ink), calc(var(--rim) * -1) 0 var(--rim-ink),
+      0 var(--rim) var(--rim-ink), 0 calc(var(--rim) * -1) var(--rim-ink),
+      var(--rim-d) var(--rim-d) var(--rim-ink), calc(var(--rim-d) * -1) var(--rim-d) var(--rim-ink),
+      var(--rim-d) calc(var(--rim-d) * -1) var(--rim-ink), calc(var(--rim-d) * -1) calc(var(--rim-d) * -1) var(--rim-ink),
+      0 0 calc(var(--rim) * 2) var(--rim-ink), 0 1px calc(var(--rim) * 3) rgb(26 16 20 / 0.6);
   }
 
   /* ---------- the threads, behind everything ---------- */
@@ -184,10 +201,10 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
   .ground {
     position: absolute;
     inset: 0;
-    background: #120d10;
+    background: #8f6a4a;
     pointer-events: none;
   }
-  /* fixed; dimmed by the dark behind it; taller than the screen (the photo's own
+  /* fixed; taller than the screen (the photo's own
      shape on landscape), by which it travels. In svh, so a phone's address bar can't move it */
   .ground img {
     --tall: max(133.34vw, 130svh);
@@ -198,7 +215,6 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     max-width: none;
     height: var(--tall);
     object-fit: cover;
-    opacity: 0.45;
     translate: 0 calc((1 - var(--pan, 0)) / 2 * (100svh - var(--tall)));
     will-change: translate;
   }
@@ -216,22 +232,25 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
   .stitch__line {
     fill: none;
     stroke: var(--red);
-    stroke-width: calc(max(4px, var(--u) * 0.4) * var(--wide, 1));
+    stroke-width: calc(max(5px, var(--u) * 0.55) * var(--wide, 1));
     stroke-linecap: round;
     stroke-dasharray: max(10px, calc(var(--u) * 1.5)) max(10px, calc(var(--u) * 1.1));
   }
-  .stitch__shade {
-    stroke: rgb(12 8 10 / 0.38);
-    translate: 0 2px;
+  .stitch__edge {
+    --wide: 1.8;
+    stroke: var(--rim-ink);
   }
   .stitch__needle {
     fill: var(--cream);
-    stroke: #120d10;
+    stroke: var(--rim-ink);
     stroke-width: 1.6;
     stroke-linejoin: round;
   }
+  .stitch__needle > * {
+    scale: 1.4;
+  }
   .stitch__needle ellipse {
-    fill: #120d10;
+    fill: var(--rim-ink);
   }
 
   /* ---------- the opening: the spool beside the title ---------- */
@@ -254,7 +273,7 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     aspect-ratio: 303 / 850;
     display: flex;
     /* a hair of light round it, or its black needle is lost on the threads; then its shadow */
-    filter: drop-shadow(0 0 1px rgb(255 246 226 / 0.9)) drop-shadow(0 1.6svh 2.4svh rgb(0 0 0 / 0.45));
+    filter: drop-shadow(0 0 1px var(--cream)) drop-shadow(0 0 1px var(--cream)) drop-shadow(0 1.6svh 2.4svh rgb(0 0 0 / 0.45));
     /* the run's card stamps the same name on itself on click, so it morphs into this */
     view-transition-name: artifact-hero;
   }
@@ -266,6 +285,7 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     gap: calc(var(--u) * 1.6);
   }
   .intro__title {
+    --rim: max(3px, calc(var(--u) * 0.32));
     margin: 0;
     font-family: var(--font-futura);
     font-size: calc(var(--u) * var(--title));
@@ -276,7 +296,8 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
   .intro__body {
     max-width: 40ch;
     margin: 0;
-    font-size: var(--step-0);
+    font-size: calc(var(--step-0) * 1.2);
+    font-weight: 600;
     line-height: 1.6;
   }
 
@@ -354,9 +375,10 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     right: 0;
     padding-top: calc(var(--u) * 1.2);
     font-family: var(--font-display);
-    font-size: var(--step--1);
-    line-height: 1.3;
-    letter-spacing: 0.14em;
+    font-size: calc(var(--step-0) * 1.1);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
   .w--right .w__cap {
@@ -378,7 +400,9 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     background: #f8f3e7;
   }
   :global(html:has(.ricami) .scroll-hint) {
-    filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.9)) drop-shadow(0 0 5px rgb(0 0 0 / 0.8));
+    --edge: #1a1014;
+    filter: drop-shadow(1.5px 0 0 var(--edge)) drop-shadow(-1.5px 0 0 var(--edge)) drop-shadow(0 1.5px 0 var(--edge))
+      drop-shadow(0 -1.5px 0 var(--edge));
   }
 
   /* ---------- portrait: the same, in a column ---------- */
@@ -407,7 +431,10 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
       margin-right: 8vw;
     }
     .intro__body {
-      font-size: var(--step--1);
+      font-size: calc(var(--step-0) * 1.06);
+    }
+    .w__cap {
+      font-size: var(--step-0);
     }
     .works {
       height: calc(var(--u) * var(--mh));
