@@ -70,7 +70,12 @@ Vestiti (`MY/11. Vestiti/vestiti/...`): a collection, so only the photos the pag
 its line, straight to webp (they are small exports, so nothing is shrunk); the woven
 collar's is among Ricami's, cropped to the back it hangs down.
 
-Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti` — then
+Le jeu de vivre (`MY/9. Tipografo/...`): one photo and the staged ink drawing, nothing more:
+  * both to webp;
+  * the piece cut off the drawing, where it was pasted face-on on white paper: the card's
+    cut-out (`artifacts/le-jeu-de-vivre.webp`), enlarged as it is small there.
+
+Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti|jeu` — then
 the smaller copies of every picture are remade (image_sizes.py).
 """
 import os
@@ -851,6 +856,34 @@ def vestiti() -> None:
     save_webp(collar.crop((90, 60, 680, 1000)), 'collar')
 
 
+JEU_SRC = os.path.join(DATA, 'MY', '9. Tipografo')
+JEU_CUT = os.path.join(ROOT, 'public', 'assets', 'artifacts', 'le-jeu-de-vivre.webp')
+JEU_BOX = (300, 230, 880, 980)  # round the piece on the drawing: only white paper in it
+JEU_FOOT = 20  # its bottom edge was cut out wavy: trimmed straight, inside the rim
+
+
+def jeu() -> None:
+    save_webp(load(JEU_SRC, '45240A47-9B02-4167-9645-1468B6E21A7B_1_105_c.jpeg'), 'easel', quality=86)
+    room = load(JEU_SRC, 'Tipografo_OK.png')
+    save_webp(room, 'room')
+
+    near = room.crop(JEU_BOX)
+    near = near.resize((near.width * 2, near.height * 2), Image.LANCZOS)
+    near = near.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
+    lab, _ = ndimage.label(np.asarray(near).min(-1) < 200)
+    piece = ndimage.binary_fill_holes(lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1)
+    # specks off its edge dropped, and the rim the paper's white bled into
+    piece = ndimage.binary_erosion(ndimage.binary_opening(piece, iterations=8), iterations=3)
+    alpha = Image.fromarray((piece * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))
+    cut = near.convert('RGBA')
+    cut.putalpha(alpha)
+    left, top, right, bottom = alpha.getbbox()
+    cut = cut.crop((left, top, right, bottom - JEU_FOOT))
+    cut.thumbnail((1200, 1200), Image.LANCZOS)
+    cut.save(JEU_CUT, quality=88, method=6)
+    print(f'cut-out {cut.size}')
+
+
 def encode(inputs: list, name: str, width: int, fps: int | None = None, crf: int = 26) -> None:
     """H.264 baseline-friendly mp4: muted, yuv420p, moov atom up front so it starts
     streaming at once."""
@@ -878,6 +911,7 @@ if __name__ == '__main__':
         'divano': (divano,),
         'supportiamo': (supportiamo,),
         'vestiti': (vestiti,),
+        'jeu': (jeu,),
     }
     if story not in jobs:
         sys.exit(f'usage: build-story-assets.py {"|".join(jobs)}')

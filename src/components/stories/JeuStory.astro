@@ -1,0 +1,827 @@
+---
+// Le jeu de vivre's detail page. The piece is a printer's type drawer whose boxes were
+// painted over with games and symbols, and the whole page is that drawer, big enough to
+// walk along: one blue rim, boxes with real depth (TypeBox), the piece hung in the first,
+// the title set in the second as type would be, a letter to a box, and then its own
+// pictures redrawn from it — the arrows, the eye over the drops, the hand, the house, the
+// bulb, the flower, the snake on the chequers, the heart, the flame — between its photo and
+// the artist's ink room. The dice are cubes that roll (scripts/jeu.ts); the rest moves on
+// `--pan`. On portrait the same boxes are dealt out two abreast, downwards.
+// Assets: scripts/build-story-assets.py jeu -> public/assets/stories/jeu/.
+import ArtifactPiece from '../works/ArtifactPiece.astro';
+import YearMade from '../works/YearMade.astro';
+import TypeBox from './TypeBox.astro';
+import { MODULE, RIM, span } from './type-box';
+import { sized } from '../../data/images';
+import type { Artifact } from '../../data/artifacts';
+
+interface Props {
+  artifact: Artifact;
+  lang: 'it' | 'en';
+}
+const { artifact, lang } = Astro.props;
+const txt = artifact.i18n[lang];
+const alt = txt.title;
+const photo = (name: string, w: number, h: number) => sized(`/assets/stories/jeu/${name}.webp`, w, h);
+
+// the piece's paints
+const BLACK = '#17161a';
+const WHITE = '#e9e6e0';
+const PINK = '#f4175d';
+const GOLD = '#e6c25c';
+const RED = '#dc452b';
+const TURQUOISE = '#4db3b1';
+const TURQUOISE_LIT = '#6fd0ce';
+const LILAC = '#a7a1c6';
+const LIME = '#a9d83f';
+const OLIVE = '#748f2c';
+const YELLOW = '#f3c93f';
+const FLESH = '#ee9a80';
+const LEAF = '#2f7d43';
+
+const ONE = span(1);
+const TWO = span(2);
+
+// The title, five boxes a row: a word to a colour, the dice filling the row DE leaves short
+const COL = TWO / 5;
+const ROW = TWO / 3;
+const TYPE: [letters: string, row: number, col: number, ground: string, ink: string][] = [
+  ['LE', 0, 0, BLACK, GOLD],
+  ['JEU', 0, 2, PINK, '#fff'],
+  ['DE', 1, 0, TURQUOISE, BLACK],
+  ['VIVRE', 2, 0, YELLOW, BLACK],
+];
+const letters = TYPE.flatMap(([word, row, col, ground, ink]) =>
+  [...word].map((letter, i) => ({ letter, x: (col + i) * COL, y: row * ROW, ground, ink })),
+);
+
+// The arrows' two ladders: eight boxes each, and four arrows more at either end to come in
+const STEP = TWO / 8;
+const rungs = Array.from({ length: 16 }, (_, i) => (i - 3.5) * STEP);
+
+const DROP = 'M0-8.5C1.6-4 5-.8 5 3A5 5 0 0 1-5 3C-5-.8-1.6-4 0-8.5Z';
+
+// The chequers, six by four, under the snake's row
+const FILE = TWO / 6;
+const LANE = 28;
+const RANK = (TWO - LANE) / 4;
+// The snake's track: a wave from well before the box to well past it. Its body is a dash
+// on the track, so moving the dash along makes it slither.
+const track = Array.from({ length: 9 }, (_, i) => {
+  const x = (i - 2.5) * FILE;
+  return `${i ? '' : `M${x} 14`}q${FILE / 2} ${i % 2 ? 13 : -13} ${FILE} 0`;
+}).join('');
+const TRACK = 9 * FILE;
+const BODY = 66;
+/** how far the head has come along the track with the box in the middle of the screen */
+const HEAD = 5.35 * FILE;
+/** the tail's thinner and thinner ends: [how far behind the head it reaches, width] */
+const body = [
+  [BODY, 1.6],
+  [BODY - 4, 3.2],
+  [BODY - 8, 4.8],
+  [BODY - 13, 6.2],
+];
+const spots = (n: number) => `${'0 4.2 '.repeat(n)}0 ${TRACK * 2}`;
+
+const FLOWER = Array.from({ length: 7 }, (_, i) => (i * 360) / 7);
+const DOTS = [
+  [6, 8, 2.9], [17, 5, 2.6], [28, 9, 3], [38, 5, 2.7], [11, 16.5, 2.7], [23, 15.5, 3], [34, 16, 2.6],
+  [53, 6, 2.8], [64, 9, 2.7], [75, 5, 3], [87, 8, 2.8], [58, 16, 2.6], [70, 16.5, 2.9], [82, 16, 2.6],
+];
+const PIPS: Record<number, [number, number][]> = {
+  1: [[2, 2]],
+  2: [[1, 1], [3, 3]],
+  3: [[1, 1], [2, 2], [3, 3]],
+  4: [[1, 1], [1, 3], [3, 1], [3, 3]],
+  5: [[1, 1], [1, 3], [2, 2], [3, 1], [3, 3]],
+  6: [[1, 1], [1, 2], [1, 3], [3, 1], [3, 2], [3, 3]],
+};
+---
+
+<div
+  class="jeu"
+  style={`--rim-n:${RIM};--module:${MODULE + RIM};--piece:${artifact.image?.w}/${artifact.image?.h};--head:${HEAD};--track:${TRACK};--rung:${STEP};--col:${COL};--row:${ROW}`}
+>
+  <svg class="defs" width="0" height="0" aria-hidden="true">
+    <linearGradient id="jeu-shade-y" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-opacity="0.42"></stop><stop offset="1" stop-opacity="0"></stop>
+    </linearGradient>
+    <linearGradient id="jeu-shade-x">
+      <stop offset="0" stop-opacity="0.34"></stop><stop offset="1" stop-opacity="0"></stop>
+    </linearGradient>
+  </svg>
+
+  <!-- The piece, hung in a box in front of its own orange sun -->
+  <TypeBox name="hero" w={2} h={2} at={[1, 1]} tall={[1, 1]} walls="#b9b4d8" back={LILAC}>
+    <circle cx={TWO / 2} cy={TWO / 2} r="43" fill="#f08a26"></circle>
+    <div slot="in" class="hero__piece" data-page-hero>
+      {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+    </div>
+  </TypeBox>
+
+  <!-- The title, set in the drawer -->
+  <h1 class="heard">{txt.title}</h1>
+  <TypeBox
+    name="title"
+    w={2}
+    h={2}
+    at={[3, 1]}
+    tall={[1, 3]}
+    walls={WHITE}
+    back={OLIVE}
+    shelves={[
+      { y: ROW, paint: WHITE },
+      { y: ROW * 2, paint: WHITE },
+      ...[1, 2, 3, 4].flatMap((i) => [
+        { x: COL * i, to: i < 3 ? TWO : ROW, paint: WHITE },
+        ...(i < 3 ? [] : [{ x: COL * i, from: ROW * 2, paint: WHITE }]),
+      ]),
+    ]}
+  >
+    {
+      letters.map(({ x, y, ground }) => (
+        <rect x={x} y={y} width={COL + 0.1} height={ROW + 0.1} fill={ground} />
+      ))
+    }
+    <Fragment slot="in">
+      {
+        letters.map(({ letter, x, y, ink }) => (
+          <span class="type" style={`--x:${x};--y:${y};color:${ink}`} aria-hidden="true">
+            {letter}
+          </span>
+        ))
+      }
+      {
+        [
+          { x: 2.62, yaw: 24, turn: [0, 0] },
+          { x: 3.85, yaw: -18, turn: [90, 0] },
+        ].map(({ x, yaw, turn }) => (
+          <div
+            class="die"
+            style={`--x:${x * COL};--floor:${ROW * 2};--yaw:${yaw}deg;--rx:${turn[0]}deg;--ry:${turn[1]}deg`}
+            data-die
+          >
+            <div class="die__cube">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <svg class={`die__face die__face--${n}`} viewBox="0 0 4 4" aria-hidden="true">
+                  {PIPS[n].map(([cx, cy]) => (
+                    <circle cx={cx} cy={cy} r="0.42" />
+                  ))}
+                </svg>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </Fragment>
+  </TypeBox>
+
+  <!-- The words -->
+  <TypeBox name="words" w={1} h={2} at={[5, 1]} tall={[1, 5, 2, 2]} walls={PINK} back="#f6f1e7">
+    <div slot="flat" class="words">
+      <p class="words__body">{txt.body}</p>
+      <YearMade year={artifact.year} lang={lang} />
+    </div>
+  </TypeBox>
+
+  <!-- Down one ladder, up the other -->
+  <TypeBox
+    name="arrows"
+    w={1}
+    h={2}
+    at={[6, 1]}
+    tall={[1, 7]}
+    walls={PINK}
+    shelves={[
+      { x: ONE / 2, paint: PINK },
+      ...[1, 2, 3, 4, 5, 6, 7].map((i) => ({
+        y: i * STEP,
+        paint: [[PINK, ONE / 2], [WHITE, ONE / 2]] as [string, number][],
+      })),
+    ]}
+  >
+    <rect width={ONE / 2} height={TWO} fill="#e01252"></rect>
+    <rect x={ONE / 2} width={ONE / 2} height={TWO} fill="#d5d1ca"></rect>
+    <g class="arrows__down" fill="#ff8f9f">
+      {rungs.map((y) => <path d={`M${ONE / 4} ${y + 4}l-5.4-4.4h3v-3.8h4.8v3.8h3z`} />)}
+    </g>
+    <g class="arrows__up" fill={BLACK}>
+      {rungs.map((y) => <path d={`M${(ONE * 3) / 4} ${y - 4}l5.4 4.4h-3v3.8h-4.8v-3.8h-3z`} />)}
+    </g>
+  </TypeBox>
+
+  <!-- The piece on its easel -->
+  <TypeBox name="easel" w={1} h={2} at={[7, 1]} tall={[1, 9, 2, 4]} walls="#6f7ad8">
+    <img
+      class="photo"
+      slot="flat"
+      {...photo('easel', 665, 1182)}
+      sizes="(orientation: portrait) 108vw, 53svh"
+      alt={alt}
+      loading="lazy"
+    />
+  </TypeBox>
+
+  <!-- The eye the threads run to, and what drops from it -->
+  <TypeBox
+    name="eye"
+    w={1}
+    h={2}
+    at={[8, 1]}
+    tall={[2, 7]}
+    walls="#2a282f"
+    back={BLACK}
+    shelves={[
+      {
+        y: 13,
+        paint: [
+          [BLACK, 6], [RED, 2.4], [BLACK, 3], [GOLD, 2.4], [BLACK, 3], [PINK, 2.4], [BLACK, 9.4],
+          [LILAC, 1.8], [BLACK, 2.2], [LILAC, 1.8], [BLACK, 2.2], [LILAC, 1.8], [BLACK, 6.8],
+        ],
+      },
+      { y: 46, paint: '#2a282f' },
+      { y: 70, paint: '#2a282f' },
+    ]}
+  >
+    <g class="threads" fill="none" stroke-width="1.3">
+      <path d="M7.2-1c1.6 5-1.4 9 0 14s-1 7 2 12" stroke={RED}></path>
+      <path d="M12.6-1c-1.4 5 1.6 9 0 14s1.4 7 2.6 9" stroke={GOLD}></path>
+      <path d="M18-1c1.4 5-1.2 9 0 14s-.6 5 .8 8" stroke={PINK}></path>
+      <path d="M29.5-1v14l-1.6 3v6M33.5-1v14l-1.8 3v7M37.5-1v14l-1.8 3v9" stroke={LILAC}></path>
+    </g>
+    <path d="M3.4 30C10 20 17 17.4 23 17.4S36 21 41.8 30C35 39 29 42 22.6 42S9 38.6 3.4 30Z" fill="#ece8de"></path>
+    <g class="iris" data-eye={`${ONE / 2} 29.7`} data-travel="5 2.6">
+      <circle cx={ONE / 2} cy="29.7" r="9.2" fill="#4d9d99" stroke={BLACK} stroke-width="0.7"></circle>
+      <circle cx={ONE / 2} cy="29.7" r="1.7" fill={BLACK}></circle>
+    </g>
+    <g transform={`translate(${ONE / 2} 59)`}><path class="drop" d={DROP} fill={GOLD}></path></g>
+    <g transform={`translate(${ONE / 2} 82.5)`}><path class="drop drop--late" d={DROP} fill={RED}></path></g>
+  </TypeBox>
+
+  <!-- The hand over the polka dots -->
+  <TypeBox
+    name="hand"
+    w={2}
+    h={1}
+    at={[9, 1]}
+    tall={[1, 13]}
+    walls={LIME}
+    back={OLIVE}
+    shelves={[
+      { y: 23.5, paint: LIME },
+      { x: 52, paint: [[LIME, 3.4], [FLESH, 15.6], [LIME, 26.2]] },
+    ]}
+  >
+    <g class="hand" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      {
+        [BLACK, FLESH].map((ink, over) => (
+          <g stroke={ink}>
+            <path d="M-20 11.2H50" stroke-width={over ? 14.6 : 15.8} />
+            <path d="M50 9.6 62 8.8" stroke-width={over ? 11 : 12.2} />
+            <path d="M58 6.4 72 6 85 10.4" stroke-width={over ? 4.2 : 5.4} />
+            <path d="M60 10 72 10.6 81 15.2" stroke-width={over ? 4 : 5.2} />
+            <path d="M58 13 68 14.6 75 18.6" stroke-width={over ? 3.8 : 5} />
+            <path d="M50 15 57 18.4" stroke-width={over ? 4 : 5.2} />
+          </g>
+        ))
+      }
+      <path d="M54 9.4 62 8.8M54 12 61 12.4" stroke={FLESH} stroke-width="6"></path>
+      <path d="M62 8 70 8.4M62 12.2 68 12.8M32 15.4h13" stroke={BLACK} stroke-width="0.55"></path>
+      <path d="M84.4 9.9 85.6 10.5M80.4 14.7 81.5 15.4M74.4 18.1 75.4 18.8" stroke="#ffd6c6" stroke-width="2"></path>
+    </g>
+    <g fill={PINK}>
+      {DOTS.map(([x, y, r]) => <circle cx={x} cy={24.6 + y} r={r} />)}
+    </g>
+  </TypeBox>
+
+  <!-- The house under the pink sky -->
+  <TypeBox name="house" w={1} h={1} at={[9, 2]} tall={[1, 14]} walls={LIME} back={PINK} shelves={[{ y: 38, paint: LIME }]}>
+    <g class="clouds" fill="#8f8794">
+      <path d="M3 13c1-3 4-3 5-1 2-1 4 0 4 2h-9.6z"></path>
+      <path d="M31 9c1-3 5-4 6-1 3-1 4 1 4 3H31z" fill="#c987a8"></path>
+      <path d="M35 21c1-2 3-2 4-1 2-1 3 0 3 2h-7z"></path>
+      <path d="M16 6c1-2 3-2 4-.6C22 5 23 6 23 7.5h-7z"></path>
+    </g>
+    <path d="M14.5 38V21.5L23 13l9 8.7V38Z" fill={BLACK}></path>
+    <path d="M12.8 23 23 12.7 33.8 23" fill="none" stroke={WHITE} stroke-width="0.9"></path>
+    <path d="M18 38v-7a3 3 0 0 1 6 0v7" fill="none" stroke={WHITE} stroke-width="0.8"></path>
+    <path class="window" d="M25.4 21.8h4.4v5h-4.4z" fill={YELLOW}></path>
+    <path d="M25.4 21.8h4.4v5h-4.4zM27.6 21.8v5M25.4 24.3h4.4" fill="none" stroke={WHITE} stroke-width="0.6"></path>
+    <rect y="38" width={ONE} height="8" fill={OLIVE}></rect>
+  </TypeBox>
+
+  <!-- The bulb, lit as it comes to the middle -->
+  <TypeBox
+    name="bulb"
+    w={1}
+    h={1}
+    at={[10, 2]}
+    tall={[2, 14]}
+    walls={YELLOW}
+    back="#f3e6b4"
+    shelves={[{ x: 12, paint: YELLOW }, { y: 40, paint: YELLOW }]}
+  >
+    <path
+      class="rays"
+      d="M27 1 31.5 11 41 4 39 15.5 48 17 40 23 47 33 36 32 35 46 27 36 17 46 17 33 3 37 11 26-2 20 11 16 5 4 18 10Z"
+      fill={YELLOW}></path>
+    <g fill="none" stroke={BLACK} stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+      <path class="glass" d="M23.5 30c0-3-4-4.5-4-9.5a7.5 7.5 0 0 1 15 0c0 5-4 6.5-4 9.5Z"></path>
+      <path d="M25.6 29.5 24.5 21.5l2.5 2 2.5-2-1.1 8M23.5 32.3h7M24.5 36h5M25.5 38h3"></path>
+    </g>
+  </TypeBox>
+
+  <!-- The flower, its stem the upright's own edge -->
+  <TypeBox
+    name="flower"
+    w={1}
+    h={2}
+    at={[11, 1]}
+    tall={[1, 15]}
+    walls={TURQUOISE_LIT}
+    back={TURQUOISE}
+    shelves={[
+      { x: ONE / 2, from: 40, paint: LEAF },
+      { y: 40, paint: [[TURQUOISE_LIT, ONE / 2 - 1.6], [LEAF, 3.2], [TURQUOISE_LIT, ONE / 2 - 1.6]] },
+      { y: 58, paint: TURQUOISE_LIT },
+      { y: 76, paint: TURQUOISE_LIT },
+    ]}
+  >
+    <path d={`M${ONE / 2} 22V96`} stroke={LEAF} stroke-width="2.4"></path>
+    <path d="M22.6 70C28 68 38 62 41 45 32 47 23 56 22.6 70ZM22.6 74C18 64 11 60 3 61 5 68 14 74 22.6 74ZM22.6 92C17 82 10 80 3 82 6 88 14 92 22.6 92Z" fill="#1f5a35"></path>
+    <g class="bloom" fill={PINK}>
+      {FLOWER.map((turn) => <circle cx={ONE / 2} cy="10.5" r="6.6" transform={`rotate(${turn} ${ONE / 2} 21)`} />)}
+      <circle cx={ONE / 2} cy="21" r="8"></circle>
+      <circle cx={ONE / 2} cy="21" r="4.6" fill={YELLOW}></circle>
+    </g>
+  </TypeBox>
+
+  <!-- The snake over the chequers -->
+  <TypeBox
+    name="snake"
+    w={2}
+    h={2}
+    at={[12, 1]}
+    tall={[1, 17]}
+    walls={YELLOW}
+    back="#e9bb35"
+    shelves={[
+      ...[1, 2, 3, 4, 5].map((i) => ({ x: i * FILE, paint: YELLOW })),
+      ...[0, 1, 2, 3].map((i) => ({ y: LANE + i * RANK, paint: YELLOW })),
+    ]}
+  >
+    {
+      Array.from({ length: 24 }, (_, i) => {
+        const [file, rank] = [i % 6, Math.floor(i / 6)];
+        return (
+          <rect
+            x={file * FILE}
+            y={LANE + rank * RANK}
+            width={FILE + 0.1}
+            height={RANK + 0.1}
+            fill={(file + rank) % 2 ? '#dedbd5' : BLACK}
+          />
+        );
+      })
+    }
+    <g fill="none" stroke-linecap="round">
+      {
+        body.map(([reach, width]) => (
+          <path
+            class="slither"
+            d={track}
+            pathLength={TRACK}
+            stroke="#5d7a2a"
+            stroke-width={width}
+            stroke-dasharray={`${reach} ${TRACK * 2}`}
+            style={`--start:${HEAD - reach}`}
+          />
+        ))
+      }
+      {
+        [-1.4, 1.4].map((side, i) => (
+          <path
+            class="slither"
+            d={track}
+            pathLength={TRACK}
+            stroke="#b32a2a"
+            stroke-width="1.7"
+            stroke-dasharray={spots(12)}
+            transform={`translate(0 ${side})`}
+            style={`--start:${HEAD - 54 + i * 2.1}`}
+          />
+        ))
+      }
+    </g>
+    <g class="slither__head" style={`offset-path:path('${track}')`}>
+      <path d="M5.5 0h4l2.2-1.5M9.5 0l2.2 1.5" fill="none" stroke={RED} stroke-width="0.7" stroke-linecap="round"></path>
+      <path d="M-4-3.1C-1-5.6 5-5 7-1.5 7.8 0 7.5 1.8 6 2.9 3 5 -1 5-4 3.1Z" fill="#6d8f30"></path>
+      <circle cx="2.6" cy="-2" r="1.3" fill="#fff"></circle>
+      <circle cx="3" cy="-1.9" r="0.6" fill={BLACK}></circle>
+    </g>
+  </TypeBox>
+
+  <!-- The heart on black and white -->
+  <TypeBox
+    name="heart"
+    w={1}
+    h={1}
+    at={[14, 1]}
+    tall={[2, 15]}
+    walls="#f7c4bd"
+    shelves={[
+      { x: ONE / 2, paint: [[BLACK, 11.5], [RED, 28], [WHITE, 5.7]] },
+      { y: 15, paint: [[WHITE, 5], [RED, 35.2], [BLACK, 5]] },
+      { y: 30, paint: [[BLACK, 12], [RED, 21.2], [WHITE, 12]] },
+    ]}
+  >
+    {
+      Array.from({ length: 6 }, (_, i) => (
+        <rect
+          x={((i % 2) * ONE) / 2}
+          y={Math.floor(i / 2) * 15}
+          width={ONE / 2 + 0.1}
+          height="15.3"
+          fill={(i + Math.floor(i / 2)) % 2 ? BLACK : '#f3c3bb'}
+        />
+      ))
+    }
+    <path
+      class="heartbeat"
+      d="M22.6 41C14 34 4.5 25.5 4.5 15.5 4.5 9 9 5 14 5c4 0 7 2.5 8.6 6C24.2 7.5 27.5 5 31.4 5 36.5 5 41 9 41 15.5 41 25.5 31 34 22.6 41Z"
+      fill="#e0432c"></path>
+  </TypeBox>
+
+  <!-- The flame -->
+  <TypeBox
+    name="flame"
+    w={1}
+    h={1}
+    at={[14, 2]}
+    tall={[2, 16]}
+    walls={TURQUOISE_LIT}
+    back={TURQUOISE}
+    shelves={[
+      { x: ONE / 2, paint: [[YELLOW, 14], ['#ee7a2d', 12], [RED, 19.2]] },
+      { y: 24, paint: [[TURQUOISE_LIT, 7], [YELLOW, 5.5], ['#ee7a2d', 20], [YELLOW, 5.5], [TURQUOISE_LIT, 7.2]] },
+    ]}
+  >
+    <path
+      class="lick"
+      d="M8 47C1 38 5 29 4 21 8 24 9 27 9.5 30 11 22 9 17 13 9 15 14 15 17 15.5 20 18 14 19 7 22.6 0 25 7 28 12 28.5 19 30 15 31 12 34 8 36 15 34 22 35.5 28 37 25 38 22 41 19 41 28 45 37 37 47Z"
+      fill={YELLOW}></path>
+    <path
+      class="lick lick--mid"
+      d="M11 47C6 40 10 34 9.5 28 13 31 13.5 34 14 36 16 28 18 21 22.6 12 26 21 29 27 30 35 31 32 32 30 35.5 27 34 34 39 40 33 47Z"
+      fill="#ee7a2d"></path>
+    <path class="lick lick--low" d="M15 47C12 41 17 35 18 30 19 33 19.5 35 20 37 21 32 21.5 28 23 24 25 30 27 34 27 39 28 37 28.5 36 30 34 30 39 32 42 29.5 47Z" fill={RED}></path>
+  </TypeBox>
+
+  <!-- The room the artist drew it in -->
+  <TypeBox name="room" w={2} h={2} at={[15, 1]} tall={[1, 19]} walls="#6f7ad8">
+    <img
+      class="photo"
+      slot="flat"
+      {...photo('room', 1800, 1800)}
+      sizes="(orientation: portrait) 94vw, 94svh"
+      alt={alt}
+      loading="lazy"
+    />
+  </TypeBox>
+</div>
+
+<style>
+  .jeu {
+    --u: 1svh;
+    /* how deep the drawer is, the front edges at the screen's plane */
+    --deep: calc(var(--u) * 13);
+    --blue: #4b55b8;
+    --rim: calc(var(--u) * var(--rim-n));
+
+    display: grid;
+    grid-template-rows: repeat(2, calc(var(--u) * var(--module)));
+    grid-auto-columns: calc(var(--u) * var(--module));
+    height: 100%;
+    box-sizing: border-box;
+    border: calc(var(--rim) / 2) solid var(--blue);
+    transform-style: preserve-3d;
+  }
+  /* The walls recede towards the middle of the screen, wherever the page is scrolled to:
+     the scroller is the eye. Under reduced motion there is no perspective, and the drawer
+     lies flat, seen straight on. */
+  :global(html:has(.jeu) .artifact__track) {
+    transform-style: preserve-3d;
+    /* its plane, and the boxes', are in front of what stands in them: let the pointer by */
+    pointer-events: none;
+  }
+  .hero__piece,
+  .die,
+  .words,
+  :global(html:has(.jeu) .next-work) {
+    pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.jeu) .artifact__viewport) {
+      perspective: 130svh;
+    }
+  }
+  .defs {
+    position: absolute;
+  }
+  /* read out, not shown: the drawer spells it */
+  .heard {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hero__piece {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 88%;
+    aspect-ratio: var(--piece);
+    /* just off the back */
+    transform: translate(-50%, -50%) translateZ(calc(var(--deep) * -0.8));
+    filter: drop-shadow(calc(var(--u) * 1.4) calc(var(--u) * 1.8) calc(var(--u) * 1.4) rgb(40 10 0 / 0.5));
+    /* the run's card stamps the same name on itself on click, so it morphs into this */
+    view-transition-name: artifact-hero;
+  }
+
+  /* The letters stand in their boxes, nearer the front than the back, so that the uprights
+     hide little of them from the side */
+  .type {
+    position: absolute;
+    left: calc(var(--u) * var(--x));
+    top: calc(var(--u) * var(--y));
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * var(--col));
+    height: calc(var(--u) * var(--row));
+    font-family: var(--font-futura);
+    font-size: calc(var(--u) * 20.5);
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: calc(var(--u) * 0.7) calc(var(--u) * 0.9) calc(var(--u) * 0.9) rgb(0 0 0 / 0.35);
+    transform: translateZ(calc(var(--deep) * -0.4));
+  }
+
+  /* The dice: cubes on their shelf, turned by --rx/--ry (jeu.ts), hopping as they roll */
+  .die {
+    --side: calc(var(--u) * 10);
+    position: absolute;
+    left: calc(var(--u) * var(--x) - var(--side) / 2);
+    top: calc(var(--u) * (var(--floor) - 0.65) - var(--side));
+    width: var(--side);
+    height: var(--side);
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--deep) / -2));
+    cursor: pointer;
+  }
+  .die__cube {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateY(var(--yaw)) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.95s cubic-bezier(0.25, 0.6, 0.3, 1);
+  }
+  .die.is-rolling {
+    animation: hop 0.95s;
+  }
+  @keyframes hop {
+    0%,
+    62%,
+    100% {
+      translate: 0 0;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+    }
+    30% {
+      translate: 0 -90%;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+    }
+    78% {
+      translate: 0 -14%;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+    }
+  }
+  .die__face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #f6f3ec;
+    box-shadow: inset 0 0 0 calc(var(--u) * 0.3) #17161a;
+    fill: #17161a;
+    transform: var(--turn) translateZ(calc(var(--side) / 2));
+  }
+  .die__face--1 {
+    --turn: rotateY(0deg);
+  }
+  .die__face--2 {
+    --turn: rotateX(90deg);
+    background: #fff;
+  }
+  .die__face--3 {
+    --turn: rotateY(90deg);
+    background: #dcd8cf;
+  }
+  .die__face--4 {
+    --turn: rotateY(-90deg);
+    background: #dcd8cf;
+  }
+  .die__face--5 {
+    --turn: rotateX(-90deg);
+    background: #fff;
+  }
+  .die__face--6 {
+    --turn: rotateY(180deg);
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-m);
+    height: 100%;
+    padding: 0 12%;
+    color: #17161a;
+    --year-ink: #d10f4b;
+  }
+  .words__body {
+    margin: 0;
+    font-size: clamp(0.72rem, 2.3svh, 1.45rem);
+    line-height: 1.6;
+  }
+
+  .photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* What moves with the page: the arrows climb and come down
+     their ladders a rung at a time, the clouds
+     drift, the flower turns, the bulb and the window light up in the middle, the snake
+     slithers behind the uprights */
+  .arrows__down,
+  .arrows__up {
+    --rungs: round(calc(var(--pan, 0) * 4), 1);
+    transform: translateY(calc(var(--rungs) * var(--rung) * -1px));
+    transition: transform 0.35s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .arrows__up {
+    transform: translateY(calc(var(--rungs) * var(--rung) * 1px));
+  }
+  .clouds {
+    transform: translateX(calc(var(--pan, 0) * 9px));
+  }
+  .bloom {
+    transform-origin: 22.6px 21px;
+    transform: rotate(calc(var(--pan, 0) * -120deg));
+  }
+  .rays,
+  .window {
+    opacity: clamp(0.12, 1.5 - 2.4 * max(var(--pan, 0), -1 * var(--pan, 0)), 1);
+  }
+  .slither {
+    stroke-dashoffset: calc((var(--start) - var(--pan, 0) * 48) * -1px);
+  }
+  .slither__head {
+    offset-distance: calc((var(--head) - var(--pan, 0) * 48) / var(--track) * 100%);
+    offset-rotate: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .iris {
+      transition: translate 0.25s ease-out;
+    }
+    .drop {
+      transform-origin: 0 -8.5px;
+      animation: drip 5s infinite;
+    }
+    .drop--late {
+      animation-delay: 1.1s;
+    }
+    .heartbeat {
+      transform-origin: 22.6px 22px;
+      animation: beat 1.5s ease-in-out infinite;
+    }
+    .lick {
+      transform-origin: 22.6px 47px;
+      animation: lick 1.7s ease-in-out infinite alternate;
+    }
+    .lick--mid {
+      animation-duration: 1.15s;
+      animation-delay: -0.6s;
+    }
+    .lick--low {
+      animation-duration: 0.85s;
+      animation-delay: -0.3s;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .iris {
+      animation: glance 7s ease-in-out infinite;
+    }
+  }
+  /* swells, lets go, falls behind the shelf; the next one grows in its place */
+  @keyframes drip {
+    0% {
+      transform: scale(0);
+    }
+    22%,
+    66% {
+      transform: none;
+    }
+    72% {
+      transform: scale(0.94, 1.08);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+    82%,
+    100% {
+      transform: translateY(26px);
+    }
+    82.1%,
+    99.9% {
+      transform: translateY(26px) scale(0);
+    }
+  }
+  @keyframes beat {
+    0%,
+    40%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: scale(1.07);
+    }
+    22% {
+      transform: scale(0.99);
+    }
+    30% {
+      transform: scale(1.04);
+    }
+  }
+  @keyframes lick {
+    from {
+      transform: skewX(-3deg) scaleY(0.95);
+    }
+    to {
+      transform: skewX(3deg) scaleY(1.06);
+    }
+  }
+  @keyframes glance {
+    0%,
+    12%,
+    88%,
+    100% {
+      translate: 0 0;
+    }
+    22%,
+    40% {
+      translate: -5px 0;
+    }
+    52%,
+    72% {
+      translate: 5px 1.5px;
+    }
+  }
+
+  /* The language pill: the drawer's blue; the bar, its pink. */
+  :global(html:has(.jeu) .lang-toggle) {
+    mix-blend-mode: normal;
+    background: #e9e6e0;
+    color: #2f3a96;
+  }
+  :global(html:has(.jeu) .artifact__progress) {
+    background: #f4175d;
+  }
+
+  /* Portrait: the boxes two abreast (each has its own place there, and the words and the
+     photo a bigger one), the drawer as wide as the screen */
+  @media (orientation: portrait) {
+    .jeu {
+      --u: 1vw;
+      grid-template-rows: none;
+      grid-template-columns: repeat(2, calc(var(--u) * var(--module)));
+      grid-auto-rows: calc(var(--u) * var(--module));
+      height: auto;
+    }
+    .words {
+      padding: 0 9%;
+    }
+    .words__body {
+      font-size: clamp(1rem, 4.4vw, 2rem);
+    }
+  }
+  @media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+    :global(html:has(.jeu) .artifact__viewport) {
+      perspective: 150vw;
+    }
+  }
+</style>
