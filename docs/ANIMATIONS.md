@@ -424,11 +424,15 @@ each SPA swap leaves, and `works.ts` matches it against the `href` of the cards 
 `data-return` (every artifact card; not the
 back-to-showcase card, so arriving from the showcase still starts at the first card).
 
-**Availability star** (`AvailableBadge.astro` in `ArtifactCard.astro`). On `available` pieces:
+**Status stars** (`StatusBadge.astro` in `ArtifactCard.astro`). On `available` pieces:
 the wordmark's `starburst.png` as a mask over yellow, spinning like the logo's (20s linear) at
 the drawn piece's bottom-left corner (`--badge-x/-y`), outside the media so it never rides the
 hero morph. Its label lies across it, always visible and left out of the spin. Hover on the star (or
 keyboard focus on the card) swells both. Reduced motion: no spin.
+On `commissioned` pieces the same star is black with a white label, and passing: `works.ts`
+fades and shrinks it (`.is-gone`; reduced motion: only the fade) once it has been 90% in view
+for `PASSING_LIFE` (4s) without a break. Scrolled away sooner, it starts over on return; once
+gone it stays gone until the page is opened again.
 
 **Works click hints** (`ClickHint.astro` in `ArtifactCard.astro`, + `placeHint` in `works.ts`).
 The showcase's click hint, smaller, with the same play. It points at the drawn
@@ -596,6 +600,12 @@ shows its back); scrolling passes them by but also stirs them along the page's a
 (`STIR`). One leaving the screen comes back in from the left. Count scales with screen
 area (10–34). Nothing under reduced motion. The table's own vein-drawing move is the
 piece's, as on its card.
+
+InvernoStory's clock (`clock.ts`): SVG hands over the collage, in its px, set once a second to
+the time in Europe/Rome (`Intl`), whatever the visitor's zone; a plain step, so reduced motion
+keeps it. The drawn dial is slanted, so each hand's angle and length go through `DIAL`, a
+homography fitted to the numerals. Hidden until first set; stopped while the tab is hidden and
+on `astro:before-swap`, set again on `visibilitychange` and `astro:after-swap`.
 
 RicamiStory's moves: each work (`[data-pan]`) slides in from its side, tilted and faint,
 until a fifth of the way up the screen (`--enter`, from `--pan`), and drifts along the axis

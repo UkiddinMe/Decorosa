@@ -14,7 +14,7 @@ const { year, lang } = Astro.props;
 {
   year && (
     <p class="year">
-      {`${t(lang).artifact.year} `}
+      {`${t(lang).artifact.year}: `}
       <b>{year}</b>
     </p>
   )

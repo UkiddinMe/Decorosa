@@ -15,6 +15,9 @@ const HERO = 'artifact-hero';
 const HINT_LIFE = 3000; // ms: the triangles' three rounds (HintTriangles.astro)
 const HINT_SETTLE = 350; // ms the row must be still: the swell (0.3s, ArtifactCard) is over, so it measures true
 const HINT_MARGIN = 8; // px the drawing keeps from the screen's sides
+// The commissioned pieces' stars (StatusBadge.astro) are only passing: each fades once it
+// has been in view this long without a break, and stays gone until the page is opened again.
+const PASSING_LIFE = 4000; // ms
 const OPENED_KEY = 'decorosa:hint-work-opened';
 
 // It points from the upper left at the piece's top-left corner ("tl"), so all of it lies
@@ -133,6 +136,27 @@ function init(): void {
       timers.forEach(clearTimeout);
     });
   }
+
+  const passing = new Map<Element, number>();
+  const watch = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        clearTimeout(passing.get(target));
+        if (!isIntersecting) continue;
+        const fade = (): void => {
+          watch.unobserve(target);
+          target.classList.add('is-gone');
+        };
+        passing.set(target, window.setTimeout(fade, PASSING_LIFE));
+      }
+    },
+    { threshold: 0.9 },
+  );
+  viewport.querySelectorAll('[data-passing]').forEach((badge) => watch.observe(badge));
+  cleanup.push(() => {
+    watch.disconnect();
+    passing.forEach((timer) => clearTimeout(timer));
+  });
 
   // Reduced motion keeps the plain, natively-scrollable row (the swell is off in CSS).
   if (prefersReduced()) return;

@@ -1,7 +1,7 @@
 ---
 // Si sta come d'inverno's detail page, told — like every story — as a sideways run of
 // full-height slices (a column on portrait screens). It opens on the artist's collage: the
-// black wall with its clock, the tile floor (redrawn as one, photo and drawing alike), the
+// black wall with its clock (its hands live, on Italian time: scripts/clock.ts), the tile floor (redrawn as one, photo and drawing alike), the
 // table — the live piece, laid exactly over its own photo. The room then runs on: white
 // wall, and the floor carried on past the collage's edge in its perspective (right of it;
 // below it on portrait screens, its tiles ever larger). Leaves blow across all of it, left to right (scripts/leaves.ts).
@@ -31,7 +31,21 @@ const svg = (name: string) => withBase(`${dir}/${name}.svg`);
 
   <!-- The collage, the screen's height; the table is the live piece -->
   <section class="s scene">
-    <img class="scene__picture" {...photo('scene', 2048, 2048)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} />
+    <img class="scene__picture" {...photo('room', 2048, 2048)} sizes="(orientation: portrait) 100vw, 100svh" alt={alt} />
+    <!-- the clock's hands, in the collage's px about the hub, pointing up; as the artist drew
+         them, but the minute hand longer than the hour's, to be told apart -->
+    <svg class="clock" viewBox="0 0 2048 2048" aria-hidden="true" data-clock>
+      <g transform="translate(414 472)" fill="#fff">
+        <path data-hand="hour" d="M-7.5 -18 L-7 -73 L-14 -73 L0 -114 L14 -73 L7 -73 L7.5 -18Z" />
+        <path data-hand="minute" d="M-11 -16 L-5.5 -128 L-14 -127 L0 -168 L14 -127 L5.5 -128 L11 -16Z" />
+        <g data-hand="second">
+          <path d="M0 72 V-183" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+          <circle cy="75" r="7" />
+        </g>
+        <ellipse rx="20.5" ry="27" transform="rotate(12)" fill="#000" stroke="#fff" stroke-width="4.5" />
+        <ellipse rx="6.5" ry="9.5" />
+      </g>
+    </svg>
     <!-- the floor past the collage's right edge (landscape), as redrawn on it, under the
          skirting until that sinks out of the page -->
     <img class="floor-wide" src={svg('floor-wide')} alt="" aria-hidden="true" />
@@ -56,6 +70,10 @@ const svg = (name: string) => withBase(`${dir}/${name}.svg`);
     </figure>
   </section>
 </div>
+
+<script>
+  import '../../scripts/clock.ts';
+</script>
 
 <style>
   .inverno {
@@ -119,6 +137,17 @@ const svg = (name: string) => withBase(`${dir}/${name}.svg`);
   .scene__picture {
     width: 100%;
     height: 100%;
+  }
+  .clock {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  /* no hands until clock.ts has set them: never a wrong time */
+  .clock:not(.is-set) {
+    visibility: hidden;
   }
   .scene__piece {
     position: absolute;

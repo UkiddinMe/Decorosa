@@ -21,6 +21,8 @@ export interface Artifact {
   world: WorldKind;
   /** still up for grabs: listed on the dark-side page and starred in the works run */
   available?: boolean;
+  /** made to order: starred too in the works run, in black and only for a moment */
+  commissioned?: boolean;
   /**
    * Shows the tiger chest cut-out (the showcase's "MY" piece, `tigerArt` in panels.ts)
    * in place of the card plate, opening its mouth while live (pieces.ts).
@@ -96,18 +98,17 @@ export const artifacts: Artifact[] = [
     i18n: {
       it: {
         title: 'Gli attacchini',
-        subtitle: 'The dark side of the mood',
         body: 'Tipico pannello in legno utilizzato negli ingressi di ogni casa degli anni sessanta che si rispetti. La funzione è quella di accogliere e far appendere i cappotti agli ospiti. Sotto i tre appendini ho rappresentato tre tacchini, ed è venuto da sé chiamare l\'opera "gli attacchini".',
       },
       en: {
         title: 'Attacchini',
-        subtitle: 'The dark side of the mood',
         body: 'A typical wooden panel, used in the entrance hall of every self-respecting home of the 1960s. Its purpose is to welcome guests and let them hang up their coats. Under the three hooks I depicted three turkeys, and calling the work "gli attacchini" came naturally.',
       },
     },
   },
   {
     id: 'si-sta-come',
+    commissioned: true,
     image: { w: 932, h: 829 },
     world: 'desert',
     year: 2018,
@@ -187,6 +188,7 @@ export const artifacts: Artifact[] = [
   },
   {
     id: 'metto-il-becco',
+    commissioned: true,
     image: { w: 665, h: 1200 },
     world: 'jungle',
     year: 2022,
@@ -221,6 +223,7 @@ export const artifacts: Artifact[] = [
   },
   {
     id: 'supportiamo',
+    commissioned: true,
     image: { w: 1200, h: 1106 },
     world: 'jungle',
     year: 2018,
@@ -237,6 +240,7 @@ export const artifacts: Artifact[] = [
   },
   {
     id: 'le-jeu-de-vivre',
+    commissioned: true,
     image: { w: 915, h: 1200 },
     world: 'disco',
     year: 2024,
