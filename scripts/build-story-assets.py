@@ -51,9 +51,9 @@ Si sta come d'inverno (`MY/3. Si sta come d_inverno/...`): the artist's collage 
     the box it goes in printed; below the
     collage (tall) a seam bending its lines into a lattice, then the lattice's tile.
 
-Ricami (`MY/12. Ricami/ricami/...`): a collection, so only photos — 9 of the 15 (the
-backpack's poster, and other shots of works already in: no work twice), named for the
-page; a few cropped to the piece (`RICAMI_CROPS`).
+Ricami (`MY/12. Ricami/ricami/...`): a collection, so only photos, no work twice —
+8 embroideries, named for the page, a few cropped to the piece (`RICAMI_CROPS`), and the
+backpack, cut out of the floor it lies on (matting model).
 
 Divano (`MY/8. Divano/...`): four of the six photos (all small, 768x1024):
   * three whole, to webp;
@@ -67,7 +67,8 @@ side, the cabinet's and the sofa's:
     lies across the join, the sofa. Prints where each lies.
 
 Vestiti (`MY/11. Vestiti/vestiti/...`): a collection, so only the photos the page pegs on
-its line, straight to webp (they are small exports, so nothing is shrunk).
+its line, straight to webp (they are small exports, so nothing is shrunk); the woven
+collar's is among Ricami's, cropped to the back it hangs down.
 
 Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti` — then
 the smaller copies of every picture are remade (image_sizes.py).
@@ -109,6 +110,10 @@ def ricami() -> None:
     for raw, name in RICAMI_PHOTOS.items():
         img = load(RICAMI_SRC, raw)
         save_webp(img.crop(RICAMI_CROPS[name]) if name in RICAMI_CROPS else img, name, quality=84)
+    # the photo is small: enlarged first, so that pulling the matte in costs half a pixel of it
+    bag = load(RICAMI_SRC, 'Backpack.jpeg')
+    bag = lift(bag.resize((bag.width * 2, bag.height * 2), Image.LANCZOS))
+    save_webp(bag.crop(bag.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()), 'backpack', quality=88)
 
 
 def ffmpeg() -> str:
@@ -135,16 +140,14 @@ RICAMI_PHOTOS = {
     '211D0427-F14F-4B7C-8EA2-EA8C68EDF836_1_102_a.jpeg': 'mangroves',
     'IMG_5333.jpeg': 'fish',
     'IMG_4650.jpeg': 'leopard',
-    '2C4AD98F-60D1-404F-ACDB-868CE153C3CE_1_105_c.jpeg': 'collar',
     '33C1F04F-9C92-468A-92E0-8F78D647F16F_1_105_c.jpeg': 'tarot',
     'IMG_0882.jpeg': 'colours',
 }
 # (left, top, right, bottom) on the raw shot: the frame on its wall, the fish in its hoop,
-# the woven collar on the back it hangs down, the bag with its handles
+# the bag with its handles
 RICAMI_CROPS = {
     'mangroves': (150, 455, 1350, 1600),
     'fish': (0, 280, 1125, 1700),
-    'collar': (90, 60, 680, 1000),
     'tarot': (0, 120, 677, 1158),
 }
 
@@ -297,27 +300,29 @@ def llorona_photos() -> None:
 def llorona_front() -> None:
     """The open desk face-on (IMG_2989), cut out of its wall by the matting model
     build-image-assets.py uses; its legs run off the bottom of the photo, so that edge is
-    kept. The matte is pulled in a hair and its rim repainted from the paint just inside,
-    or the wall's warm light shows as a fringe on the page's red."""
-    from rembg import new_session, remove
-
+    kept."""
     img = load(LLORONA_SRC, 'IMG_2989.jpeg')
     img.thumbnail((1800, 1800), Image.LANCZOS)
+    art = lift(img)
+    left, top, right, _ = art.getchannel('A').point(lambda a: 255 if a > 7 else 0).getbbox()
+    # less the last rows, where floor shows under the right drawer
+    save_webp(art.crop((left, top, right, art.height - 6)), 'front')
+
+
+def lift(img: Image.Image) -> Image.Image:
+    """The subject of `img` on transparency, uncropped, by the matting model. The matte is
+    pulled in a hair and its rim repainted from the paint just inside, or what was behind
+    it shows as a fringe on the page's ground."""
+    from rembg import new_session, remove
+
     matte = remove(img, session=new_session('birefnet-general'), only_mask=True)
-    save_webp(lift(img, matte), 'front')
-
-
-def lift(img: Image.Image, matte: Image.Image) -> Image.Image:
     alpha = np.asarray(matte).astype(np.float32) / 255
     alpha = cv2.erode(alpha, np.ones((3, 3), np.uint8))
     alpha = cv2.GaussianBlur(alpha, (0, 0), 0.6)
     inside = cv2.erode((alpha > 0.99).astype(np.uint8), np.ones((3, 3), np.uint8), borderValue=1) > 0
     near = ndimage.distance_transform_edt(~inside, return_distances=False, return_indices=True)
     rgb = np.asarray(img)[tuple(near)]
-    out = Image.fromarray(np.dstack([rgb, np.round(alpha * 255).astype(np.uint8)]))
-    left, top, right, _ = Image.fromarray(alpha > 0.03).getbbox()
-    # less the last rows, where floor shows under the right drawer
-    return out.crop((left, top, right, out.height - 6))
+    return Image.fromarray(np.dstack([rgb, np.round(alpha * 255).astype(np.uint8)]))
 
 
 def llorona_wall() -> None:
@@ -841,6 +846,9 @@ VESTITI_PHOTOS = {
 def vestiti() -> None:
     for raw, name in VESTITI_PHOTOS.items():
         save_webp(load(VESTITI_SRC, raw), name)
+    # (left, top, right, bottom) on the raw shot
+    collar = load(RICAMI_SRC, '2C4AD98F-60D1-404F-ACDB-868CE153C3CE_1_105_c.jpeg')
+    save_webp(collar.crop((90, 60, 680, 1000)), 'collar')
 
 
 def encode(inputs: list, name: str, width: int, fps: int | None = None, crf: int = 26) -> None:
