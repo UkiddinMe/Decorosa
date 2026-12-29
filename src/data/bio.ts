@@ -2,8 +2,7 @@
 // brushstroke ticks; every entry here gets a taller tick, a year label and a photo.
 // The copy is the artist's own. Keep it chronological: events are laid out in order,
 // one ruler slot each (years may repeat — two 2016 slots, three 2018 ones).
-// Artwork still missing: the 1994 catalogue cover and painting clip, and the three
-// Portugal pieces. Those slots stay on their placeholder tint until the files land.
+// Photo still missing: 1997 (school), which stays on its placeholder tint until it lands.
 
 export interface BioEvent {
   /** slug; also the asset name under public/assets/bio/ */
@@ -17,12 +16,15 @@ export interface BioEvent {
    * side — the comic is five pages. A `.mp4`/`.webm` src plays as a video there. The first
    * entry is also the card's face when it is an image; when it is a video the card keeps
    * its tint and wears a play mark. `w`/`h` are the intrinsic size, so the browser can
-   * hold the space before the file arrives — leave them out if unknown.
+   * hold the space before the file arrives — leave them out if unknown. `focus` is the
+   * part of the photo the near-square card is cropped around (an `object-position`; the
+   * middle when left out), so nobody's face is cut off.
    *
-   * No media at all = the card is a plain tint and is not clickable. An empty list = the
-   * card opens its panel and the panel is blank, holding the place of artwork to come.
+   * No media at all = the card is a plain tint and is not clickable.
    */
-  media?: { src: string; w?: number; h?: number }[];
+  media?: { src: string; w?: number; h?: number; focus?: string }[];
+  /** on desktop, hovering the card pops the photos after the cover out into a column */
+  popOut?: boolean;
   i18n: Record<'it' | 'en', { year?: string; title: string; description?: string }>;
 }
 
@@ -31,6 +33,7 @@ export const bioEvents: BioEvent[] = [
     id: 'nascita',
     year: '1991',
     tint: 'var(--c-yellow)',
+    media: [{ src: '/assets/bio/nascita.webp', w: 1086, h: 723, focus: '62% 50%' }],
     i18n: {
       it: { title: 'Nasco a Milano, di mercoledì' },
       en: { title: 'I am born in Milan, on a Wednesday' },
@@ -40,10 +43,7 @@ export const bioEvents: BioEvent[] = [
     id: 'astrattismi-prefigurativi',
     year: '1994',
     tint: 'var(--c-orange)',
-    // The panel is open for business, its artwork is not: the catalogue cover and the clip
-    // of her painting go in here, cover first (an image first becomes the card's face),
-    // e.g. { src: '/assets/bio/catalogo.webp', w: …, h: … }, { src: '/assets/bio/astrattismi.mp4' }
-    media: [],
+    media: [{ src: '/assets/bio/astrattismi-prefigurativi.webp', w: 1064, h: 1116 }],
     i18n: {
       it: {
         title: 'Astrattismi prefigurativi',
@@ -76,6 +76,7 @@ export const bioEvents: BioEvent[] = [
     id: 'sassuolo',
     year: '2005',
     tint: 'var(--c-green)',
+    media: [{ src: '/assets/bio/sassuolo.webp', w: 732, h: 763, focus: '50% 0%' }],
     i18n: {
       it: {
         title: 'Mi trasferisco a Sassuolo',
@@ -91,6 +92,7 @@ export const bioEvents: BioEvent[] = [
     id: 'ritorno-milano',
     year: '2010',
     tint: 'var(--c-red)',
+    media: [{ src: '/assets/bio/ritorno-milano.webp', w: 769, h: 1024, focus: '50% 25%' }],
     i18n: {
       it: {
         title: 'Diplomata, torno a Milano',
@@ -130,6 +132,7 @@ export const bioEvents: BioEvent[] = [
     id: 'laurea-urbanistica',
     year: '2015',
     tint: 'var(--c-grey)',
+    media: [{ src: '/assets/bio/laurea-urbanistica.webp', w: 1206, h: 1018, focus: '100% 50%' }],
     i18n: {
       it: {
         title: 'Mi laureo in Urbanistica al Politecnico di Milano',
@@ -147,6 +150,7 @@ export const bioEvents: BioEvent[] = [
     id: 'ritorno-sassuolo',
     year: '2016',
     tint: 'var(--c-orange)',
+    media: [{ src: '/assets/bio/ritorno-sassuolo.webp', w: 769, h: 1024, focus: '50% 80%' }],
     i18n: {
       it: {
         title: 'Torno a Sassuolo',
@@ -164,6 +168,7 @@ export const bioEvents: BioEvent[] = [
     id: 'argentina',
     year: '2016',
     tint: 'var(--c-purple)',
+    media: [{ src: '/assets/bio/argentina.webp', w: 1206, h: 1477, focus: '50% 60%' }],
     i18n: {
       it: {
         title: 'Viaggio per l’Argentina',
@@ -181,6 +186,7 @@ export const bioEvents: BioEvent[] = [
     id: 'idea-progetto',
     year: '2017',
     tint: 'var(--c-green)',
+    media: [{ src: '/assets/bio/idea-progetto.webp', w: 750, h: 825, focus: '50% 100%' }],
     i18n: {
       it: {
         title: 'Nasce l’idea di un progetto personale',
@@ -198,6 +204,7 @@ export const bioEvents: BioEvent[] = [
     id: 'progetto-prende-forma',
     year: '2018',
     tint: 'var(--c-red)',
+    media: [{ src: '/assets/bio/progetto-prende-forma.webp', w: 1600, h: 1039, focus: '60% 50%' }],
     i18n: {
       it: {
         title: 'Il progetto prende forma',
@@ -215,6 +222,15 @@ export const bioEvents: BioEvent[] = [
     id: 'portogallo',
     year: '2018',
     tint: 'var(--c-black)',
+    popOut: true,
+    media: [
+      { src: '/assets/bio/portogallo.webp', w: 394, h: 591, focus: '50% 0%' },
+      { src: '/assets/bio/portogallo-1.webp', w: 883, h: 889 },
+      { src: '/assets/bio/portogallo-2.webp', w: 882, h: 891 },
+      { src: '/assets/bio/portogallo-3.webp', w: 1078, h: 728 },
+      { src: '/assets/bio/portogallo-4.webp', w: 1087, h: 723 },
+      { src: '/assets/bio/portogallo-5.webp', w: 1125, h: 645 },
+    ],
     i18n: {
       it: {
         title: 'Residenze artistiche in Portogallo',
@@ -232,6 +248,7 @@ export const bioEvents: BioEvent[] = [
     id: 'trento',
     year: '2018',
     tint: 'var(--c-yellow)',
+    media: [{ src: '/assets/bio/trento.webp', w: 1086, h: 723, focus: '85% 50%' }],
     i18n: {
       it: {
         title: 'Continuo a studiare',
@@ -267,6 +284,7 @@ export const bioEvents: BioEvent[] = [
     id: 'oggi',
     year: '2026',
     tint: 'var(--c-black)',
+    media: [{ src: '/assets/bio/oggi.webp', w: 1552, h: 1032, focus: '58% 50%' }],
     i18n: {
       it: {
         year: 'OGGI',

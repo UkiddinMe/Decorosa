@@ -29,6 +29,7 @@ const isVideo = (src: string): boolean => /\.(mp4|webm)$/.test(src);
 const cardSizes = (card: { width: number; ratio: number }, w: number, h: number): string =>
   `calc(clamp(110px, min(13vw, 21svh), 200px) * ${+(card.width * 1.19 * Math.max(1, w / h / card.ratio)).toFixed(3)})`;
 const zoomSizes = (w: number, h: number): string => `min(${+((85 * w) / h).toFixed(1)}svh, 96vw)`;
+const popSizes = (): string => '21svh'; // .bio-pop
 // its smaller copies too — when its size is known
 const photo = (item: { src: string; w?: number; h?: number }, sizes: (w: number, h: number) => string) =>
   item.w && item.h ? { ...sized(item.src, item.w, item.h), sizes: sizes(item.w, item.h) } : { src: withBase(item.src) };
@@ -95,6 +96,19 @@ const layout = bioEvents.map((_, index) => {
                 style={`--tint:${event.tint};--slot-scale:${slot};--card-w:${card.width};--card-ar:${card.ratio}`}
               >
                 <div class="bio-event__stack">
+                  {event.popOut && (
+                    <div class="bio-pop" data-bio-pop aria-hidden="true">
+                      {event.media!.slice(1).map((item, i) => (
+                        <img
+                          {...photo(item, popSizes)}
+                          style={`--i:${i}`}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ))}
+                    </div>
+                  )}
                   <Card
                     class="bio-event__card"
                     data-pages={event.media && event.media.length > 1 ? '' : undefined}
@@ -105,6 +119,7 @@ const layout = bioEvents.map((_, index) => {
                       <img
                         class="bio-event__photo"
                         {...photo(cover, (w, h) => cardSizes(card, w, h))}
+                        style={cover.focus && `object-position:${cover.focus}`}
                         alt={txt.title}
                         loading="lazy"
                         decoding="async"
@@ -370,6 +385,12 @@ const layout = bioEvents.map((_, index) => {
     background: var(--tint);
     box-shadow: 0 14px 34px rgb(0 0 0 / 0.18);
   }
+  /* under a photo the tint only shows while it loads: kept off the edges, where it would
+     bleed through as a coloured hairline */
+  img.bio-event__photo {
+    background: linear-gradient(var(--tint), var(--tint)) center / calc(100% - 4px)
+      calc(100% - 4px) no-repeat;
+  }
   /* The photo is always on show; the label is a tab tucked behind it that slides out of
      its right edge (the scroll direction), bottom-aligned with it, a tint stripe on the
      edge it shares with the photo. */
@@ -417,6 +438,81 @@ const layout = bioEvents.map((_, index) => {
     font-family: var(--font-futura);
     font-size: 1.15em;
     letter-spacing: 0.02em;
+  }
+
+  /* Photos that pop out of the cover (`popOut` in bio.ts), only with a mouse and room for
+     them: tucked behind the cover, they fly out one after the other into a column beside
+     the card — on its left, the label being on the right, or past the label when bio.ts
+     finds no room on the left (`data-flip`). The column stands centred on the viewport's
+     height, whatever the card's, and is sized off it so that all five always fit. A
+     sibling of the card, not a child, so the card's swell doesn't move it. */
+  .bio-pop {
+    display: none;
+  }
+  @media (hover: hover) and (min-width: 60rem) {
+    .bio-pop {
+      --pop-w: 21svh;
+      --pop-gap: 1.4svh;
+      --base-w: calc(clamp(110px, min(13vw, 21svh), 200px) * var(--card-w, 1));
+      /* from the card's centre to the column's: half of each, the swell, some air */
+      --reach: calc(var(--base-w) * 0.6 + var(--pop-w) / 2 + 1.5rem);
+      --x: calc(-1 * var(--reach));
+      /* the stack stands on the ruler, 22svh up (--baseline): this is the viewport */
+      position: absolute;
+      bottom: -22svh;
+      left: 50%;
+      width: var(--pop-w);
+      height: 100svh;
+      margin-left: calc(var(--pop-w) / -2);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--pop-gap);
+      /* it overhangs its neighbours: it must neither take their hover nor keep its own */
+      pointer-events: none;
+    }
+    /* over the rulers and the neighbours' cards, on its way back in too (when the slot is
+       no longer lifted) */
+    .bio-event:has(.bio-pop),
+    .bio-event__stack:has(.bio-pop) {
+      z-index: 1;
+    }
+    .bio-pop[data-flip] {
+      --x: calc(var(--reach) + 14rem);
+    }
+    .bio-pop img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 0.4rem;
+      box-shadow: 0 14px 34px rgb(0 0 0 / 0.18);
+      visibility: hidden;
+      /* behind the cover: about its centre, seen from this photo's place in the column */
+      translate: 0 calc((2 - var(--i)) * 19svh);
+      scale: 0.5;
+      rotate: calc((var(--i) - 2) * 5deg);
+      /* back in, last out first; hidden only once behind the cover */
+      transition:
+        translate 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+        scale 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+        rotate 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+        visibility 0s;
+      --wait: calc((4 - var(--i)) * 30ms);
+      transition-delay: var(--wait), var(--wait), var(--wait), calc(var(--wait) + 0.45s);
+    }
+    .bio-event__stack:has(.bio-event__card:hover) .bio-pop img,
+    .bio-event__stack:has(.bio-event__card:focus-visible) .bio-pop img {
+      visibility: visible;
+      translate: var(--x) 0;
+      scale: 1;
+      rotate: 0deg;
+      transition:
+        translate 0.6s cubic-bezier(0.3, 1.25, 0.5, 1),
+        scale 0.6s cubic-bezier(0.3, 1.25, 0.5, 1),
+        rotate 0.6s var(--ease-out),
+        visibility 0s;
+      transition-delay: calc(var(--i) * 60ms);
+    }
   }
 
   /* Lightbox: a panel standing in front of the page and taking nearly all of it, because
@@ -498,6 +594,10 @@ const layout = bioEvents.map((_, index) => {
   @media (prefers-reduced-motion: reduce) {
     .bio-event__card {
       scale: 1;
+    }
+    /* global.css takes the durations away; the stagger goes too */
+    .bio-event__stack .bio-pop img {
+      transition-delay: 0s !important;
     }
   }
 </style>
