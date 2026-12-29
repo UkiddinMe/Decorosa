@@ -40,8 +40,8 @@ const SUBTITLE_LEAD = (14 * Math.PI) / 180;
 // intro just over). It takes itself away (.is-hint-gone) HINT_LIFE after it appeared, and
 // is reset once the panel leaves the window. Once started, its reveal always plays out:
 // anything that would cut it short (retireHint) waits for HINT_REVEAL.
-const HINT_LIFE = 2000; // ms
-const HINT_REVEAL = 1500; // ms: the caption, last in, is in (ClickHint.astro)
+const HINT_LIFE = 3000; // ms: the triangles' three rounds (HintTriangles.astro)
+const HINT_REVEAL = 1000; // ms: their first round
 const HINT_SETTLE = 220; // ms without an orbit tick that counts as "at rest"
 const HINT_WINDOW = Math.cos((40 * Math.PI) / 180);
 const HINT_MARGIN = 8; // px the whole drawing keeps from the screen's edges
@@ -59,15 +59,13 @@ function markOpened(card: HTMLElement): void {
 const facing = new Set<HTMLElement>(); // panels within HINT_WINDOW of front
 let settleTimer = 0;
 
-// Where the arrow goes: the first of these spots (in % of the panel's box, from its `hint`
+// Where the hint goes: the first of these spots (in % of the panel's box, from its `hint`
 // in panels.ts) where all of it is on screen and clear of the artwork, its title and its
-// subtitle. Top-left pointing in; bottom-right turned 180° (its own spot first, if it has
-// one, then the mirrored one); then above / below the artwork, turned to point straight
-// down / up (the tail heads ~42° below the horizontal, so 48° turns it to vertical).
+// subtitle. Top-left pointing in; bottom-right pointing back (its own spot first, if it has
+// one, then the mirrored one); then above / below the artwork, pointing straight down / up.
 // Where none fits it is not shown (the next rest tries again). Placed once, at rest; if
 // a scroll then carries it more than HINT_MARGIN off screen, it retires.
-type Pose = { pose: string; x: number; y: number; r: number; off: [number, number] };
-const HINT_GAP = 14; // scene px the tip stops short of its spot
+type Pose = { pose: 'tl' | 'br' | 'top' | 'bottom'; x: number; y: number };
 
 function hintPoses(card: HTMLElement): Pose[] {
   const h = JSON.parse(card.dataset.hint ?? '{}') as {
@@ -77,14 +75,12 @@ function hintPoses(card: HTMLElement): Pose[] {
   };
   const x = h.x ?? 6;
   const y = h.y ?? 6;
-  const g = HINT_GAP;
-  const br = (bx: number, by: number): Pose => ({ pose: 'br', x: bx, y: by, r: 180, off: [g, g] });
   return [
-    { pose: 'tl', x, y, r: 0, off: [-g, -g] },
-    ...(h.flip ? [br(h.flip.x, h.flip.y)] : []),
-    br(100 - x, 100 - y),
-    { pose: 'top', x: 50, y: 0, r: 48, off: [0, -g] },
-    { pose: 'bottom', x: 50, y: 100, r: -132, off: [0, g] },
+    { pose: 'tl', x, y },
+    ...(h.flip ? [{ pose: 'br' as const, ...h.flip }] : []),
+    { pose: 'br', x: 100 - x, y: 100 - y },
+    { pose: 'top', x: 50, y: 0 },
+    { pose: 'bottom', x: 50, y: 100 },
   ];
 }
 
@@ -92,13 +88,10 @@ function setPose(card: HTMLElement, p: Pose): void {
   card.dataset.hintPose = p.pose;
   card.style.setProperty('--hint-spot-x', `${p.x}%`);
   card.style.setProperty('--hint-spot-y', `${p.y}%`);
-  card.style.setProperty('--hint-off-x', `${p.off[0]}px`);
-  card.style.setProperty('--hint-off-y', `${p.off[1]}px`);
-  card.style.setProperty('--hint-r', `${p.r}deg`);
 }
 
-const hintBoxes = (hint: SVGSVGElement): DOMRect[] =>
-  Array.from(hint.querySelectorAll('.hint__frame'), (frame) => frame.getBoundingClientRect());
+const hintBoxes = (hint: Element): DOMRect[] =>
+  Array.from(hint.children, (part) => part.getBoundingClientRect());
 
 // m: px kept from the screen's edges (negative: px it may run past them)
 function onScreen(boxes: DOMRect[], m = HINT_MARGIN): boolean {
@@ -131,7 +124,7 @@ const overlaps = (a: DOMRect, b: DOMRect): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 function placeHint(card: HTMLElement): boolean {
-  const hint = card.querySelector<SVGSVGElement>('.hint');
+  const hint = card.querySelector('.hint');
   if (!hint) return false;
   const blocked = obstacles(card);
   for (const pose of hintPoses(card)) {
@@ -158,8 +151,8 @@ function hideHint(card: HTMLElement): void {
   card.classList.remove('is-hinted', 'is-hint-gone');
 }
 
-// Take it away early, once its reveal is over: it winds back if the panel still faces
-// front (scrolled off screen), or is reset if the panel has turned away meanwhile.
+// Take it away early, once its reveal is over: gone if the panel still faces front
+// (scrolled off screen), or reset if the panel has turned away meanwhile.
 function retireHint(card: HTMLElement): void {
   const h = hints.get(card);
   if (!h) return;
@@ -320,7 +313,7 @@ function init(): void {
         // scrolled while showing: it may run up to HINT_MARGIN past the screen's edges
         // (a nudge, or a phone's address bar, shouldn't cut it short); beyond, it retires
         if (card.classList.contains('is-hinted') && !card.classList.contains('is-hint-gone')) {
-          const hint = card.querySelector<SVGSVGElement>('.hint');
+          const hint = card.querySelector('.hint');
           if (hint && !onScreen(hintBoxes(hint), -HINT_MARGIN)) retireHint(card);
         }
       } else if (facing.delete(card)) retireHint(card);

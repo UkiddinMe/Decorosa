@@ -3,13 +3,13 @@
 // works.ts stamps `view-transition-name: artifact-hero` on it just before navigating.
 // Every piece floats frameless in the card's box, alive while live (pieces.ts): its cut-out as an
 // ArtifactPiece, or — the one flagged `tiger` — the tiger chest.
-// Outside the media (so it never flies with it), a tiny "click" arrow pointing at the drawn
+// Outside the media (so it never flies with it), a tiny "click" hint pointing at the drawn
 // piece's top-left corner, played by works.ts until the visitor first opens a work; and, on
 // a piece still for sale, a yellow star at its bottom-left one.
+import ClickHint from '../ClickHint.astro';
 import { artifactPath, type Artifact } from '../../data/artifacts';
 import ArtifactPiece from './ArtifactPiece.astro';
 import AvailableBadge from './AvailableBadge.astro';
-import WorkHint from './WorkHint.astro';
 import TigerPiece from './TigerPiece.astro';
 import { withBase } from '../../data/routes';
 import type { Sizes } from '../../data/images';
@@ -48,7 +48,7 @@ const [cx, cy] = corner().map((n) => +n.toFixed(3));
   data-artifact={artifact.id}
   data-card
   data-return
-  style={`--work-hint-spot-x:calc(var(--artifact-w) * ${cx});--work-hint-spot-y:calc(var(--artifact-w) * ${cy});--badge-x:calc(var(--artifact-w) * ${cx});--badge-y:calc(var(--artifact-w) * 1.5)`}
+  style={`--hint-spot-x:calc(var(--artifact-w) * ${cx});--hint-spot-y:calc(var(--artifact-w) * ${cy});--badge-x:calc(var(--artifact-w) * ${cx});--badge-y:calc(var(--artifact-w) * 1.5)`}
 >
   <span class="artifact-card__media" data-hero>
     {
@@ -67,16 +67,15 @@ const [cx, cy] = corner().map((n) => +n.toFixed(3));
   </span>
   <span class="artifact-card__title">{txt.title}</span>
   {artifact.available && <AvailableBadge label={dict.available} />}
-  <WorkHint label={dict.hint} seed={artifact.id.length * 13 + artifact.id.charCodeAt(0)} />
+  <ClickHint label={dict.hint} />
 </a>
 
 <style>
   .artifact-card {
     position: relative; /* the hint's box */
-    /* the hint (WorkHint.astro) drops onto the piece's corner (--work-hint-spot-*, set
-       above) from the upper left, its tip just short of it */
-    --work-hint-off-x: -3px;
-    --work-hint-off-y: -3px;
+    /* the hint points at the piece's corner (--hint-spot-*, set above), just short of it */
+    --hint-gap: 3px;
+    --hint-size: 14px;
     flex: 0 0 auto;
     width: var(--artifact-w);
     text-decoration: none;

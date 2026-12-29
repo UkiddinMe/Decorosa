@@ -1,0 +1,108 @@
+---
+// The "click me" sign at a showcase panel or a works card: the triangles (HintTriangles)
+// pointing at the piece, with the caption at their tail. Revealed by showcase.ts / works.ts
+// (.is-hinted on the card) and taken away a few seconds later (.is-hint-gone).
+// The scripts pick the pose too, data-hint-pose on the card: "tl" (from the piece's upper
+// left), "under" (the same, the caption under the tip), "br" (from its lower right),
+// "top" / "bottom" (straight down / up at it).
+import HintTriangles from './HintTriangles.astro';
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<span class="hint" aria-hidden="true">
+  <HintTriangles class="hint__triangles" />
+  <span class="hint__label">{label}</span>
+</span>
+
+<style>
+  /* A point, the triangles' tip: the card sets --hint-spot-x/y, the spot they point at,
+     --hint-gap, how far short of it they stop (on each axis they move along), and
+     --hint-size, the caption's size, which the triangles follow. works.ts may slide it
+     (--hint-nudge-x/y). Everything in it turns about the tip by --r. */
+  .hint {
+    --r: -45deg;
+    --dx: -1;
+    --dy: -1;
+    position: absolute;
+    left: calc(var(--hint-spot-x) + var(--dx) * var(--hint-gap) + var(--hint-nudge-x, 0px));
+    top: calc(var(--hint-spot-y) + var(--dy) * var(--hint-gap) + var(--hint-nudge-y, 0px));
+    width: 0;
+    height: 0;
+    rotate: var(--r);
+    font-size: var(--hint-size);
+    color: var(--c-black);
+    pointer-events: none;
+  }
+  :global([data-hint-pose='br']) .hint {
+    --r: 135deg;
+    --dx: 1;
+    --dy: 1;
+  }
+  :global([data-hint-pose='top']) .hint {
+    --r: 0deg;
+    --dx: 0;
+  }
+  :global([data-hint-pose='bottom']) .hint {
+    --r: 180deg;
+    --dx: 0;
+    --dy: 1;
+  }
+  .hint__triangles {
+    position: absolute;
+    left: -0.5em;
+    bottom: 0;
+  }
+  /* Beyond the tail, centred on the triangles' axis; turned back about that point, so it
+     always reads upright (a hair tilted by hand). Permanent Marker: the hand that wrote it. */
+  .hint__label {
+    position: absolute;
+    left: 0;
+    bottom: 3.4em;
+    translate: -50% 0;
+    rotate: calc(-6deg - var(--r));
+    transform-origin: 50% 100%;
+    font-family: 'Permanent Marker', var(--font-display);
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  :global([data-hint-pose='top']) .hint__label {
+    bottom: 2.9em;
+  }
+  /* below the tip instead, and ending there: narrower */
+  :global([data-hint-pose='under']) .hint__label {
+    left: -1.38em;
+    bottom: auto;
+    top: -0.88em;
+    transform-origin: 50% 0;
+  }
+  /* pointing up, the tail is below: the caption hangs from it */
+  :global([data-hint-pose='br']) .hint__label,
+  :global([data-hint-pose='bottom']) .hint__label {
+    bottom: auto;
+    top: -3.4em;
+    transform-origin: 50% 0;
+  }
+  :global([data-hint-pose='bottom']) .hint__label {
+    top: -2.9em;
+  }
+  :global(.is-hinted:not(.is-hint-gone)) .hint__label {
+    opacity: 1;
+    transition-duration: 0.3s;
+  }
+  :global(.is-hinted:not(.is-hint-gone)) .hint__triangles {
+    animation-name: hint-triangles;
+  }
+  /* No motion: all three, still, as long as the caption. */
+  @media (prefers-reduced-motion: reduce) {
+    :global(.is-hinted:not(.is-hint-gone)) .hint__triangles {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>

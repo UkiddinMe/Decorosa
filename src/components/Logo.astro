@@ -5,6 +5,7 @@
 // one split into two transparent layers — a spinning star and a static TM (see below).
 import { TM_SRC, boxStyle, glyphs, height, width } from '../data/logo';
 import { withBase } from '../data/routes';
+import HintTriangles from './HintTriangles.astro';
 
 interface Props {
   /** Where the starburst-TM glyph links (Contacts page for the current locale). */
@@ -13,12 +14,6 @@ interface Props {
   contactsLabel: string;
 }
 const { contactsHref, contactsLabel } = Astro.props;
-
-// The triangle stacked three times between the label and the star, pointing down at it: a
-// solid black shape in the manner of the wordmark's D, its sides barely bowed and its
-// corners blunt. viewBox units ≈ px at 16px.
-const TRIANGLE =
-  'M1.6 .9Q8 .4 14.4 .7Q15.9 .8 15.1 2.1Q12.5 6.6 9.1 10.6Q8.2 11.6 7.3 10.6Q3.6 6.8 .9 2.3Q.2 1.1 1.6 .9Z';
 ---
 
 <div class="logo" style={`aspect-ratio:${width} / ${height}`}>
@@ -39,9 +34,7 @@ const TRIANGLE =
           <span class="starburst__label is-peeking" aria-hidden="true" data-starburst-label>
             {contactsLabel}
           </span>
-          <svg class="starburst__triangles" viewBox="0 0 16 40" aria-hidden="true" focusable="false">
-            {[0, 14, 28].map((y) => <path d={TRIANGLE} transform={`translate(0 ${y})`} />)}
-          </svg>
+          <HintTriangles class="starburst__triangles" />
         </a>
       ) : (
         <span class="glyph" style={boxStyle(g)} data-glyph={g.key}>
@@ -172,44 +165,20 @@ const TRIANGLE =
       translate: 0 1em;
     }
   }
-  /* The triangles: stacked in the gap between the label and the star. Only shown during
-     the peek (the label's .is-peeking drives them, so a hover that hands the label over
-     also takes them away): once the label has settled they switch on one at a time,
-     top to bottom, go out together, and start again — three times. */
+  /* The triangles (HintTriangles): stacked in the gap between the label and the star. Only
+     shown during the peek (the label's .is-peeking drives them, so a hover that hands the
+     label over also takes them away): they play once the label has settled. */
   .starburst__triangles {
     position: absolute;
     left: 50%;
     bottom: calc(100% + 0.4em);
     translate: -50% 0;
-    width: 1em;
-    height: 2.5em;
     font-size: var(--step--1);
-    max-width: none;
     fill: var(--c-black);
-    opacity: 0;
-    pointer-events: none;
   }
   .starburst__label.is-peeking ~ .starburst__triangles {
-    animation: starburst-triangles 1s steps(1, end) 1.44s 3;
-  }
-  /* Held steps, no tweening: the clip's lower edge jumps from gap to gap. */
-  @keyframes starburst-triangles {
-    0% {
-      opacity: 1;
-      clip-path: inset(0 0 67.5%);
-    }
-    25% {
-      opacity: 1;
-      clip-path: inset(0 0 33%);
-    }
-    50% {
-      opacity: 1;
-      clip-path: inset(0);
-    }
-    80%,
-    100% {
-      opacity: 0;
-    }
+    animation-name: hint-triangles;
+    animation-delay: 1.44s;
   }
   .glyph--starburst:hover .starburst__label,
   .glyph--starburst:focus-visible .starburst__label {
