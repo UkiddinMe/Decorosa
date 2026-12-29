@@ -144,13 +144,14 @@ export const artifacts: Artifact[] = [
   {
     id: 'llorona',
     available: true,
+    year: 2025,
     image: { w: 1064, h: 1200 },
     world: 'desert',
     i18n: {
       it: {
         title: 'La Llorona',
-        subtitle: 'Lorem ipsum',
-        body: 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
+        subtitle: "(sogni d'oro)",
+        body: 'Piccola scrivania (bureau à cylindre) unica e dipinta a mano con decorazioni dorate e oniriche. Per trasformare lo spazio di casa in un piccolo sogno quotidiano.',
         chapters: [
           {
             title: 'Lorem ipsum dolor',
@@ -160,8 +161,8 @@ export const artifacts: Artifact[] = [
       },
       en: {
         title: 'Llorona',
-        subtitle: 'Lorem ipsum',
-        body: 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
+        subtitle: '(sweet dreams)',
+        body: 'A small, one-of-a-kind writing desk (bureau à cylindre), hand-painted with golden, dreamlike decorations. To turn the space of a home into a small everyday dream.',
         chapters: [
           {
             title: 'Lorem ipsum dolor',
