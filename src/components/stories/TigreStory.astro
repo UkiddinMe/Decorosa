@@ -7,6 +7,7 @@
 // it: the photos and the teaser fill the screen's whole height. Moves are driven by artifact.ts (ANIMATIONS.md).
 // Assets: scripts/build-story-assets.py -> public/assets/stories/tigre/.
 import TigerPiece from '../works/TigerPiece.astro';
+import YearMade from '../works/YearMade.astro';
 import { withBase } from '../../data/routes';
 import { sized } from '../../data/images';
 import type { Artifact } from '../../data/artifacts';
@@ -37,7 +38,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
   <section class="s info">
     <h1 class="info__title">{txt.title}</h1>
     {txt.subtitle && <p class="info__sub">{txt.subtitle}</p>}
-    <p class="info__body">{txt.body}</p>
+    <YearMade year={artifact.year} lang={lang} />
     <svg class="wave" viewBox="0 0 320 24" aria-hidden="true">
       <path d="M2 12 C 22 -2, 42 26, 62 12 S 102 -2, 122 12 S 162 26, 182 12 S 222 -2, 242 12 S 282 26, 318 10" />
     </svg>
@@ -165,12 +166,6 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     text-transform: uppercase;
     color: var(--tiger);
   }
-  .info__body {
-    max-width: 34ch;
-    font-size: var(--step--1);
-    line-height: 1.6;
-    opacity: 0.85;
-  }
   /* the mirror frame's painted waves, drawing themselves over and over */
   .wave {
     width: min(70%, 16rem);
@@ -231,13 +226,15 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/tig
     justify-content: center;
     gap: var(--space-s);
     padding: var(--space-l) var(--space-m);
+    container-type: inline-size;
     background: #000; /* the black of the painted stripes it runs into */
     color: var(--paper);
   }
   .text h2 {
     font-family: var(--font-futura);
-    font-size: var(--step-2);
-    line-height: 1;
+    font-size: clamp(1.75rem, 10cqi, 3rem);
+    line-height: 1.05;
+    text-wrap: balance;
   }
   .text p {
     font-size: var(--step--1);
