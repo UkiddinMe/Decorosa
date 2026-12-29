@@ -22,7 +22,7 @@ SIZED = re.compile(r'-(?:' + '|'.join(map(str, SIZES)) + r')\.webp$')
 # in a story's folder, not photos: the tiled walls and floor, the stripes and threads backgrounds and
 # the videos' posters
 STORY_SKIP = {'wall', 'floor', 'stripes', 'teaser', 'demo', 'rolltop', 'rolltop-front', 'turn', 'door', 'drawers',
-              'threads', 'threads-tall'}
+              'heap', 'heap-2x', 'heap-tall', 'heap-tall-2x'}
 
 
 def rel(pattern: str) -> list[str]:

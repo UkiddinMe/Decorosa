@@ -88,7 +88,7 @@ import tempfile
 
 import cv2
 import numpy as np
-from PIL import Image, ImageCms, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageCms, ImageFilter, ImageOps
 from scipy import ndimage
 from scipy.optimize import least_squares
 
@@ -125,21 +125,21 @@ def ricami() -> None:
 
 
 def ricami_threads() -> None:
-    """The page's ground: the photo of the threads, whole for landscape screens, its middle
-    strip for portrait ones. A phone's HEIC in Display P3, so brought to sRGB; softened by
-    about a pixel, which halves its weight, and quietened, to set it back behind the works."""
+    """The page's ground: the photo of the threads just as it is, only sized: whole for
+    landscape screens, its middle strip for portrait ones, each with a larger copy for dense
+    screens. A phone's HEIC in Display P3, so brought to sRGB."""
     from pillow_heif import register_heif_opener
 
     register_heif_opener()
     raw = ImageOps.exif_transpose(Image.open(os.path.join(RICAMI_SRC, 'sfondo ricami.HEIC')))
     p3 = ImageCms.ImageCmsProfile(io.BytesIO(raw.info['icc_profile']))
     img = ImageCms.profileToProfile(raw, p3, ImageCms.createProfile('sRGB'), outputMode='RGB')
-    for name, box, size in (('threads', (0, 0, *img.size), (1920, 2560)),
-                            ('threads-tall', RICAMI_STRIP, (900, 2070))):
-        out = img.resize(size, Image.LANCZOS, box=box).filter(ImageFilter.GaussianBlur(1))
-        out = ImageEnhance.Brightness(ImageEnhance.Color(out).enhance(0.92)).enhance(0.84)
+    whole = (0, 0, *img.size)
+    for name, box, size in (('heap', whole, (1920, 2560)), ('heap-2x', whole, (2560, 3413)),
+                            ('heap-tall', RICAMI_STRIP, (900, 2070)), ('heap-tall-2x', RICAMI_STRIP, (1200, 2760))):
+        out = img.resize(size, Image.LANCZOS, box=box)
         # a fresh picture: nothing of the phone's metadata goes with it
-        Image.fromarray(np.asarray(out)).save(os.path.join(OUT, name + '.webp'), quality=55, method=6)
+        Image.fromarray(np.asarray(out)).save(os.path.join(OUT, name + '.webp'), quality=60, method=6)
 
 
 def ffmpeg() -> str:
