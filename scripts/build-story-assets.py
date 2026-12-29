@@ -72,7 +72,7 @@ its line, straight to webp (they are small exports, so nothing is shrunk); the w
 collar's is among Ricami's, cropped to the back it hangs down.
 
 Le jeu de vivre (`MY/9. Tipografo/...`): one photo and the staged ink drawing, nothing more:
-  * both to webp;
+  * the photo to webp;
   * the piece cut off the drawing, where it was pasted face-on on white paper: the card's
     cut-out (`artifacts/le-jeu-de-vivre.webp`), enlarged as it is small there.
 
@@ -886,8 +886,6 @@ JEU_FOOT = 20  # its bottom edge was cut out wavy: trimmed straight, inside the 
 def jeu() -> None:
     save_webp(load(JEU_SRC, '45240A47-9B02-4167-9645-1468B6E21A7B_1_105_c.jpeg'), 'easel', quality=86)
     room = load(JEU_SRC, 'Tipografo_OK.png')
-    save_webp(room, 'room')
-
     near = room.crop(JEU_BOX)
     near = near.resize((near.width * 2, near.height * 2), Image.LANCZOS)
     near = near.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))

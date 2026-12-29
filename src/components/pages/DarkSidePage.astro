@@ -4,6 +4,7 @@
 // as DiscoWorld standing in the corners. Shared by both locales.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
+import MailForm from '../MailForm.astro';
 import SiteMenu from '../SiteMenu.astro';
 import { t } from '../../data/i18n';
 import { availableArtifacts, artifactArt, artifactPath } from '../../data/artifacts';
@@ -16,7 +17,8 @@ interface Props {
 const { lang } = Astro.props;
 const dict = t(lang);
 const d = dict.darkSide;
-const panels = [d.commissioni, d.collaborazioni] as const;
+const { commissioni, collaborazioni } = d;
+const subject = (title: string) => `${title} — DECOROSA`;
 ---
 
 <BaseLayout lang={lang} title={`${d.heading} — DECOROSA`} tone="dark">
@@ -57,16 +59,46 @@ const panels = [d.commissioni, d.collaborazioni] as const;
       </p>
 
       <div class="accordion">
-        {
-          panels.map((p) => (
-            <details name="dark-side">
-              <summary>{p.title}</summary>
-              <div class="accordion__body">
-                <p>{p.body}</p>
+        <details name="dark-side">
+          <summary id="commissioni">{commissioni.title}</summary>
+          <div class="accordion__body">
+            <MailForm lang={lang} subject={subject(commissioni.title)}>
+              <p>{commissioni.body}</p>
+              {/* One choice of three, checkboxes so that it can be taken back (contacts.ts
+                  keeps a single tick). Each value is the option as it reads in the mail. */}
+              <div class="choices" role="group" aria-labelledby="commissioni">
+                {
+                  commissioni.furniture.map((option) => (
+                    <label class="choices__option">
+                      <input
+                        type="checkbox"
+                        name="option"
+                        value={`${option} ${commissioni.newLife}`}
+                        aria-describedby="new-life"
+                      />
+                      <span>{option}</span>
+                    </label>
+                  ))
+                }
+                <p class="choices__shared" id="new-life">{commissioni.newLife}</p>
+                <label class="choices__option choices__option--scratch">
+                  <input type="checkbox" name="option" value={commissioni.scratch} />
+                  <span>{commissioni.scratch}</span>
+                </label>
               </div>
-            </details>
-          ))
-        }
+              {commissioni.after.map((text) => <p>{text}</p>)}
+            </MailForm>
+          </div>
+        </details>
+
+        <details name="dark-side">
+          <summary>{collaborazioni.title}</summary>
+          <div class="accordion__body">
+            <MailForm lang={lang} subject={subject(collaborazioni.title)}>
+              <p>{collaborazioni.body}</p>
+            </MailForm>
+          </div>
+        </details>
 
         <details name="dark-side">
           <summary>{d.prodotti.title}</summary>
@@ -98,6 +130,10 @@ const panels = [d.commissioni, d.collaborazioni] as const;
       </a>
     </article>
   </main>
+
+  <script>
+    import '../../scripts/accordion.ts';
+  </script>
 </BaseLayout>
 
 <style>
@@ -186,7 +222,8 @@ const panels = [d.commissioni, d.collaborazioni] as const;
     min-height: 100svh;
     display: grid;
     place-items: center;
-    padding: var(--space-l) var(--space-m);
+    /* the top always clears the fixed logo and back pill, however tall the open panel */
+    padding: max(var(--space-l), 5.5rem) var(--space-m) var(--space-l);
     color: #d4d8ef;
   }
   /* The text is the brightest thing in the room: soft lavender-white rather than pure
@@ -276,6 +313,15 @@ const panels = [d.commissioni, d.collaborazioni] as const;
   }
   .accordion__body {
     padding: 0 0.2em 1.4em;
+    color-scheme: dark;
+    /* MailForm in this room's colours; the filled pill matches the contacts link below */
+    --form-ink: #eceeff;
+    --form-muted: #a3a9c8;
+    --form-rule: rgb(238 241 255 / 0.3);
+    --form-outline: rgb(238 241 255 / 0.5);
+    --form-accent: var(--c-yellow);
+    --form-fill: var(--c-yellow);
+    --form-on-fill: #0a0f20;
   }
   .accordion__body p {
     margin: 0;
@@ -291,6 +337,69 @@ const panels = [d.commissioni, d.collaborazioni] as const;
   }
   .accordion details[open]::details-content {
     block-size: auto;
+  }
+
+  /* --- Commissioni's options ---------------------------------------------------------
+     Picking one greys out the others, which stay clickable: a click switches to them. The
+     "new life" line belongs to the first two, so only the third greys it. */
+  .choices {
+    --box: 1.2em;
+    --box-gap: 0.7em;
+    display: grid;
+  }
+  .choices__option {
+    display: flex;
+    align-items: center;
+    gap: var(--box-gap);
+    min-height: 2.75rem;
+    padding-block: 0.3em;
+    cursor: pointer;
+  }
+  .choices__option,
+  .choices__shared {
+    transition: color 0.25s var(--ease-out);
+  }
+  .choices .choices__shared {
+    padding-left: calc(var(--box) + var(--box-gap));
+    margin-bottom: 0.6em;
+  }
+  .choices input {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--box);
+    height: var(--box);
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    border: 1.5px solid currentColor;
+    border-radius: 0.2em;
+    cursor: inherit;
+  }
+  .choices input:checked {
+    background: var(--c-yellow);
+    border-color: var(--c-yellow);
+  }
+  .choices input:checked::before {
+    content: '';
+    width: 0.32em;
+    height: 0.62em;
+    margin-top: -0.12em;
+    border: solid #0a0f20;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+  .choices input:focus-visible {
+    outline: 2px solid var(--c-yellow);
+    outline-offset: 3px;
+  }
+  .choices:has(:checked) .choices__option:not(:has(:checked)),
+  .choices:has(.choices__option--scratch :checked) .choices__shared {
+    color: #757a97;
+  }
+  .choices__option:not(:has(:checked)):hover {
+    color: var(--c-yellow);
   }
 
   /* --- Product list ---------------------------------------------------------------

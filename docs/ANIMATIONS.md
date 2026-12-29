@@ -12,9 +12,9 @@ Map of the moving parts, in the order a visitor meets them.
 | Showcase spiral | `src/scripts/showcase.ts`, `showcase/Scene.astro`, `PanelCard.astro`, `Ladder3D.astro` |
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
-| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `vestiti.ts`, `jeu.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Site menu | `src/components/SiteMenu.astro`, `src/scripts/menu.ts` |
-| Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro` |
+| Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro`, `src/components/MailForm.astro` |
 
 **Reduced motion:** everything below is skipped when `prefers-reduced-motion` is on
 (`motion.ts → prefersReduced()`), and the showcase swaps to a plain list via CSS.
@@ -633,20 +633,9 @@ it advances (`--sewing`). Prints with a second photo (`[data-turn]`) cross-fade 
 hover, or toggle on tap where there is no hover; the label's two dots follow. Under
 reduced motion nothing swings and the stitches are sewn already.
 
-JeuStory's drawer (`TypeBox.astro`): its depth is real CSS 3D with no script. The scroller
-has the `perspective` (130svh; 150vw on portrait), the track, the grid and each box are
-`preserve-3d`, a box's back lies `--deep` behind the screen's plane and its walls and shelves
-are planes turned 90° between the two, so scrolling alone shows more of one side, less of the
-other. An `overflow`, `filter` or `opacity` on anything between scroller and box would flatten
-it; the pointer is let through the front planes (`pointer-events`) to the dice and the piece.
-The dice (`jeu.ts`) are cubes: a roll adds random quarter turns to `--rx`/`--ry` (always flat
-on a face) while `hop` bounces them; once on coming into view, then on hover or tap. On
-`--pan`: the arrows step down one ladder and up the other a rung at a time (CSS `round()`;
-where missing they stay put), the clouds drift, the flower turns, the bulb and the window light
-up mid-screen, the snake slithers (a dash moved along its wave, the head on the same path by
-`offset-path`). On their own: the drops fall, the heart beats, the flame licks; the eye follows
-the pointer (`[data-eye]`, `pieces.ts`) or glances about on touch. Reduced motion: no
-perspective, so the drawer is seen flat and straight on, and all of it still.
+JeuStory: only the snake moves, CSS on `--pan`, no script: its body is a dash moved along a
+wave (`stroke-dashoffset`), its head on the same path by `offset-path`. It lies still under
+reduced motion (`--rest`).
 
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past
@@ -665,13 +654,16 @@ colour (the current section stays filled).
 
 ## Dark-side accordion — `DarkSidePage.astro`
 
-No script: three `<details>` sharing one `name`, which is what makes them mutually
-exclusive. The glide is CSS only — `::details-content` animates `block-size` from `0` to
+Three `<details>` sharing one `name`, which is what makes them mutually exclusive. The
+glide is CSS only — `::details-content` animates `block-size` from `0` to
 `auto` (unlocked by `interpolate-size: allow-keywords` on the wrapper) with
 `content-visibility` in `transition-behavior: allow-discrete`. Browsers without
 `::details-content` simply snap open, which is the correct fallback. The summary marker is
 a hairline cross whose vertical stroke collapses (`background-size` → `0`) as the panel
-opens.
+opens. `accordion.ts` only holds the clicked heading in place while a taller panel above it
+closes, for Safari, which has no scroll anchoring.
+
+Commissioni's options grey out through `:has(:checked)`; `contacts.ts` keeps a single tick.
 
 The backdrop (gradient + mirrorball + animal) is a `position: fixed` layer, so it holds
 still while the column scrolls over it.
@@ -681,11 +673,11 @@ middle*: a `::before` with feathered gradient ends goes `scale: 0 1` → `1 1` a
 centre over 2.5s — far slower than the usual hover, because the spread is the whole
 gesture. Text and miniature are untouched; the row still nudges 0.3rem right.
 
-## Contacts micro-motion — `ContactsPage.astro`
+## Contacts micro-motion — `ContactsPage.astro`, `MailForm.astro`
 
-No script either. The fields carry `placeholder=" "`, so `:placeholder-shown` (plus
+No script. The fields carry `placeholder=" "`, so `:placeholder-shown` (plus
 `:focus`) tells CSS whether the floating label sits on the baseline or has ridden up into
-its uppercase micro-label position. Focus is drawn by a red rule scaled from `0 1` to
+its uppercase micro-label position. Focus is drawn by a red rule (yellow on the dark side) scaled from `0 1` to
 `1 1` (`transform-origin: left`) over the field's resting hairline — which is why the
 inputs turn the global focus outline off. The Email / Instagram values underline
 themselves the same way, animating a `background-size` from `0` to `100%`, and the submit
