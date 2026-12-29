@@ -46,11 +46,14 @@ def lossless(path: str) -> bool:
     return head[12:16] == b'VP8L' or (head[12:16] == b'VP8X' and head[30:34] == b'VP8L')
 
 
-def build() -> None:
-    for old in glob.glob(os.path.join(PUB, '**', '*.webp'), recursive=True):
+def build(folder: str = '') -> None:
+    """Every picture's copies, or only those of the pictures in one `folder` of assets/."""
+    for old in glob.glob(os.path.join(PUB, folder, '**', '*.webp'), recursive=True):
         if SIZED.search(old):
             os.remove(old)
     for group in groups():
+        if not group[0].startswith(folder):
+            continue
         ref = max(Image.open(os.path.join(PUB, group[0])).size)
         for path in group:
             src = os.path.join(PUB, path)

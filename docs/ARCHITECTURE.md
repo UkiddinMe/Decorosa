@@ -253,7 +253,7 @@ scripts/build-og-image.mjs)
                           parts (`<id>-<layer>.webp`, generated)
   assets/dark-side/       The DSOTM backdrop pair, ball + animal (webp, alpha), plus the
                           `-dim` pair the page uses (deeper magenta, lit from the right)
-  assets/bio/             Timeline photos: the comic's five pages + the workshop sign
+  assets/bio/             Timeline photos (one per event, the comic's pages, Portugal's works)
 scripts/slice-logo.mjs    One-off glyph slicer (see below); splits the starburst in two
 scripts/build-image-assets.py
                           One-off: derives the site's webps from the raw shots in the
@@ -346,12 +346,14 @@ year + card per entry; years may repeat (two 2016 slots, three 2018 ones) since 
 the number, drives the layout. The 15 entries carry the artist's own copy. Any card
 that has media opens a full-screen panel on the whole set (the comic is five pages); an
 `.mp4`/`.webm` src plays as a video there. The card's face is the first media item when
-that is an image, otherwise the card keeps its tint and wears a play mark. An empty list
-opens a blank panel, holding the place of artwork to come — that is 1994, waiting for its
-catalogue cover and painting clip. No `media` key at all and the card is a plain tint that
-does not open anything, which is `portogallo`.
+that is an image, otherwise the card keeps its tint and wears a play mark. `focus` is the
+part of a photo the near-square card is cropped around; `popOut` makes the photos after the
+cover pop out into a column on desktop hover (Portugal, see ANIMATIONS.md). No `media` key at
+all and the card is a plain tint that does not open anything, which is 1997 (`scuola`). The
+photos come from `I AM/I AM/`: `build-image-assets.py bio` remakes just them, upright, in sRGB
+and without metadata (the originals carry GPS positions).
 
-The showcase panels and two timeline events carry real artwork. Every artifact does too:
+The showcase panels and all timeline events but one carry real artwork. Every artifact does too:
 the first (`tigre-contro-tigre`) is the tiger chest, the rest a cut-out each — card and hero
 both. Titles and text are still placeholders.
 
