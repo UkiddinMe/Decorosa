@@ -5,11 +5,11 @@
 // ArtifactPiece, or — the one flagged `tiger` — the tiger chest.
 // Outside the media (so it never flies with it), a tiny "click" hint pointing at the drawn
 // piece's top-left corner, played by works.ts until the visitor first opens a work; and, on
-// a piece still for sale, a yellow star at its bottom-left one.
+// a piece still for sale or made to order, a star at its bottom-left one.
 import ClickHint from '../ClickHint.astro';
 import { artifactPath, type Artifact } from '../../data/artifacts';
 import ArtifactPiece from './ArtifactPiece.astro';
-import AvailableBadge from './AvailableBadge.astro';
+import StatusBadge from './StatusBadge.astro';
 import TigerPiece from './TigerPiece.astro';
 import { withBase } from '../../data/routes';
 import type { Sizes } from '../../data/images';
@@ -66,7 +66,8 @@ const [cx, cy] = corner().map((n) => +n.toFixed(3));
     }
   </span>
   <span class="artifact-card__title">{txt.title}</span>
-  {artifact.available && <AvailableBadge label={dict.available} />}
+  {artifact.available && <StatusBadge kind="available" label={dict.available} />}
+  {artifact.commissioned && <StatusBadge kind="commissioned" label={dict.commissioned} />}
   <ClickHint label={dict.hint} />
 </a>
 

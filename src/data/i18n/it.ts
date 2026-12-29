@@ -40,8 +40,8 @@ export type Dict = {
   bio: { heading: string };
   /** the caption on the lateral runs' scroll hint (bio, works) */
   scrollHint: string;
-  /** hint: the caption on the cards' click hints */
-  works: { heading: string; backToShowcase: string; hint: string; available: string };
+  /** hint: the caption on the cards' click hints; available, commissioned: their stars */
+  works: { heading: string; backToShowcase: string; hint: string; available: string; commissioned: string };
   /** an artifact's detail page: the label of its year, the link to the next one that closes it */
   artifact: { year: string; next: string; keepScrolling: string };
   darkSide: {
@@ -151,6 +151,7 @@ export const it: Dict = {
     backToShowcase: 'Torna al menù',
     hint: 'clicca',
     available: 'disponibile',
+    commissioned: 'commissione',
   },
   artifact: {
     year: 'Anno di realizzazione',

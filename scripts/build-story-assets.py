@@ -43,7 +43,8 @@ Attacchini (`MY/2. Attacchini/...`): one photo and the staged ink drawing, nothi
 
 Si sta come d'inverno (`MY/3. Si sta come d_inverno/...`): the artist's collage and one photo:
   * the collage (black wall, clock, drawn floor, the table's photo) with the photo's cream
-    square greyed out to white around the table; prints where the cut-out sits on it;
+    square greyed out to white around the table, and the clock's hands painted out (the
+    page draws live ones); prints where the cut-out sits on it;
   * the photo, straight to webp;
   * the drawn floor carried on past the collage, as SVG: right of the photo (wide) in the
     photo's own perspective (its tile grid fitted from its grout lines), fading in over the
@@ -543,6 +544,8 @@ INVERNO_SRC = os.path.join(DATA, 'MY', '3. Si sta come d_inverno', '3. Si sta co
 INVERNO_CUT = os.path.join(ROOT, 'public', 'assets', 'artifacts', 'si-sta-come.webp')
 # The picture is square: 2048 = the scene's side, the unit of everything below.
 SIDE = 2048
+# The wall clock's hub: its hands and it, all one drawing, go (clock.ts turns live ones there).
+CLOCK_HUB = (414, 472)
 # The whole floor redrawn, the collage's drawn lines and the photo's grout alike, as straight
 # lines in the photo's perspective (tile_grid): on past the collage's right edge until the
 # right skirting sinks under the page (landscape), and below it down to TALL_BOTTOM
@@ -688,6 +691,8 @@ def inverno() -> None:
     table = cv2.warpAffine(np.asarray(cut)[..., 3], M, (SIDE, SIDE)) / 255.0
     table = ndimage.grey_dilation(table, size=(5, 5))[..., None]
     a = picture.astype(np.float32)
+    drawn = ndimage.label(cv2.dilate((picture.max(2) > 8).astype(np.uint8), np.ones((13, 13))))[0]
+    a[drawn == drawn[CLOCK_HUB[::-1]]] = 0
     lum = (a @ np.float32([0.299, 0.587, 0.114]))[..., None] * (255 / 238)
     t = np.clip((lum - 226) / 22, 0, 1)
     grey = np.clip(lum + (255 - lum) * t * t * (3 - 2 * t), 0, 255)
@@ -705,7 +710,7 @@ def inverno() -> None:
                  STROKE * 4, cv2.LINE_AA, shift=4)
     ink = cv2.resize(ink, (SIDE, SIDE), interpolation=cv2.INTER_AREA)[..., None] / 255.0 * (1 - table)
     floor = (a * table + bare * (1 - table)) * (1 - ink) + 20 * ink
-    save_webp(Image.fromarray(floor.astype(np.uint8)), 'scene', long_side=SIDE, quality=86)
+    save_webp(Image.fromarray(floor.astype(np.uint8)), 'room', long_side=SIDE, quality=86)
     save_webp(load(os.path.dirname(INVERNO_SRC), 'si sta come d_inverno sui tavoli le foglie.jpeg'), 'photo')
     parts = {'floor-wide': svg_of(box, segs), 'floor-tall': svg_of((0, SIDE, SIDE, TALL_BOTTOM), segs)}
     for name, svg in parts.items():

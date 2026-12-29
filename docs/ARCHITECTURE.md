@@ -100,8 +100,9 @@ src/
       ArtifactCard.astro  One card of the "MY" run (links to its detail page): the piece
                           as an ArtifactPiece, frameless on the 2:3 box's floor — or,
                           for the one flagged `tiger` in artifacts.ts, a TigerPiece
-      AvailableBadge.astro The yellow spinning starburst at the bottom-left of a piece still for
-                          sale (label `works.available` in i18n)
+      StatusBadge.astro   The spinning starburst at the bottom-left of a piece still for sale
+                          (yellow) or made to order (black, gone after a few seconds); labels
+                          `works.available` / `works.commissioned` in i18n
       ArtifactPiece.astro A cut-out as a live SVG: its moving parts laid back over it
                           (tree in motion.ts) + the CSS that animates them while live.
                           Used by the card and by its detail hero
@@ -112,7 +113,7 @@ src/
                           container's width; used by the card and by its detail hero
       NextWork.astro      Closes every detail page: the next artifact (wrapping round) as
                           cut-out + title; a click or scrolling on past the end goes there
-      YearMade.astro      "Anno di realizzazione <year>", the last line under a piece's texts
+      YearMade.astro      "Anno di realizzazione: <year>", the last line under a piece's texts
                           (`year` in artifacts.ts, label `artifact.year` in i18n; `--year-ink`
                           tints it to a page's accent)
       EndCard.astro       The card that closes the run, back up to the showcase. Same plate
@@ -164,7 +165,8 @@ src/
                           the heads (ringed in chalk), the photo whole, then flowers,
                           leaves and a small frieze pill (ringed in sage); all on a
                           ground of the fowls' dotted plumage
-                          InvernoStory: the artist's collage (black wall, clock, drawn
+                          InvernoStory: the artist's collage (black wall, a clock whose
+                          hands are live SVG on Italian time (clock.ts), drawn
                           floor) with the live piece laid exactly over its table; the
                           floor runs on right of the photo in its own perspective, under
                           the skirting (the photo's top edge) until that sinks off the
@@ -212,6 +214,7 @@ src/
                           pure scenery, the artifact page slots its hero + caption in
   scripts/                Client-side TS (see ANIMATIONS.md)
     lenis.ts  motion.ts  showcase.ts  transition.ts
+    clock.ts              The Inverno wall clock's hands: the time in Italy, every second
     logo.ts               Hands the starburst label from its peek animation to CSS hover
     hscroll.ts            Shared sideways-scroll plumbing (+ the `PORTRAIT` query / axis)
     came-from.ts          Path the last SPA navigation left (loaded by BaseLayout)
@@ -329,7 +332,7 @@ that floats frameless at its own `width`.
 **`src/data/artifacts.ts`** — one entry per artwork: `id` (slug, also the cut-out's
 name, `public/assets/artifacts/<id>.webp`), `image` (its intrinsic size), `world` (which `worlds/*` component renders
 its detail scenery), an optional `available` flag (only flagged pieces make
-`availableArtifacts`, the list the dark-side page shows, and wear the works run's star) and IT/EN `i18n`
+`availableArtifacts`, the list the dark-side page shows, and wear the works run's yellow star), an optional `commissioned` one (its black star) and IT/EN `i18n`
 title, optional subtitle and body, an optional `year` (shown by YearMade), plus optional `chapters` (the extra text blocks a story shows, in
 order), and an optional `collection` flag (a set of works, not one: its page runs
 downwards on every screen — `.artifact--down` in ArtifactPage, `data-down` for
@@ -430,12 +433,12 @@ For the Attacchini (`MY/2. Attacchini/…`): the photo and the ink drawing to we
 crops of the photo (`ATTACCHINI_CROPS`, enlarged 3x — the photo is small).
 For Si sta come d'inverno (`MY/3. Si sta come d_inverno/…`): the collage
 (`Opera_senza_titolo.png`) with its pasted photo's cream square greyed to white around the
-table (the cut-out, registered on it by SIFT, keeps its colour; the script prints where it
+table and the clock's painted hands removed (the cut-out, registered on it by SIFT, keeps its colour; the script prints where it
 sits — the page's `.scene__piece` box), the photo, and the floor redrawn as one.
 The photo's tile grid as a homography — its grout lines (Hough) give the rows' and joints'
 vanishing points and spacings, refined by least squares — then, with all thin darks below
 the walls cleared (grout and drawn lines; the shadow stays), save the artist's left
-skirting: straight lines baked into `scene` off the table, carried on in `floor-wide` past
+skirting: straight lines baked into `room` off the table, carried on in `floor-wide` past
 its right edge until the right skirting sinks under the page (the script prints its box).
 The left skirting is carried on to the corner at her spacing and lean; the right one is the
 grid's top row, its joints at one lean; the floor's joints meet `JOINT_CALM` times further
