@@ -1,19 +1,22 @@
-// Contacts form. The site is static, so there are two ways to actually deliver a mail:
+// The mail forms (MailForm.astro). The site is static, so there are two ways to actually
+// deliver a mail:
 //   1. PUBLIC_CONTACT_ENDPOINT is set at build time → JSON POST to that mail relay
 //      (Formspree/Web3Forms/Basin all accept this shape), handled in place.
-//   2. no endpoint → open a blank message to the address in the visitor's own mail
-//      client via a bare `mailto:` link; they write it themselves.
+//   2. no endpoint → open a message to the address in the visitor's own mail client via
+//      `mailto:`: filled in when the form has a subject (dark side), blank otherwise
+//      (contacts), where they write it themselves.
 // Lifecycle-safe for View-Transition navigation.
 
 let cleanup: Array<() => void> = [];
 
 function init(): void {
-  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
-  if (!form) return;
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach(wire);
+}
 
+function wire(form: HTMLFormElement): void {
   const status = form.querySelector<HTMLElement>('[data-contact-status]');
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-  const { endpoint = '', to = '' } = form.dataset;
+  const { endpoint = '', to = '', subject } = form.dataset;
 
   const say = (text: string, state: 'idle' | 'error' = 'idle'): void => {
     if (!status) return;
@@ -28,15 +31,15 @@ function init(): void {
     const data = new FormData(form);
     if (data.get('_gotcha')) return; // bot
 
+    const email = String(data.get('email') ?? '');
+    // the ticked option, where the form has any, opens the text of the mail
+    const message = [data.get('option'), data.get('message')].filter(Boolean).join('\n\n');
+
     if (!endpoint) {
       say(form.dataset.fallback ?? '');
-      window.location.href = `mailto:${to}`;
+      window.location.href = `mailto:${to}` + (subject ? prefill(subject, `${message}\n\n${email}`) : '');
       return;
     }
-
-    const name = String(data.get('name') ?? '');
-    const email = String(data.get('email') ?? '');
-    const message = String(data.get('message') ?? '');
 
     form.dataset.busy = 'true';
     if (button) button.disabled = true;
@@ -45,7 +48,8 @@ function init(): void {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name, email, message }),
+        // `undefined` keys are left out
+        body: JSON.stringify({ name: data.get('name') ?? undefined, email, subject, message }),
       });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
@@ -58,8 +62,26 @@ function init(): void {
     }
   };
 
+  // Options are checkboxes, so that a tick can be taken back, but only one stays ticked.
+  const onChange = ({ target }: Event): void => {
+    if (!(target instanceof HTMLInputElement) || target.name !== 'option' || !target.checked) return;
+    form.querySelectorAll<HTMLInputElement>('[name="option"]').forEach((option) => {
+      option.checked = option === target;
+    });
+  };
+
   form.addEventListener('submit', onSubmit);
-  cleanup.push(() => form.removeEventListener('submit', onSubmit));
+  form.addEventListener('change', onChange);
+  cleanup.push(() => {
+    form.removeEventListener('submit', onSubmit);
+    form.removeEventListener('change', onChange);
+  });
+}
+
+/** The query of a `mailto:` link; line breaks must be CRLF there (RFC 6068). */
+function prefill(subject: string, body: string): string {
+  const crlf = body.replace(/\r?\n/g, '\r\n');
+  return `?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(crlf)}`;
 }
 
 function teardown(): void {

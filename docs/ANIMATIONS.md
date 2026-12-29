@@ -14,7 +14,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
 | Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Site menu | `src/components/SiteMenu.astro`, `src/scripts/menu.ts` |
-| Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro` |
+| Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro`, `src/components/MailForm.astro` |
 
 **Reduced motion:** everything below is skipped when `prefers-reduced-motion` is on
 (`motion.ts → prefersReduced()`), and the showcase swaps to a plain list via CSS.
@@ -655,13 +655,16 @@ colour (the current section stays filled).
 
 ## Dark-side accordion — `DarkSidePage.astro`
 
-No script: three `<details>` sharing one `name`, which is what makes them mutually
-exclusive. The glide is CSS only — `::details-content` animates `block-size` from `0` to
+Three `<details>` sharing one `name`, which is what makes them mutually exclusive. The
+glide is CSS only — `::details-content` animates `block-size` from `0` to
 `auto` (unlocked by `interpolate-size: allow-keywords` on the wrapper) with
 `content-visibility` in `transition-behavior: allow-discrete`. Browsers without
 `::details-content` simply snap open, which is the correct fallback. The summary marker is
 a hairline cross whose vertical stroke collapses (`background-size` → `0`) as the panel
-opens.
+opens. `accordion.ts` only holds the clicked heading in place while a taller panel above it
+closes, for Safari, which has no scroll anchoring.
+
+Commissioni's options grey out through `:has(:checked)`; `contacts.ts` keeps a single tick.
 
 The backdrop (gradient + mirrorball + animal) is a `position: fixed` layer, so it holds
 still while the column scrolls over it.
@@ -671,11 +674,11 @@ middle*: a `::before` with feathered gradient ends goes `scale: 0 1` → `1 1` a
 centre over 2.5s — far slower than the usual hover, because the spread is the whole
 gesture. Text and miniature are untouched; the row still nudges 0.3rem right.
 
-## Contacts micro-motion — `ContactsPage.astro`
+## Contacts micro-motion — `ContactsPage.astro`, `MailForm.astro`
 
-No script either. The fields carry `placeholder=" "`, so `:placeholder-shown` (plus
+No script. The fields carry `placeholder=" "`, so `:placeholder-shown` (plus
 `:focus`) tells CSS whether the floating label sits on the baseline or has ridden up into
-its uppercase micro-label position. Focus is drawn by a red rule scaled from `0 1` to
+its uppercase micro-label position. Focus is drawn by a red rule (yellow on the dark side) scaled from `0 1` to
 `1 1` (`transform-origin: left`) over the field's resting hairline — which is why the
 inputs turn the global focus outline off. The Email / Instagram values underline
 themselves the same way, animating a `background-size` from `0` to `100%`, and the submit

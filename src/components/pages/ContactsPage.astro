@@ -5,9 +5,9 @@
 // uppercase letterspaced micro-labels, hairline rules, pill CTA with a growing arrow.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
+import MailForm from '../MailForm.astro';
 import SiteMenu from '../SiteMenu.astro';
 import { t } from '../../data/i18n';
-import { withBase } from '../../data/routes';
 
 interface Props {
   lang: 'it' | 'en';
@@ -15,11 +15,6 @@ interface Props {
 const { lang } = Astro.props;
 const dict = t(lang);
 const ig = dict.contacts.instagram.replace('@', '');
-// The site is fully static, so the form needs an external mail relay (Formspree,
-// Web3Forms, Basin — anything that accepts a JSON POST). Set PUBLIC_CONTACT_ENDPOINT
-// at build time to enable it; without it submitting simply opens a blank message to
-// the address in the visitor's own mail client (see src/scripts/contacts.ts).
-const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
 ---
 
 <BaseLayout lang={lang} title={`${dict.contacts.heading} — DECOROSA`}>
@@ -51,69 +46,11 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
       </ul>
     </section>
 
-    <form
-      class="contacts__form"
-      data-contact-form
-      data-endpoint={endpoint}
-      data-to={dict.contacts.email}
-      data-sending={dict.contacts.form.sending}
-      data-sent={dict.contacts.form.sent}
-      data-error={dict.contacts.form.error}
-      data-fallback={dict.contacts.form.fallback}
-      method="post"
-      action={endpoint || `mailto:${dict.contacts.email}`}
-    >
+    <div class="contacts__letter">
       <h2 class="contacts__form-title">{dict.contacts.form.title}</h2>
-
-      {/* placeholder=" " is what drives the floating labels (:placeholder-shown) */}
-      <label class="field">
-        <input
-          class="field__input"
-          type="text"
-          name="name"
-          autocomplete="name"
-          placeholder=" "
-          required
-        />
-        <span class="field__label">{dict.contacts.form.name}</span>
-      </label>
-      <label class="field">
-        <input
-          class="field__input"
-          type="email"
-          name="email"
-          autocomplete="email"
-          placeholder=" "
-          required
-        />
-        <span class="field__label">{dict.contacts.form.email}</span>
-      </label>
-      <label class="field">
-        <textarea class="field__input" name="message" rows="5" placeholder=" " required></textarea>
-        <span class="field__label">{dict.contacts.form.message}</span>
-      </label>
-
-      {/* honeypot: bots fill it, humans never see it */}
-      <label class="contacts__trap" aria-hidden="true">
-        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
-      </label>
-
-      <div class="contacts__actions">
-        <button class="contacts__submit" type="submit">
-          <span>{dict.contacts.form.submit}</span>
-        </button>
-        <p class="contacts__status" data-contact-status role="status" aria-live="polite"></p>
-      </div>
-      {/* the notice must be reachable where the data is collected */}
-      <a class="contacts__privacy" href={withBase(lang === 'it' ? '/privacy' : '/en/privacy')}>
-        {dict.contacts.form.privacy}
-      </a>
-    </form>
+      <MailForm lang={lang} withName />
+    </div>
   </main>
-
-  <script>
-    import '../../scripts/contacts.ts';
-  </script>
 </BaseLayout>
 
 <style>
@@ -146,7 +83,7 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
       align-items: center;
       gap: calc(var(--space-l) * 1.2);
     }
-    .contacts__form {
+    .contacts__letter {
       padding-left: calc(var(--space-l) * 1.2);
       border-left: 1px solid rgb(20 20 20 / 0.14);
     }
@@ -201,7 +138,7 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
   }
 
   /* --- Letter column ---------------------------------------------------------------- */
-  .contacts__form {
+  .contacts__letter {
     display: grid;
     gap: var(--space-s);
     max-width: 34rem;
@@ -215,154 +152,5 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
     text-transform: uppercase;
     color: var(--c-grey);
     margin-bottom: var(--space-s);
-  }
-
-  /* Underline-only fields: no boxes, and the label rides up out of the way once the field
-     has focus or content. */
-  .field {
-    position: relative;
-    display: block;
-  }
-  .field__input {
-    display: block;
-    width: 100%;
-    font: inherit;
-    color: inherit;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid rgb(20 20 20 / 0.25);
-    border-radius: 0;
-    padding: 1.5rem 0 0.55rem;
-  }
-  /* the sweeping rule below is the focus indicator */
-  .field__input:focus,
-  .field__input:focus-visible {
-    outline: none;
-  }
-  textarea.field__input {
-    resize: vertical;
-    min-height: 6rem;
-  }
-  .field__label {
-    position: absolute;
-    left: 0;
-    top: 1.5rem;
-    font-family: var(--font-display);
-    color: var(--c-grey);
-    pointer-events: none;
-    transition:
-      translate var(--dur-med) var(--ease-out),
-      font-size var(--dur-med) var(--ease-out),
-      letter-spacing var(--dur-med) var(--ease-out),
-      color var(--dur-med) var(--ease-out);
-  }
-  .field__input:focus + .field__label,
-  .field__input:not(:placeholder-shown) + .field__label {
-    translate: 0 -1.5rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--c-black);
-  }
-  /* Accent rule drawn over the hairline, growing from the left on focus. */
-  .field::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1.5px;
-    background: var(--accent);
-    scale: 0 1;
-    transform-origin: left;
-    transition: scale var(--dur-med) var(--ease-out);
-  }
-  .field:focus-within::after {
-    scale: 1 1;
-  }
-
-  /* honeypot — off-screen rather than display:none so bots still see it */
-  .contacts__trap {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-
-  .contacts__actions {
-    margin-top: var(--space-s);
-    display: flex;
-    align-items: center;
-    gap: var(--space-s);
-    flex-wrap: wrap;
-  }
-  /* Same pill as the dark-side call to action: a hairline outline that fills on hover,
-     the label sliding left to make room for an arrow, so the width never changes. */
-  .contacts__submit {
-    font-family: var(--font-futura);
-    font-size: var(--step-0);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 0.7em 1.6em;
-    border: 1.5px solid rgb(20 20 20 / 0.5);
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    transition:
-      background 0.25s var(--ease-out),
-      border-color 0.25s var(--ease-out),
-      color 0.25s var(--ease-out);
-  }
-  .contacts__submit span::after {
-    content: '→';
-    display: inline-block;
-    width: 0;
-    opacity: 0;
-    translate: -0.4em 0;
-    transition:
-      width 0.25s var(--ease-out),
-      opacity 0.25s var(--ease-out),
-      translate 0.25s var(--ease-out);
-  }
-  .contacts__submit:hover,
-  .contacts__submit:focus-visible {
-    background: var(--c-black);
-    border-color: var(--c-black);
-    color: var(--c-white);
-  }
-  .contacts__submit:hover span::after,
-  .contacts__submit:focus-visible span::after {
-    width: 1.1em;
-    opacity: 1;
-    translate: 0 0;
-  }
-  .contacts__submit[disabled] {
-    cursor: progress;
-    opacity: 0.5;
-  }
-  .contacts__status {
-    margin: 0;
-    font-size: var(--step--1);
-    font-style: italic;
-    color: var(--c-grey);
-  }
-  .contacts__privacy {
-    width: fit-content;
-    font-family: var(--font-display);
-    font-size: 0.7rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--c-grey);
-    text-underline-offset: 0.3em;
-  }
-  .contacts__privacy:hover,
-  .contacts__privacy:focus-visible {
-    color: var(--c-black);
-  }
-  .contacts__status[data-state='error'] {
-    color: var(--accent);
-    font-style: normal;
   }
 </style>
