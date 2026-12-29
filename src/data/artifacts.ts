@@ -129,16 +129,15 @@ export const artifacts: Artifact[] = [
     id: 'drago',
     image: { w: 1022, h: 1200 },
     world: 'jungle',
+    year: 2024,
     i18n: {
       it: {
         title: "L'anno del drago di legno",
-        subtitle: 'Lorem ipsum',
-        body: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur.',
+        body: "Ho scoperto pochi giorni prima del capodanno cinese che questo sarebbe stato l'anno del drago di legno e ho deciso di dedicare questo pezzo al simbolo di fortuna e prosperità.",
       },
       en: {
         title: 'The Year of the Wood Dragon',
-        subtitle: 'Lorem ipsum',
-        body: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur.',
+        body: 'A few days before Chinese New Year I found out that this would be the year of the wood dragon, and I decided to dedicate this piece to the symbol of good fortune and prosperity.',
       },
     },
   },
