@@ -21,19 +21,15 @@ const { artifact, lang, down = false, across = false } = Astro.props;
 const dict = t(lang);
 const next = artifacts[(artifacts.indexOf(artifact) + 1) % artifacts.length];
 const art = artifactArt(next);
-// No width/height: it is sized by max-width/max-height alone, which keep its proportions only
-// while both are auto. Its natural size is then `sizes` wide, so that must not fall short of
-// the box (min(70%, 36svh); on portrait 70% comes to ~55vw).
-const img = art && (({ width, height, ...rest }) => rest)(sized(art.src, art.w, art.h));
 ---
 
 <a class:list={['next-work', { 'next-work--down': down, 'next-work--across': across }]} href={withBase(artifactPath(next.id, lang))} data-next>
   <span class="next-work__label">{dict.artifact.next}</span>
   <span class="next-work__media" data-next-media>
     {
-      img && (
+      art && (
         <img
-          {...img}
+          {...sized(art.src, art.w, art.h)}
           sizes="(orientation: portrait) 60vw, 36svh"
           alt=""
           loading="lazy"
@@ -73,16 +69,19 @@ const img = art && (({ width, height, ...rest }) => rest)(sized(art.src, art.w, 
   }
   .next-work__media {
     width: min(70%, 36svh);
+    position: relative;
     aspect-ratio: 1;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
     transition: translate 0.5s var(--ease-out);
   }
+  /* out of the flow, or in Safari a tall picture (Ricami's) stretches the square to its own
+     height, and is drawn as wide as the square */
   .next-work__media img {
-    max-width: 100%;
-    max-height: 100%;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
+    object-position: 50% 100%;
     filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.22));
   }
   .next-work__title {
