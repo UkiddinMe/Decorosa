@@ -113,16 +113,15 @@ export const artifacts: Artifact[] = [
     id: 'giungla-dei-colori',
     image: { w: 842, h: 1200 },
     world: 'disco',
+    year: 2020,
     i18n: {
       it: {
         title: 'La giungla dei colori primari',
-        subtitle: 'Lorem ipsum',
-        body: 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.',
+        body: "Cercando di restare fedele all'origine del colore, utilizzando solo i colori primari e il loro potenziale creativo, ho raffigurato su questi panchetti tre tipi di giungle a me care, passando da una pantera in un mondo onirico a delle tigri rappresentate in modo più infantile ad un ghepardo dalle linee più pulite.",
       },
       en: {
         title: 'Giungla dei colori primari',
-        subtitle: 'Lorem ipsum',
-        body: 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.',
+        body: 'Trying to stay true to the origin of colour, using only the primary colours and their creative potential, I depicted on these stools three kinds of jungle dear to me, going from a panther in a dreamlike world to tigers portrayed in a more childlike way to a cheetah with cleaner lines.',
       },
     },
   },
