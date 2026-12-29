@@ -304,13 +304,11 @@ export const artifacts: Artifact[] = [
     i18n: {
       it: {
         title: 'Ricami',
-        subtitle: 'Lorem ipsum',
         body: "Questa è una selezione dei tanti ricami che negli anni hanno contribuito a riempirmi il tempo libero. Iniziati un po' per gioco, hanno poi preso strade fantasiose diventando elementi di arredo e non solo.",
         chapters: RICAMI_WORKS,
       },
       en: {
         title: 'Embroidery',
-        subtitle: 'Lorem ipsum',
         body: 'This is a selection of the many embroideries that have helped fill my free time over the years. Begun somewhat for fun, they then took imaginative paths, becoming furnishing pieces and more.',
         chapters: RICAMI_WORKS,
       },
