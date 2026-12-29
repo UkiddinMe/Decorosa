@@ -618,7 +618,7 @@ by `--pan` × its size's `--drift` — the big ones ahead of the scroll, the sma
 (×0.6 on portrait). Behind them the photo of the threads (`.ground img`, fixed, taller than the
 screen) travels slowly up by the `--pan` of `.ground`, a box as tall as the story: its top shows
 at the opening, its foot by the next work. The running stitch (`ricami.ts`): one Catmull-Rom path
-from the opening needle's tip through every work's centre (under them) and off the page's foot,
+from the opening needle's tip (over its cloth) through every work's centre (under them) and off the page's foot,
 rebuilt on resize, drawn twice (a wider dark stroke under it is its outline); its dashes are written out one by one down to 62% of the screen, then a gap (cheaper to
 paint than a mask), and a small needle, turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
 place, the photo still at its middle) and the stitch is shown whole, needle-less. The quote's water
