@@ -16,6 +16,7 @@
 // roll-top rolls up as its slice crosses the screen (`.rt`). Moves: ANIMATIONS.md.
 // Assets: scripts/build-story-assets.py llorona -> public/assets/stories/llorona/.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
+import YearMade from '../works/YearMade.astro';
 import LloronaDrip from './LloronaDrip.astro';
 import { withBase } from '../../data/routes';
 import { sized } from '../../data/images';
@@ -54,6 +55,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     {txt.subtitle && <p class="carve__sub">{txt.subtitle}</p>}
     <span class="stars" aria-hidden="true"><i></i><i></i><i></i></span>
     <p class="carve__body">{txt.body}</p>
+    <YearMade year={artifact.year} lang={lang} />
   </section>
 
 
@@ -412,6 +414,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     background: #dcc6aa;
     box-shadow: 0 0 3svh rgb(14 8 4 / 0.45);
     --cut: #5e4130;
+    --year-ink: var(--lacquer);
   }
   .carve__title,
   .carve__head {
@@ -432,10 +435,9 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     font-size: clamp(1.6rem, 10.5cqi, 3.2rem);
   }
   .carve__sub {
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-family: var(--font-futura);
+    font-size: var(--step-1);
+    line-height: 1.1;
     color: var(--lacquer);
     text-shadow: 0.04em 0.05em 0 rgb(255 244 228 / 0.6);
   }
@@ -444,6 +446,24 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/llo
     font-size: var(--step--1);
     line-height: 1.6;
     color: #4a3324;
+  }
+
+  /* a phone on its side: the words smaller, to fit the panel */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .carve {
+      gap: 0.4rem;
+      padding-block: 0.5rem;
+    }
+    .carve__title {
+      font-size: 2rem;
+    }
+    .carve__sub {
+      font-size: 1rem;
+    }
+    .carve__body {
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
   }
 
   /* the gilt stars of the desk's top, turning slowly, out of step: a warm glow round

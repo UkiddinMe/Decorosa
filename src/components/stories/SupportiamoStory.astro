@@ -7,6 +7,7 @@
 // on landscape, smaller and standing at its foot on portrait.
 // Assets: scripts/build-story-assets.py supportiamo -> public/assets/stories/supportiamo/.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
+import YearMade from '../works/YearMade.astro';
 import { sized, sizedSrc, sizesAttr } from '../../data/images';
 import { withBase } from '../../data/routes';
 import type { Artifact } from '../../data/artifacts';
@@ -51,8 +52,8 @@ const U = 900;
     <i class="sofa sofa--lit" style={`--shape:url(${withBase(sizedSrc(file('sofa'), 1200))})`} aria-hidden="true"></i>
     <div class="words">
       <h1 class="words__title">{txt.title}</h1>
-      {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
       <p class="words__body">{txt.body}</p>
+      <YearMade year={artifact.year} lang={lang} />
     </div>
   </div>
 </div>
@@ -185,17 +186,27 @@ const U = 900;
     line-height: 0.95;
     letter-spacing: 0.01em;
     text-transform: uppercase;
-  }
-  .words__sub {
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    text-wrap: balance;
   }
   .words__body {
     max-width: 44ch;
+    text-wrap: pretty;
     font-size: var(--step--1);
     line-height: 1.6;
+  }
+
+  /* a phone on its side: the words smaller, to fit the wall */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .words {
+      gap: 0.4rem;
+    }
+    .words__title {
+      font-size: 1.75rem;
+    }
+    .words__body {
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
   }
 
   /* The language pill: white, ringed in the drawing's ink; the bar is the painted sky's blue. */
