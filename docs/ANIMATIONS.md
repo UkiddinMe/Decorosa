@@ -12,7 +12,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Showcase spiral | `src/scripts/showcase.ts`, `showcase/Scene.astro`, `PanelCard.astro`, `Ladder3D.astro` |
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
-| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Site menu | `src/components/SiteMenu.astro`, `src/scripts/menu.ts` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro`, `src/components/MailForm.astro` |
 
@@ -597,14 +597,13 @@ shows its back); scrolling passes them by but also stirs them along the page's a
 area (10–34). Nothing under reduced motion. The table's own vein-drawing move is the
 piece's, as on its card.
 
-RicamiStory's moves: each work (`[data-pan]`) slides in from its side, tilted and faint,
+RicamiStory's moves, CSS only, on `--pan`: each work (`[data-pan]`) slides in from its side, tilted,
 until a fifth of the way up the screen (`--enter`, from `--pan`), and drifts along the axis
 by `--pan` × its size's `--drift` — the big ones ahead of the scroll, the small behind it
-(×0.6 on portrait); behind them one great hollow embroidery hoop (`.hoop`, sticky) goes down the page slower than the scroll: `ricami.ts` writes `--hoop`, 0 (just under the screen) once the first work is well in, 1 (just over it) at the works' foot; under reduced motion it lies still behind the first works. The running stitch (`ricami.ts`): one Catmull-Rom path from the opening needle's tip through
-every work's centre (under them) and off the page's foot, rebuilt on resize; a mask's
-single dash, as long as the path, shows it down to 62% of the screen, and a small needle,
-turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
-place) and the stitch is shown whole, needle-less.
+(×0.6 on portrait). Behind them the photo of the threads (`.ground img`, fixed, taller than the
+screen) travels slowly up by the `--pan` of `.ground`, a box as tall as the story: its top shows
+at the opening, its foot by the next work. Under reduced motion `--pan` is never written: all in
+place, the photo still at its middle.
 
 DivanoStory: its branch is still; only the photo fruits drift inside their mask, on `--pan`.
 
