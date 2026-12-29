@@ -40,8 +40,7 @@ src/
       LandingPage.astro   ShowcasePage.astro
       ContactsPage.astro  Editorial two-column spread, split by a hairline: address
                           column (title, italic standfirst, Email + Instagram rows whose
-                          rule sweeps in on hover) and the mail form — underline-only
-                          fields with floating labels and a pill submit (see Contact form)
+                          rule sweeps in on hover) and the mail form (MailForm)
       PrivacyPage.astro   The privacy notice: one narrow column of titled sections
                           (`privacy` in i18n), back link to the contacts page
       BioPage.astro       WorksPage.astro      ArtifactPage.astro
@@ -49,13 +48,17 @@ src/
                           each other) over a fixed backdrop layer (a dark room: deep
                           navy-to-black, a corner vignette, one dim blurred shaft on the
                           right; the text glows softly as the brightest thing), then a native
-                          <details name> accordion: Commissioni, Collaborazioni and
-                          Prodotti disponibili — the last one a list of every artifact
+                          <details name> accordion: Commissioni and Collaborazioni —
+                          text plus a MailForm each, Commissioni with three options to
+                          pick from — and Prodotti disponibili, a list of every artifact
                           as miniature cut-out + title (hover spreads the row's wash from its centre
                           outwards), linking to the same detail pages the "MY"
                           cards open. A centred pill link to Contacts closes the column
     Ladder.astro          The vector ladder SVG (shared by landing + showcase)
     LadderEntry.astro     Landing "Entra nel mood": ladder + hole + rim composition
+    MailForm.astro        The mail form (contacts page, dark side's two panels): underline-only
+                          fields with floating labels and a pill submit, coloured through
+                          `--form-*`; text and options go in its slot (see Mail forms)
     Logo.astro            Wordmark rebuilt from per-glyph PNGs (starburst = labelled Contacts link)
     LogoMark.astro        The wordmark (or its starburst alone) as a small still image; shares
                           its glyph layout with Logo.astro through data/logo.ts
@@ -224,7 +227,8 @@ src/
                           + scripted moves: eyes, drawn veins
     sized.ts              Points an SVG's pictures at the copy its drawn size needs
     menu.ts               Opens/closes the site menu dialog, locks the scroll behind it
-    contacts.ts           Contacts form submit (relay POST, or mailto: fallback)
+    contacts.ts           Mail forms' submit (relay POST, or mailto: fallback) + single option
+    accordion.ts          Dark side: keeps the clicked heading in place while panels glide
   data/
     panels.ts             The three showcase panels (title + spiral pose + target section)
     artifacts.ts          SINGLE SOURCE OF TRUTH for the artist's artifacts
@@ -553,18 +557,23 @@ from the page's own props, falling back to the locale's `meta` strings.
 starburst-TM badge centred on white. It reuses the same two transparent layers as
 `Logo.astro`, so replacing those and re-running keeps the card in sync with the mark.
 
-## Contact form
+## Mail forms
 
-`ContactsPage.astro` renders a name / email / message form; `src/scripts/contacts.ts`
-handles the submit. The site is static, so delivery goes one of two ways:
+`MailForm.astro` is the one form, on the contacts page (name / email / message) and in the
+dark side's Commissioni and Collaborazioni panels (email / message, with a `subject` naming
+the panel); `src/scripts/contacts.ts` handles the submit. In Commissioni the ticked option,
+if any, opens the text of the mail. The site is static, so delivery goes one of two ways:
 
 - **`PUBLIC_CONTACT_ENDPOINT` set at build time** — the script POSTs
-  `{ name, email, message }` as JSON to that URL and reports success/failure inline.
+  `{ name, email, message }` (contacts) or `{ email, subject, message }` (dark side) as
+  JSON to that URL and reports success/failure inline.
   Any mail relay taking a JSON POST works (Formspree, Web3Forms, Basin). Set it in
   `.env` locally and as a repository variable/secret in the deploy workflow.
-- **unset (current default)** — submitting opens a bare `mailto:` link to
-  `dict.contacts.email` in the visitor's mail client, with no subject or body; they
-  write the message there themselves, so the typed fields are not carried over.
+- **unset (current default)** — submitting opens a `mailto:` link to
+  `dict.contacts.email` in the visitor's mail client. From the contacts page it is blank
+  and the typed fields are not carried over; from the dark side it comes filled in with
+  subject, option, message and the typed address. Windows drops over-long links, so there
+  the message field stops at 1000 characters.
 
 An off-screen `_gotcha` honeypot field is dropped silently when filled. All form copy
 and status messages live in `i18n` under `contacts.form`; the recipient address is
