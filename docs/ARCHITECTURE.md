@@ -112,7 +112,9 @@ src/
                           strips, which open (and shake it) while live. Fills its
                           container's width; used by the card and by its detail hero
       NextWork.astro      Closes every detail page: the next artifact (wrapping round) as
-                          cut-out + title; a click or scrolling on past the end goes there
+                          cut-out + title; a click or scrolling on past the end goes there.
+                          The cut-out is fitted into a square, out of the flow (in Safari a
+                          tall one in the flow would stretch it)
       YearMade.astro      "Anno di realizzazione: <year>", the last line under a piece's texts
                           (`year` in artifacts.ts, label `artifact.year` in i18n; `--year-ink`
                           tints it to a page's accent)
