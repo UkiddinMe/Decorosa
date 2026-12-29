@@ -369,28 +369,33 @@ for good; no pill. On phones it stands above the next panel, which peeks in at t
 The `once` flag is in-memory only; a full reload starts over.
 
 **Bio timeline** (`bio.ts`, `BioPage.astro`). A ruler of spray-can strokes, one group per
-event with the event's own (taller, tinted) stroke dead centre of its slot; the track's
+event with the event's own (taller) stroke dead centre of its slot; the track's
 lead-out is `50vw − (last slot)/2` so the scroll ends with the last event dead centre,
 while the lead-in is half of the same figure (`25vw − (first slot)/4`) — the page opens
 with the first event left of centre so the following events peek in from the right and
-signal the scroll direction. A seeded RNG in the frontmatter lays every event out — slot width (years sit at
-uneven distances, tick count follows so density stays even), near-square photo size and
-aspect ratio, and the per-tick jitter (height, tilt, opacity) — so the irregularity is
+signal the scroll direction. The page uses black, white and greys only, apart from the
+pictures (the focus ring too: `--accent` is black there). Each card shows its picture whole,
+in the picture's own proportions, and all cards have about the same area (`--side`², the
+width being `--side × √(w/h)`), so standing and lying ones balance. A slot is its card at
+full swell (×1.19) plus some empty ruler (`--air`), so neighbours never touch. A seeded RNG
+in the frontmatter gives the irregularity — the air (years sit at uneven distances, tick
+count follows so density stays even), a few percent of card size, and the per-tick jitter
+(height, tilt) — so the irregularity is
 identical on server and client and stable across builds. The spray look is one SVG filter
 (`#spray`) applied to each ruler group: a slow displacement bends the strokes off-straight,
 a blur is the overspray, a fast displacement the paint dust, and an alpha ramp gives back
 the body the blur cost. `--near` swells each photo
 as it crosses the middle. The photo is always on show; its label (title + description) is
 a dark tab tucked behind it (`z-index: -2` in the card's stacking context, under the
-comic's plates) that slides out of its right edge, bottom-aligned, a tint stripe on the
-shared edge; under 40rem it rises above the card instead. `--hover` drives it (plus a
+comic's plates) that slides out of its right edge, bottom-aligned; under 40rem it rises
+above the card instead (on short phones the ruler stands lower, to make room). `--hover` drives it (plus a
 little extra swell): set by `:hover` only under `(hover: hover)` — a tap would stick it
 on — and by `:focus-visible`. On touch (`hover: none`) `markCentreEvent` in `bio.ts` puts
 `data-active` on the event nearest the centre (within 35% of the viewport width, a 24px
 handover margin so a scroll stopping between two events never flickers), which sets
 `--hover` too; it runs even under reduced motion, since the label is content. The label
 is `pointer-events: none` and its slot is lifted (`z-index`) while it shows. A
-multi-page event (the comic) shows as a pile: two tinted plates behind the top page,
+multi-page event (the comic) shows as a pile: two grey plates behind the top page,
 fanned a little further apart on hover. An event with `popOut` (Portugal) also pops its
 other photos out on hover or keyboard focus, on desktops only (`(hover: hover)` and 60rem):
 `.bio-pop`, a sibling behind the card, holds them in a column as tall as the viewport allows
@@ -399,8 +404,8 @@ place one after the other, last out first back in. It stands left of the card, o
 label when `pickPopSide` in `bio.ts` finds no room there (`data-flip`). It is
 `pointer-events: none` like the label, and simply appears under reduced motion. A card with media is a button that opens that
 event's `<dialog>` as a panel over nearly the whole viewport (96vw × 94svh): close row,
-artwork row, caption. A card whose media is a video has no still to show, so it keeps its
-tint under a play mark. The panel's layout hangs off `.bio-zoom[open]`, never the dialog
+artwork row, caption. A card whose media is a video has no still to show, so it is a
+grey square under a play mark. The panel's layout hangs off `.bio-zoom[open]`, never the dialog
 itself — a plain `display: grid` there outranks the UA's `dialog:not([open])` rule and
 leaves every panel sitting open on the page. The artwork row is a flex row taking every pixel left over — each
 page whole and as tall as the panel allows, the set scrolling sideways (`justify-content:

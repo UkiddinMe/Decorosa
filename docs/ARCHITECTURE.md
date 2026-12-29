@@ -350,18 +350,18 @@ the patch behind it) in the script, re-run it, add the nodes here, and — for a
 of move — a `m-<name>` rule + keyframes in `ArtifactPiece.astro`.
 
 **`src/data/bio.ts`** — the "I AM" timeline: `id` (also the asset name), the `year` label,
-a placeholder `tint`, optional `media` and IT/EN title + optional description, plus an
+optional `media` and IT/EN title + optional description, plus an
 optional per-locale `year` override (the last slot reads OGGI / TODAY). One ruler tick +
 year + card per entry; years may repeat (two 2016 slots, three 2018 ones) since order, not
 the number, drives the layout. The 15 entries carry the artist's own copy. Any card
 that has media opens a full-screen panel on the whole set (the comic is five pages); an
 `.mp4`/`.webm` src plays as a video there. The card's face is the first media item when
-that is an image, otherwise the card keeps its tint and wears a play mark. `focus` is the
-part of a photo the near-square card is cropped around; `popOut` makes the photos after the
+that is an image, otherwise the card is a grey square with a play mark. Its `w`/`h`
+give the card its proportions: photos are never cropped. `popOut` makes the photos after the
 cover pop out into a column on desktop hover (Portugal, see ANIMATIONS.md). No `media` key at
-all and the card is a plain tint that does not open anything, which is 1997 (`scuola`). The
+all and the card is a plain grey square that does not open anything, which is 1997 (`scuola`). The
 photos come from `I AM/I AM/`: `build-image-assets.py bio` remakes just them, upright, in sRGB
-and without metadata (the originals carry GPS positions).
+and without metadata (the originals carry GPS positions), and crops the 2016 Sassuolo one.
 
 The showcase panels and all timeline events but one carry real artwork. Every artifact does too:
 the first (`tigre-contro-tigre`) is the tiger chest, the rest a cut-out each — card and hero
@@ -378,7 +378,7 @@ between the two frames) and both are then cut down the same hand-measured column
 two strips the page scales, `my-mouth.webp` (open) and `my-mouth-shut.webp`. The script
 prints where that column sits, for `mouth.box` in `panels.ts`. The timeline photos are the
 plain end of it: the comic pages pass through at their scan size, the workshop sign is
-cropped square on the sign (the cards are near-square and cover-cropped). Then: an
+cropped square on the sign. Then: an
 ink-density alpha for the DSOTM shape (and its twitch strip: the 8 flips/rotations, each
 warped so the convergence point `HUB` stays put),
 hand-framed crops for the two photos ("I AM", and the works page's back-to-showcase
