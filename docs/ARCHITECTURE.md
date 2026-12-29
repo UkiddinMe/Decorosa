@@ -72,13 +72,17 @@ src/
                           words a row holds, and the rows are broken to fit those budgets
                           — so the block is the same height (and never wraps) in every
                           locale
-    SprayFilter.astro     The spray-paint SVG filter (bio ruler ticks, click/scroll hints)
-    ScrollHint.astro      The spray-painted "scroll on" arrow at the bottom-right of the bio
+    SprayFilter.astro     The spray-paint SVG filter (bio ruler ticks)
+    HintTriangles.astro   The hint sign: three triangles in a row and their play. Used by
+                          Logo (landing), ScrollHint and ClickHint
+    ScrollHint.astro      The "scroll on" triangles at the bottom-right of the bio
                           and works runs (caption `scrollHint` in i18n), looping until
                           3/4 of a screen is scrolled (remembered in localStorage), then
                           a discreet pill caption; small and captionless on the first
-                          detail page opened; a big coil (`coil`, caption
+                          detail page opened; pointing down (`showcase`, caption
                           `showcase.descend`) on the showcase, once per visit, retired the same way
+    ClickHint.astro       The "click" triangles at a showcase panel (caption `showcase.hint`
+                          in i18n, spot `hint` in panels.ts) or a works card (`works.hint`)
     LangToggle.astro      Fixed IT/EN pill (top right, light/dark tone)
     BackLink.astro        Fixed "back" pill (light/dark tone), used by every section
                           but not the detail pages (the menu leads back to the run);
@@ -89,14 +93,10 @@ src/
       PanelCard.astro     One panel on the spiral (billboard transform + big side title
                           and its translated subtitle, `showcase.subtitles` in i18n):
                           a cut-out on transparency, floating with no frame or shadow
-      ClickHint.astro     The spray-painted "click" curl-arrow at a panel's top-left
-                          (caption `showcase.hint` in i18n, anchor `hint` in panels.ts)
     works/
       ArtifactCard.astro  One card of the "MY" run (links to its detail page): the piece
                           as an ArtifactPiece, frameless on the 2:3 box's floor — or,
                           for the one flagged `tiger` in artifacts.ts, a TigerPiece
-      WorkHint.astro      The card's own small spray-painted "click" arrow (a bowed take on
-                          the contacts one), at the piece's top-left (caption `works.hint`)
       AvailableBadge.astro The yellow spinning starburst at the bottom-left of a piece still for
                           sale (label `works.available` in i18n)
       ArtifactPiece.astro A cut-out as a live SVG: its moving parts laid back over it

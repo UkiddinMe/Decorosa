@@ -67,7 +67,7 @@ export interface Panel {
   /** scene-space width of the panel */
   width: number;
   /**
-   * where the click hint's arrow points, % of the panel box (default 6/6: its top-left);
+   * where the click hint points, % of the panel box (default 6/6: its top-left);
    * `flip` where it points once flipped to the bottom-right (default: mirrored, 100 − x / 100 − y)
    */
   hint?: { x?: number; y?: number; flip?: { x: number; y: number } };
@@ -114,7 +114,7 @@ export const panels: Panel[] = [
     image: { src: "/assets/showcase/iam.webp", w: 486, h: 2379 },
     width: 60,
     titleGap: 69, // label 99px from her centre
-    // flipped, the arrow sits under the subtitle rather than at her feet
+    // flipped, the hint sits under the subtitle rather than at her feet
     hint: { flip: { x: 230, y: 84 } },
     subtitlePhoneWidth: 104, // three lines
   },
