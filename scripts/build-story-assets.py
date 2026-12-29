@@ -53,7 +53,8 @@ Si sta come d'inverno (`MY/3. Si sta come d_inverno/...`): the artist's collage 
 
 Ricami (`MY/12. Ricami/ricami/...`): a collection, so only photos, no work twice —
 8 embroideries, named for the page, a few cropped to the piece (`RICAMI_CROPS`), and the
-backpack, cut out of the floor it lies on (matting model).
+backpack, cut out of the floor it lies on (matting model); and the photo of the threads the
+page lies on, whole and as a strip for portrait screens (a HEIC: needs pillow_heif too).
 
 Divano (`MY/8. Divano/...`): four of the six photos (all small, 768x1024):
   * three whole, to webp;
@@ -78,6 +79,7 @@ Le jeu de vivre (`MY/9. Tipografo/...`): one photo and the staged ink drawing, n
 Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti|jeu` — then
 the smaller copies of every picture are remade (image_sizes.py).
 """
+import io
 import os
 import subprocess
 import sys
@@ -85,7 +87,7 @@ import tempfile
 
 import cv2
 import numpy as np
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageCms, ImageEnhance, ImageFilter, ImageOps
 from scipy import ndimage
 from scipy.optimize import least_squares
 
@@ -119,6 +121,24 @@ def ricami() -> None:
     bag = load(RICAMI_SRC, 'Backpack.jpeg')
     bag = lift(bag.resize((bag.width * 2, bag.height * 2), Image.LANCZOS))
     save_webp(bag.crop(bag.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()), 'backpack', quality=88)
+
+
+def ricami_threads() -> None:
+    """The page's ground: the photo of the threads, whole for landscape screens, its middle
+    strip for portrait ones. A phone's HEIC in Display P3, so brought to sRGB; softened by
+    about a pixel, which halves its weight, and quietened, to set it back behind the works."""
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()
+    raw = ImageOps.exif_transpose(Image.open(os.path.join(RICAMI_SRC, 'sfondo ricami.HEIC')))
+    p3 = ImageCms.ImageCmsProfile(io.BytesIO(raw.info['icc_profile']))
+    img = ImageCms.profileToProfile(raw, p3, ImageCms.createProfile('sRGB'), outputMode='RGB')
+    for name, box, size in (('threads', (0, 0, *img.size), (1920, 2560)),
+                            ('threads-tall', RICAMI_STRIP, (900, 2070))):
+        out = img.resize(size, Image.LANCZOS, box=box).filter(ImageFilter.GaussianBlur(1))
+        out = ImageEnhance.Brightness(ImageEnhance.Color(out).enhance(0.92)).enhance(0.84)
+        # a fresh picture: nothing of the phone's metadata goes with it
+        Image.fromarray(np.asarray(out)).save(os.path.join(OUT, name + '.webp'), quality=55, method=6)
 
 
 def ffmpeg() -> str:
@@ -155,6 +175,7 @@ RICAMI_CROPS = {
     'fish': (0, 280, 1125, 1700),
     'tarot': (0, 120, 677, 1158),
 }
+RICAMI_STRIP = (900, 0, 3382, 5709)  # of the threads, for portrait screens
 
 DIVANO_SRC = os.path.join(DATA, 'MY', '8. Divano')
 # raw name -> published name
@@ -905,7 +926,7 @@ if __name__ == '__main__':
         'becco': (becco_photos, becco_film),
         'attacchini': (attacchini,),
         'si-sta-come': (inverno,),
-        'ricami': (ricami,),
+        'ricami': (ricami, ricami_threads),
         'divano': (divano,),
         'supportiamo': (supportiamo,),
         'vestiti': (vestiti,),
