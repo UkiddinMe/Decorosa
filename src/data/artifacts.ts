@@ -79,16 +79,17 @@ export const artifacts: Artifact[] = [
     id: 'attacchini',
     image: { w: 597, h: 1043 },
     world: 'disco',
+    year: 2018,
     i18n: {
       it: {
         title: 'Gli attacchini',
         subtitle: 'The dark side of the mood',
-        body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.',
+        body: 'Tipico pannello in legno utilizzato negli ingressi di ogni casa degli anni sessanta che si rispetti. La funzione è quella di accogliere e far appendere i cappotti agli ospiti. Sotto i tre appendini ho rappresentato tre tacchini, ed è venuto da sé chiamare l\'opera "gli attacchini".',
       },
       en: {
         title: 'Attacchini',
         subtitle: 'The dark side of the mood',
-        body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.',
+        body: 'A typical wooden panel, used in the entrance hall of every self-respecting home of the 1960s. Its purpose is to welcome guests and let them hang up their coats. Under the three hooks I depicted three turkeys, and calling the work "gli attacchini" came naturally.',
       },
     },
   },
@@ -96,16 +97,15 @@ export const artifacts: Artifact[] = [
     id: 'si-sta-come',
     image: { w: 932, h: 829 },
     world: 'desert',
+    year: 2018,
     i18n: {
       it: {
         title: "Si sta come d'inverno sui tavoli le foglie",
-        subtitle: 'Lorem ipsum',
-        body: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+        body: "Tavolino su commissione con effetto marmorizzato e venature nere, quasi a raffigurare un'elegante foglia sul piano d'appoggio.",
       },
       en: {
         title: "Si sta come d'inverno sui tavoli le foglie",
-        subtitle: 'Lorem ipsum',
-        body: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+        body: 'A small table made to commission, with a marbled effect and black veining, almost as if to depict an elegant leaf on the tabletop.',
       },
     },
   },
@@ -113,16 +113,15 @@ export const artifacts: Artifact[] = [
     id: 'giungla-dei-colori',
     image: { w: 842, h: 1200 },
     world: 'disco',
+    year: 2020,
     i18n: {
       it: {
         title: 'La giungla dei colori primari',
-        subtitle: 'Lorem ipsum',
-        body: 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.',
+        body: "Cercando di restare fedele all'origine del colore, utilizzando solo i colori primari e il loro potenziale creativo, ho raffigurato su questi panchetti tre tipi di giungle a me care, passando da una pantera in un mondo onirico a delle tigri rappresentate in modo più infantile ad un ghepardo dalle linee più pulite.",
       },
       en: {
         title: 'Giungla dei colori primari',
-        subtitle: 'Lorem ipsum',
-        body: 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.',
+        body: 'Trying to stay true to the origin of colour, using only the primary colours and their creative potential, I depicted on these stools three kinds of jungle dear to me, going from a panther in a dreamlike world to tigers portrayed in a more childlike way to a cheetah with cleaner lines.',
       },
     },
   },
@@ -130,16 +129,15 @@ export const artifacts: Artifact[] = [
     id: 'drago',
     image: { w: 1022, h: 1200 },
     world: 'jungle',
+    year: 2024,
     i18n: {
       it: {
         title: "L'anno del drago di legno",
-        subtitle: 'Lorem ipsum',
-        body: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur.',
+        body: "Ho scoperto pochi giorni prima del capodanno cinese che questo sarebbe stato l'anno del drago di legno e ho deciso di dedicare questo pezzo al simbolo di fortuna e prosperità.",
       },
       en: {
         title: 'The Year of the Wood Dragon',
-        subtitle: 'Lorem ipsum',
-        body: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur.',
+        body: 'A few days before Chinese New Year I found out that this would be the year of the wood dragon, and I decided to dedicate this piece to the symbol of good fortune and prosperity.',
       },
     },
   },

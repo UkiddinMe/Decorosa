@@ -14,6 +14,7 @@
 // street after the made-up one. Moves: ANIMATIONS.md.
 // Assets: scripts/build-story-assets.py drago -> public/assets/stories/drago/.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
+import YearMade from '../works/YearMade.astro';
 import DragoEave from './DragoEave.astro';
 import { withBase } from '../../data/routes';
 import { sized } from '../../data/images';
@@ -61,8 +62,8 @@ const ring = ['eye', 'fang', 'handle', 'scales', 'teeth', 'foot'];
         ))
       }
     </h1>
-    {txt.subtitle && <p class="sign__sub">{txt.subtitle}</p>}
     <p class="sign__body">{txt.body}</p>
+    <YearMade year={artifact.year} lang={lang} />
     </div>
   </section>
 
@@ -217,6 +218,7 @@ const ring = ['eye', 'fang', 'handle', 'scales', 'teeth', 'foot'];
     text-align: center;
     overflow: hidden;
     container-type: inline-size;
+    --year-ink: var(--yellow);
     background: repeating-linear-gradient(82deg, rgb(255 255 255 / 0.035) 0 3svh, transparent 3svh 9svh), linear-gradient(#0b1030, var(--night));
   }
   .strut {
@@ -314,21 +316,13 @@ const ring = ['eye', 'fang', 'handle', 'scales', 'teeth', 'foot'];
       opacity: 1;
     }
   }
-  .sign__sub {
-    position: relative;
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--yellow);
-  }
   /* a short LED dash parts the name from the text */
   .sign__body {
     position: relative;
     margin: calc(var(--u) * 2.6) 0 0;
     padding-top: calc(var(--u) * 5.2);
     max-width: 34ch;
+    text-wrap: pretty;
     font-size: var(--step--1);
     line-height: 1.6;
     opacity: 0.88;
@@ -343,6 +337,24 @@ const ring = ['eye', 'fang', 'handle', 'scales', 'teeth', 'foot'];
     translate: -50% 0;
     background: #eaf8ff;
     box-shadow: 0 0 calc(var(--u) * 1) var(--led), 0 0 calc(var(--u) * 2.5) var(--led);
+  }
+
+  /* a phone on its side: the words smaller, to fit under the eave */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .sign__panel {
+      gap: 0.5rem;
+      padding-block: calc(var(--u) * 15) calc(var(--u) * 3);
+    }
+    .neon {
+      font-size: 1.75rem;
+    }
+    .sign__body {
+      margin-top: 0.4rem;
+      padding-top: 0.8rem;
+      max-width: 42ch;
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
   }
 
   /* Shots: full height, over the eave (it runs on behind them); the boards between */
