@@ -11,7 +11,7 @@ export type WorldKind = 'disco' | 'jungle' | 'desert';
 
 export interface Chapter {
   title: string;
-  body: string;
+  body?: string;
 }
 
 export interface Artifact {
@@ -44,6 +44,19 @@ export interface Artifact {
     { title: string; subtitle?: string; body?: string; chapters?: Chapter[] }
   >;
 }
+
+/** Ricami's works in page order, their titles the same in both languages; '' = untitled */
+const RICAMI_WORKS: Chapter[] = [
+  { title: 'Lègge della giungla' },
+  { title: 'Cor va' },
+  { title: "Vorrei come le mangrovie far radici nell'acqua" },
+  { title: 'Equilibrista' },
+  { title: '' },
+  { title: 'Tigrillo (Sognando Rousseau)' },
+  { title: 'Matisse su zaino' },
+  { title: 'I Farlocchi' },
+  { title: 'Giungla Casalinga' },
+];
 
 export const artifacts: Artifact[] = [
   {
@@ -144,13 +157,14 @@ export const artifacts: Artifact[] = [
   {
     id: 'llorona',
     available: true,
+    year: 2025,
     image: { w: 1064, h: 1200 },
     world: 'desert',
     i18n: {
       it: {
         title: 'La Llorona',
-        subtitle: 'Lorem ipsum',
-        body: 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
+        subtitle: "(sogni d'oro)",
+        body: 'Piccola scrivania (bureau à cylindre) unica e dipinta a mano con decorazioni dorate e oniriche. Per trasformare lo spazio di casa in un piccolo sogno quotidiano.',
         chapters: [
           {
             title: 'Lorem ipsum dolor',
@@ -160,8 +174,8 @@ export const artifacts: Artifact[] = [
       },
       en: {
         title: 'Llorona',
-        subtitle: 'Lorem ipsum',
-        body: 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
+        subtitle: '(sweet dreams)',
+        body: 'A small, one-of-a-kind writing desk (bureau à cylindre), hand-painted with golden, dreamlike decorations. To turn the space of a home into a small everyday dream.',
         chapters: [
           {
             title: 'Lorem ipsum dolor',
@@ -175,16 +189,15 @@ export const artifacts: Artifact[] = [
     id: 'metto-il-becco',
     image: { w: 665, h: 1200 },
     world: 'jungle',
+    year: 2022,
     i18n: {
       it: {
         title: 'Metto il becco nelle vostre credenze',
-        subtitle: 'Lorem ipsum',
-        body: 'Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae.',
+        body: "Trasformazione di una classica credenza in legno in un pezzo di giungla casalinga che racchiude un cuore di tanti colori. All'esterno l'unico elemento colorato sono i becchi dei tucani, che danno il titolo all'opera; mentre all'interno si cela un'esplosione delle più disparate cromie. Lavoro per commissione per una casa Torinese.",
       },
       en: {
         title: 'Metto il becco nelle vostre credenze',
-        subtitle: 'Lorem ipsum',
-        body: 'Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae.',
+        body: "The transformation of a classic wooden sideboard into a piece of homely jungle that holds a heart of many colours. On the outside, the only coloured element is the toucans' beaks, which give the work its title; while inside hides an explosion of the most varied hues. Work made to commission for a home in Turin.",
       },
     },
   },
@@ -195,12 +208,12 @@ export const artifacts: Artifact[] = [
     world: 'jungle',
     i18n: {
       it: {
-        title: 'Divano',
+        title: 'Melobramo sul divano',
         subtitle: 'Lorem ipsum',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
       },
       en: {
-        title: 'Divano',
+        title: 'Melobramo sul divano',
         subtitle: 'Lorem ipsum',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
       },
@@ -210,16 +223,15 @@ export const artifacts: Artifact[] = [
     id: 'supportiamo',
     image: { w: 1200, h: 1106 },
     world: 'jungle',
+    year: 2018,
     i18n: {
       it: {
-        title: 'Supportiamo',
-        subtitle: 'Lorem ipsum',
-        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et.',
+        title: 'Supportiamo la giungla televisiva',
+        body: 'Con questo mobile potrai approdare in un mondo fantastico e fantasioso ancor prima di accendere il tuo televisore. Il lavoro su commissione è andato ad arredare una casa Sassolese.',
       },
       en: {
-        title: 'Supportiamo',
-        subtitle: 'Lorem ipsum',
-        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et.',
+        title: 'Supportiamo la giungla televisiva',
+        body: 'With this piece of furniture you can land in a fantastic, fanciful world even before switching on your television. The commissioned work went to furnish a home in Sassuolo.',
       },
     },
   },
@@ -249,7 +261,7 @@ export const artifacts: Artifact[] = [
     i18n: {
       it: {
         title: 'Vestiti',
-        subtitle: 'Lorem ipsum',
+        subtitle: 'The Upcycling Way',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
         chapters: [
           { title: 'Lorem ipsum', body: 'Dolor sit amet' },
@@ -258,11 +270,12 @@ export const artifacts: Artifact[] = [
           { title: 'Ut labore', body: 'Et dolore magna' },
           { title: 'Aliqua enim', body: 'Ad minim veniam' },
           { title: 'Quis nostrud', body: 'Exercitation ullamco' },
+          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
         ],
       },
       en: {
         title: 'Clothing',
-        subtitle: 'Lorem ipsum',
+        subtitle: 'The Upcycling Way',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
         chapters: [
           { title: 'Lorem ipsum', body: 'Dolor sit amet' },
@@ -271,6 +284,7 @@ export const artifacts: Artifact[] = [
           { title: 'Ut labore', body: 'Et dolore magna' },
           { title: 'Aliqua enim', body: 'Ad minim veniam' },
           { title: 'Quis nostrud', body: 'Exercitation ullamco' },
+          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
         ],
       },
     },
@@ -287,34 +301,14 @@ export const artifacts: Artifact[] = [
       it: {
         title: 'Ricami',
         subtitle: 'Lorem ipsum',
-        body: 'Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime.',
-        chapters: [
-          { title: 'Lorem ipsum', body: 'Dolor sit amet' },
-          { title: 'Consectetur', body: 'Adipiscing elit' },
-          { title: 'Sed do eiusmod', body: 'Tempor incididunt' },
-          { title: 'Ut labore', body: 'Et dolore magna' },
-          { title: 'Aliqua enim', body: 'Ad minim veniam' },
-          { title: 'Quis nostrud', body: 'Exercitation ullamco' },
-          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
-          { title: 'Commodo', body: 'Consequat duis' },
-          { title: 'Aute irure', body: 'Dolor in reprehenderit' },
-        ],
+        body: "Questa è una selezione dei tanti ricami che negli anni hanno contribuito a riempirmi il tempo libero. Iniziati un po' per gioco, hanno poi preso strade fantasiose diventando elementi di arredo e non solo.",
+        chapters: RICAMI_WORKS,
       },
       en: {
         title: 'Embroidery',
         subtitle: 'Lorem ipsum',
-        body: 'Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime.',
-        chapters: [
-          { title: 'Lorem ipsum', body: 'Dolor sit amet' },
-          { title: 'Consectetur', body: 'Adipiscing elit' },
-          { title: 'Sed do eiusmod', body: 'Tempor incididunt' },
-          { title: 'Ut labore', body: 'Et dolore magna' },
-          { title: 'Aliqua enim', body: 'Ad minim veniam' },
-          { title: 'Quis nostrud', body: 'Exercitation ullamco' },
-          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
-          { title: 'Commodo', body: 'Consequat duis' },
-          { title: 'Aute irure', body: 'Dolor in reprehenderit' },
-        ],
+        body: 'This is a selection of the many embroideries that have helped fill my free time over the years. Begun somewhat for fun, they then took imaginative paths, becoming furnishing pieces and more.',
+        chapters: RICAMI_WORKS,
       },
     },
   },

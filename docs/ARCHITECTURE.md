@@ -72,13 +72,17 @@ src/
                           words a row holds, and the rows are broken to fit those budgets
                           — so the block is the same height (and never wraps) in every
                           locale
-    SprayFilter.astro     The spray-paint SVG filter (bio ruler ticks, click/scroll hints)
-    ScrollHint.astro      The spray-painted "scroll on" arrow at the bottom-right of the bio
+    SprayFilter.astro     The spray-paint SVG filter (bio ruler ticks)
+    HintTriangles.astro   The hint sign: three triangles in a row and their play. Used by
+                          Logo (landing), ScrollHint and ClickHint
+    ScrollHint.astro      The "scroll on" triangles at the bottom-right of the bio
                           and works runs (caption `scrollHint` in i18n), looping until
                           3/4 of a screen is scrolled (remembered in localStorage), then
                           a discreet pill caption; small and captionless on the first
-                          detail page opened; a big coil (`coil`, caption
+                          detail page opened; pointing down (`showcase`, caption
                           `showcase.descend`) on the showcase, once per visit, retired the same way
+    ClickHint.astro       The "click" triangles at a showcase panel (caption `showcase.hint`
+                          in i18n, spot `hint` in panels.ts) or a works card (`works.hint`)
     LangToggle.astro      Fixed IT/EN pill (top right, light/dark tone)
     BackLink.astro        Fixed "back" pill (light/dark tone), used by every section
                           but not the detail pages (the menu leads back to the run);
@@ -89,14 +93,10 @@ src/
       PanelCard.astro     One panel on the spiral (billboard transform + big side title
                           and its translated subtitle, `showcase.subtitles` in i18n):
                           a cut-out on transparency, floating with no frame or shadow
-      ClickHint.astro     The spray-painted "click" curl-arrow at a panel's top-left
-                          (caption `showcase.hint` in i18n, anchor `hint` in panels.ts)
     works/
       ArtifactCard.astro  One card of the "MY" run (links to its detail page): the piece
                           as an ArtifactPiece, frameless on the 2:3 box's floor — or,
                           for the one flagged `tiger` in artifacts.ts, a TigerPiece
-      WorkHint.astro      The card's own small spray-painted "click" arrow (a bowed take on
-                          the contacts one), at the piece's top-left (caption `works.hint`)
       AvailableBadge.astro The yellow spinning starburst at the bottom-left of a piece still for
                           sale (label `works.available` in i18n)
       ArtifactPiece.astro A cut-out as a live SVG: its moving parts laid back over it
@@ -174,7 +174,9 @@ src/
                           importance), sliding in from their side and drifting at their
                           own depth; a red running stitch sewn from the needle through
                           them all as it is scrolled (ricami.ts). Each work has rounded
-                          corners and a soft star-like glow (`--round`, `--glow`);
+                          corners and a soft star-like glow (`--round`, `--glow`), the
+                          backpack (a cut-out, `cut`) only the glow; titles from
+                          `chapters`, none under an untitled work ('');
                           one great outlined embroidery hoop follows the screen behind them. On portrait one column,
                           the small ones beside the one before where they fit
                           DivanoStory (+ DivanoBranch, divano-fruit.ts): the sofa in its own
@@ -197,8 +199,8 @@ src/
                           stitched label (`chapters`); the two with a second photo swap
                           to it on hover/tap; all swing with the scroll, a running stitch
                           is sewn along each slice's foot (vestiti.ts). On portrait the
-                          jacket over the words, then the prints two to a line, each line
-                          its own twine
+                          jacket over the words, then the prints two to a line (an odd last
+                          one alone), each line its own twine
                           JeuStory (+ TypeBox, type-box.ts): the piece's own type drawer, big
                           enough to walk along — one blue rim round boxes with real 3D depth,
                           on a square module, two high (portrait: two abreast, each box with
@@ -441,8 +443,9 @@ off than the photo's, so they lean less. `floor-tall` (portrait): the same lines
 collage, down to `TALL_BOTTOM`, tiles ever larger: its rows turn `ROW_CALM` times slower than the
 photo's, its joints as square to them as the photo's last (eased back by `JOINT_EASE` lower down; just below it they keep the photo's fan, turning over `JOINT_TURN`). Run it per story:
 `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti|jeu`.
-For Ricami (`MY/12. Ricami/ricami/…`): 9 of the 15 photos (no work twice) to webp, named for the page, a
-few cropped to the piece (`RICAMI_CROPS`).
+For Ricami (`MY/12. Ricami/ricami/…`): 8 of the photos (no work twice) to webp, named for the page, a
+few cropped to the piece (`RICAMI_CROPS`), and the backpack (`Backpack.jpeg`) cut out by the
+matting model at twice its size, its rim repainted like the Llorona's (`lift`).
 For Supportiamo (`MY/10. Supportiamo/…`): the two pictures of the drawn room, mirrored (so
 the cabinet comes first, the sofa after it), joined and taken apart into cut-outs, the flat
 wall and floor flooded away: carpet, sofa, and the cabinet with the TV and plant on it — the
@@ -450,7 +453,8 @@ card's cut-out, which this script writes, not `build-image-assets.py`. It prints
 lies, for the page's CSS.
 For Divano (`MY/8. Divano/…`): three of the six photos whole, and two crops of a fourth, enlarged 3x, for the fruit-shaped
 windows (`DIVANO_FRUITS`, all photos are only 768x1024).
-For Vestiti (`MY/11. Vestiti/vestiti/…`): the photos the page pegs, to webp (8 of the 14).
+For Vestiti (`MY/11. Vestiti/vestiti/…`): the photos the page pegs, to webp (8 of the 14), plus
+the woven collar's from Ricami's folder, cropped.
 For Le jeu de vivre (`MY/9. Tipografo/…`): the photo and the ink drawing to webp, and the card's
 cut-out, taken face-on off the drawing (enlarged 2x, white flooded away) — written by this script,
 not `build-image-assets.py`.

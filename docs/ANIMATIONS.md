@@ -57,10 +57,14 @@ The label is invisible at rest. It **peeks once** when the page appears
 (`starburst-label-peek`, 4.3s after a 0.6s delay): from 0.6em below at opacity 0 it springs
 up with an overshoot and two damped bounces (0.84s), holds while the triangles play, then
 hops and drops (ease-in) 1em out of sight. Between it and the star, **three black
-triangles** (`.starburst__triangles`: one solid path, barely bowed, in the manner of the
-wordmark's D) point down: a held-step `clip-path` switches them on whole, one at a time
-from the top (0.25s apart), they go out together, and the 1s cycle runs three times,
-starting as the label settles. They hang off `.starburst__label.is-peeking ~`, so the handoff below also
+triangles** (`.starburst__triangles`, a `HintTriangles`) point down.
+
+`HintTriangles.astro` is the hint sign of the whole site (here, scroll hints, click hints):
+one solid path, barely bowed, in the manner of the wordmark's D, three times in a row, 1em
+wide, pointing down (users turn it with `rotate`). Its `hint-triangles` keyframes are a
+held-step `clip-path` that switches them on whole, one at a time from the first (0.25s apart);
+they go out together, and the 1s cycle runs three times. The user starts it by setting
+`animation-name` (and a delay). Here it starts as the label settles. They hang off `.starburst__label.is-peeking ~`, so the handoff below also
 removes them. The label's `padding-bottom` (3em) leaves the gap they sit in. The peek is suppressed while `html.is-loading` is set, so its delay starts
 when the first-paint gate lifts rather than playing to a hidden page. **Hover/focus** brings it back — 0.45s up to full
 opacity, against a slower 1.1s fall on the way out (the two halves live on the `:hover`
@@ -178,34 +182,25 @@ a fixed, smaller size and wraps at 70% of the title's width, or at a panel's own
 `subtitlePhoneWidth` (panels.ts) where that would cross the screen's edge.
 
 **The click hints** (`ClickHint.astro` + `onRest`/`showHint` in `showcase.ts`). Each panel carries
-a spray-painted arrow pointing at it. At show time `placeHint` tries the poses of
+the triangles pointing at it, their caption at the tail. At show time `placeHint` tries the poses of
 `hintPoses` in turn and keeps the first where the whole drawing is on screen and clear of
 the artwork (its box pulled in 8%), the title and subtitle lines and the corner buttons:
-top-left (`hint` in panels.ts, % of the box), bottom-right turned 180° (`hint.flip`, then
-the mirrored spot), above / below the artwork turned to point straight down / up. A pose
-is `data-hint-pose` + `--hint-spot-*` (the spot), `--hint-off-*` (the tip held short of
-it) and `--hint-r` (the box turns about its tip; the caption counter-turns, so it stays
-upright). None fits: no hint (the next rest retries); placed 8px inside the screen's
+top-left (`hint` in panels.ts, % of the box), bottom-right pointing back (`hint.flip`, then
+the mirrored spot), above / below the artwork pointing straight down / up. A pose
+is `data-hint-pose` + `--hint-spot-*` (the spot); ClickHint's CSS turns the box about its
+tip (`--r`; the caption counter-turns, so it stays upright), held `--hint-gap` short of the spot. None fits: no hint (the next rest retries); placed 8px inside the screen's
 edges, it may then run up to 8px past them; a scroll that carries it further retires it
 (`.is-hint-gone`). `.is-hinted` is added only to a panel at
 rest facing front: within `HINT_WINDOW` (40°) of its frontal point, once no orbit tick
 has come for `HINT_SETTLE` (220ms) — so never mid-swing, nor during Lenis's glide-out. The
 intro's `onComplete` calls `onRest` directly, so the first panel's appears the moment the
 intro settles; leaving the window clears it. Once started the reveal always plays out:
-both early exits (off screen, leaving the window) wait for `HINT_REVEAL` (1.5s,
+both early exits (off screen, leaving the window) wait for `HINT_REVEAL` (1s, the first round,
 `retireHint`). A panel clicked through is never hinted again, on later visits too (its id
-goes in localStorage `decorosa:hint-opened`). The reveal is CSS transitions, staggered: the dot pops, the curl draws
-round clockwise (`stroke-dashoffset` on `pathLength=1`), the two barbs sprout from the
-tip, then the caption fades in; on the way out everything fades and resets after the
-fade. `HINT_LIFE` (2s) after it appeared it adds `.is-hint-gone`: the
-barbs fold into the tip, the curl winds back from its end into the dot (dashoffset
-0 → 1), the dot shrinks, the caption fades; it only replays once the panel has left the
-window and come back. The flipbook: the arrow is built three times at build time (seeded jitter on the
-curl's radius, angles, tail and barbs; caption tilt) and each frame gets its own
-`SprayFilter` seed (`hint-spray-0..2`, defined once in `Scene.astro`); `hint-boil` shows
-one frame at a time, `steps(1)`, ~7 swaps a second. The caption stays out of the filter
-so it remains legible. Hidden, the `.hint` sits at opacity 0.001 (`will-change: opacity`), not
-0, so Chrome keeps the filters painted and doesn't flash their region edges as lines on reveal.
+goes in localStorage `decorosa:hint-opened`). The caption fades
+in while the triangles play their three rounds; `HINT_LIFE` (3s) after it appeared
+`.is-hint-gone` fades the caption out. It only replays once the panel has left the window and
+come back.
 
 **The tiger's mouth** (`PanelCard.astro` + `mouthOpen` in `showcase.ts`). The "MY" artwork is
 the chest with its mouth shut; over one column of it (`panel.mouth.box`, in % of the artwork's
@@ -347,33 +342,31 @@ and Lenis is not involved — these pages don't scroll vertically at all.
   `translateX(scrollLeft × (1 − depth))` (`translateY`/`scrollTop` on the `y` axis): depth 1 moves with the content (reads as fixed
   to the world), depth ≈ 0 stays with the viewport.
 
-**Scroll hint** (`ScrollHint.astro`, bio, works, detail pages). A big right-pointing arrow (short
-shaft, long barbs) with its `scrollHint` caption, bottom-right of the page, in the click
-hints' paint and 3-frame boil (`scroll-hint-spray-0..2`, `scroll-hint-boil`). One play is
-pure CSS, all parts on one 4s clock (0.9s delay, held back by `html.is-loading`):
-the shaft draws tail → tip, the barbs sprout from the tip, the caption fades in; it holds,
-then the shaft slides off into the tip (dashoffset 0 → −1), the barbs fold in last, the
-caption fades. It loops: on the shaft's `animationend` a timer restarts the play 3s later
-(`.is-reset` = one frame of `animation: none`; the restart's pause is 3s minus `--delay`). Once
+**Scroll hint** (`ScrollHint.astro`, bio, works, showcase, detail pages). The landing's
+triangles (`HintTriangles`) pointing the way the page runs, bottom-right with their caption
+above on bio and works (`scrollHint`, pointing right) and on the showcase
+(`showcase.descend`, pointing down). One play is pure CSS (0.9s delay, held back by
+`html.is-loading`): the caption fades in (`scroll-hint-label`, 4.2s), the triangles play their
+three rounds from 0.6s into it, the caption fades out. It loops: on the caption's
+`animationend` a timer restarts the play 3s later (`.is-reset` = one frame of
+`animation: none`; the restart's pause is 3s minus `--delay`). Once
 the visitor has scrolled `scroller` (selector, or `window`) by `REACH` (3/4) of the screen
 along its axis, counted from where they first took it (wheel / touchmove / scroll keys —
 programmatic scrolls before that don't count), it fades out for good (`.is-done`) and
 `.scroll-label` fades in, a grey pill "↔ caption" at the bottom-right corner
 in the LangToggle/BackLink look; the scroller's key goes in localStorage
-`decorosa:hint-scrolled`, so later visits, in later sessions too, show only the pill. Reduced motion: one frame, drawn and left on show until that scroll. Detail pages pass no
-`label`: a small straight arrow instead (short tail, 3:2 box, no caption), tucked into the
-bottom-left corner, pointing right — down on portrait (the same arrow mirrored across
-the diagonal) — plus `tone` / `portraitTone` (light paint on dark worlds, and on the stories listed in
+`decorosa:hint-scrolled`, so later visits, in later sessions too, show only the pill. Reduced
+motion: all of it still, left on show until that scroll. Detail pages pass no `label`: the
+triangles alone, smaller, tucked into the bottom-left corner, pointing right — down on
+portrait — unless `down` / `across` fix it (`data-points`) — plus `tone` / `portraitTone`
+(light on dark worlds, and on the stories listed in
 `darkCorner` in ArtifactPage, whose opening screen is dark in that corner) and `once`: a
 module-level flag keeps it on the first detail page of the visit only — later ones drop
-it on `astro:after-swap`, before it paints. The showcase passes `coil` (placed in
-`Scene.astro`'s sticky clip, caption `showcase.descend`): a big, long arrow coiling three
-times round a vertical axis (a helix seen slightly from above, so each turn shows as a
-loop), dropping to a downward tip, bottom-right; slimmer on phones. Same play on a slower
-clock (`--play` 6.5s, `--delay` 2.4s, past the entrance spin). It doesn't loop: one play per
+it on `astro:after-swap`, before it paints. The showcase passes `showcase` (placed in
+`Scene.astro`'s sticky clip): `--delay` 2.4s, past the entrance spin, and no loop: one play per
 visit to the showcase, until the same 3/4-screen scroll (`scroller="window"`) retires it
-for good; no pill. The `once` flag is in-memory only; a
-full reload starts over.
+for good; no pill. On phones it stands above the next panel, which peeks in at the bottom.
+The `once` flag is in-memory only; a full reload starts over.
 
 **Bio timeline** (`bio.ts`, `BioPage.astro`). A ruler of spray-can strokes, one group per
 event with the event's own (taller, tinted) stroke dead centre of its slot; the track's
@@ -437,28 +430,22 @@ the drawn piece's bottom-left corner (`--badge-x/-y`), outside the media so it n
 hero morph. Its label lies across it, always visible and left out of the spin. Hover on the star (or
 keyboard focus on the card) swells both. Reduced motion: no spin.
 
-**Works click hints** (`WorkHint.astro` in `ArtifactCard.astro`, + `placeHint` in `works.ts`).
-Its own component, in the showcase click hints' paint: one bowed stroke
-(a quadratic arcing over from the tail) and two barbs, the caption by the tail, same paint
-and 3-frame boil (filters `work-hint-spray-0..2` in `WorksPage.astro`). Reveal (~1s,
-transitions on `.is-hinted`): caption fades in, the shaft draws tail → tip, the barbs
-sprout; on `.is-hint-gone` the shaft erases tail first (dashoffset 0 → −1), the barbs
-fold into the tip, the caption fades. It points at the drawn
+**Works click hints** (`ClickHint.astro` in `ArtifactCard.astro`, + `placeHint` in `works.ts`).
+The showcase's click hint, smaller, with the same play. It points at the drawn
 piece's top-left corner (computed at build time from the `meet` layout or the tiger's, set
-as `--work-hint-spot-*` in `--artifact-w` units). It sits in the card, outside the media, so it
+as `--hint-spot-*` in `--artifact-w` units). It sits in the card, outside the media, so it
 never rides the hero morph. A card plays it once per page visit, while an IntersectionObserver
 sees it 90% in view, once the row has been still for `HINT_SETTLE` (350ms, the swell has
 caught up) — never mid-scroll, where the placement would be measured for a spot the card is
 leaving; `.is-hint-gone` follows
-`HINT_LIFE` (2s) later. Never over the piece, the caption never over the arrow. Poses, first
-that fits (strokes and caption measured, 8px inside the screen, and 8px below the run's
+`HINT_LIFE` (3s) later. Never over the piece. Poses, first
+that fits (triangles and caption measured, 8px inside the screen, and 8px below the run's
 clipping top edge at the card's full ×1.2 swell, since the card may be scrolled to the centre
-while the hint is up): as drawn, dropping from the upper left, all of it left of the piece;
-`data-hint-pose="under"`, the caption (13px) under the arrow, ending below the tip (phones);
-both slide down the piece's left side to clear the top edge (`--work-hint-nudge-y`).
-`data-hint-pose="top"`, the box turned 40° about the tip to drop onto the corner from above,
-the caption right of the bow, all above the piece (the tiger on a phone), slid right along
-its top edge to stay on screen (`--work-hint-nudge-x`). If none fits, it waits: the card is
+while the hint is up): `data-hint-pose="tl"`, from the upper left, all of it left of the piece;
+`"under"`, the same with the caption under the tip, narrower (phones);
+both slide down the piece's left side to clear the top edge (`--hint-nudge-y`).
+`"top"`, straight down onto the corner, all above the piece (the tiger on a phone), slid right along
+its top edge to stay on screen (`--hint-nudge-x`). If none fits, it waits: the card is
 retried each time the row settles. The first click on any
 artifact card sets localStorage `decorosa:hint-work-opened`: no more hints, later visits too.
 

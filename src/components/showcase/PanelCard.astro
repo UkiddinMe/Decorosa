@@ -3,7 +3,7 @@ import { mouthVars, type Panel } from '../../data/panels';
 import { withBase } from '../../data/routes';
 import { ratio, sized, sizesAttr, type Sizes } from '../../data/images';
 import { t, type Dict } from '../../data/i18n';
-import ClickHint from './ClickHint.astro';
+import ClickHint from '../ClickHint.astro';
 
 interface Props {
   panel: Panel;
@@ -83,7 +83,7 @@ const ref = Math.max(panel.image.w, panel.image.h);
       )
     }
   </span>
-  <ClickHint label={dict.showcase.hint} seed={angleDeg + 7} />
+  <ClickHint label={dict.showcase.hint} />
   <!-- Revealed by showcase.ts (.is-near) only while the panel sits in the closer half
        of its apparent-size range — i.e. while it reads as "near the viewer". The
        subtitle has a narrower window of its own (.is-nearer), nested inside the title's. -->
@@ -95,6 +95,9 @@ const ref = Math.max(panel.image.w, panel.image.h);
 
 <style>
   .card {
+    /* the click hint, in scene px (perspective grows it with the panel) */
+    --hint-gap: 14px;
+    --hint-size: 23px;
     position: absolute;
     top: 0;
     left: 0;

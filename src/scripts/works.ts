@@ -9,47 +9,41 @@ import { wheelToScroll, onScrollFrame, writeCentreProximity } from './hscroll';
 /** the media element carries this name into the detail page's hero (see ArtifactPage) */
 const HERO = 'artifact-hero';
 
-// Each card's "click" arrow (WorkHint.astro) plays once per visit to the page, when the
-// card comes well into view: drawn in about a second, gone HINT_LIFE after it appeared.
+// Each card's click hint (ClickHint.astro) plays once per visit to the page, when the
+// card comes well into view: gone HINT_LIFE after it appeared.
 // Once the visitor opens any work, never again, later visits too (localStorage).
-const HINT_LIFE = 2000; // ms
+const HINT_LIFE = 3000; // ms: the triangles' three rounds (HintTriangles.astro)
 const HINT_SETTLE = 350; // ms the row must be still: the swell (0.3s, ArtifactCard) is over, so it measures true
 const HINT_MARGIN = 8; // px the drawing keeps from the screen's sides
 const OPENED_KEY = 'decorosa:hint-work-opened';
 
-// It always comes in the same way, dropping from the upper left onto the piece's top-left
-// corner, so all of it lies left of the piece and never over it. Where that would poke out
-// of the run's top edge (which clips) — at the card's full swell, as it may be scrolled to
-// the centre while the hint is up — it slides down the piece's left side
-// (--work-hint-nudge-y). Where its caption, by the tail, would be off screen (a phone, whose
-// pieces fill most of its width), the caption goes under the arrow ("under"), half as wide;
-// where even that is off screen (the tiger on a phone), the arrow is turned to drop onto the
-// corner from above, its caption right of it, all above the piece ("top"); it slides right
-// along the piece's top edge instead (--work-hint-nudge-x), as sliding down would take it
-// over the piece. Where nothing fits, it does not show yet: the card waits for the row to
-// settle with room for it.
+// It points from the upper left at the piece's top-left corner ("tl"), so all of it lies
+// left of the piece and never over it. Where that would poke out of the run's top edge
+// (which clips) — at the card's full swell, as it may be scrolled to the centre while the
+// hint is up — it slides down the piece's left side (--hint-nudge-y). Where it would be off
+// the screen's side (a phone, whose pieces fill most of its width), the caption goes under
+// the triangles ("under"), narrower; where even that is off screen (the tiger on a phone),
+// they point straight down at the corner, all above the piece ("top"), sliding right along
+// its top edge instead (--hint-nudge-x), as sliding down would take them over the piece.
+// Where nothing fits, it does not show yet: the card waits for the row to settle with room.
 const SWELL = 1.2; // the card's scale at the centre (ArtifactCard)
-const POSES: Array<[pose: string | undefined, slide: 'x' | 'y']> = [
-  [undefined, 'y'],
+const POSES: Array<[pose: string, slide: 'x' | 'y']> = [
+  ['tl', 'y'],
   ['under', 'y'],
   ['top', 'x'],
 ];
 function placeHint(card: HTMLElement, viewport: HTMLElement): boolean {
-  const hint = card.querySelector<SVGSVGElement>('.work-hint');
+  const hint = card.querySelector('.hint');
   if (!hint) return false;
   const box = card.getBoundingClientRect();
   const k = box.width / card.offsetWidth;
   const mid = box.top + box.height / 2;
   const edge = viewport.getBoundingClientRect().top + HINT_MARGIN;
   for (const [pose, slide] of POSES) {
-    if (pose) card.dataset.hintPose = pose;
-    else delete card.dataset.hintPose;
-    card.style.removeProperty('--work-hint-nudge-x');
-    card.style.removeProperty('--work-hint-nudge-y');
-    // the parts, not the frames: a frame's box takes in its paint filter's margin
-    const parts = Array.from(hint.querySelectorAll('.work-hint__line, .work-hint__label'), (el) =>
-      el.getBoundingClientRect(),
-    );
+    card.dataset.hintPose = pose;
+    card.style.removeProperty('--hint-nudge-x');
+    card.style.removeProperty('--hint-nudge-y');
+    const parts = Array.from(hint.children, (part) => part.getBoundingClientRect());
     const l = Math.min(...parts.map((b) => b.left));
     const r = Math.max(...parts.map((b) => b.right));
     // the slides are in the card's own px
@@ -59,13 +53,13 @@ function placeHint(card: HTMLElement, viewport: HTMLElement): boolean {
     // about its centre)
     const dy = edge - (mid + ((Math.min(...parts.map((b) => b.top)) - mid) * SWELL) / k);
     if (dy > 0 && slide === 'x') continue;
-    if (dx) card.style.setProperty('--work-hint-nudge-x', `${dx / k}px`);
-    if (dy > 0) card.style.setProperty('--work-hint-nudge-y', `${dy / SWELL}px`);
+    if (dx) card.style.setProperty('--hint-nudge-x', `${dx / k}px`);
+    if (dy > 0) card.style.setProperty('--hint-nudge-y', `${dy / SWELL}px`);
     return true;
   }
   delete card.dataset.hintPose;
-  card.style.removeProperty('--work-hint-nudge-x');
-  card.style.removeProperty('--work-hint-nudge-y');
+  card.style.removeProperty('--hint-nudge-x');
+  card.style.removeProperty('--hint-nudge-y');
   return false;
 }
 
