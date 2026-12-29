@@ -157,7 +157,7 @@ src/
                           and edge to edge, a heliconia and a second liana over two seams,
                           a drawn toucan perched before the last
                           AttacchiniStory: one photo and the ink drawing, so it zooms —
-                          the piece and the words in two identical dots, then
+                          the piece and the words in two identical dots (the words' bigger on phones), then
                           the heads (ringed in chalk), the photo whole, then flowers,
                           leaves and a small frieze pill (ringed in sage); all on a
                           ground of the fowls' dotted plumage
