@@ -398,7 +398,13 @@ handover margin so a scroll stopping between two events never flickers), which s
 `--hover` too; it runs even under reduced motion, since the label is content. The label
 is `pointer-events: none` and its slot is lifted (`z-index`) while it shows. A
 multi-page event (the comic) shows as a pile: two tinted plates behind the top page,
-fanned a little further apart on hover. A card with media is a button that opens that
+fanned a little further apart on hover. An event with `popOut` (Portugal) also pops its
+other photos out on hover or keyboard focus, on desktops only (`(hover: hover)` and 60rem):
+`.bio-pop`, a sibling behind the card, holds them in a column as tall as the viewport allows
+(sized in `svh`), each one waiting behind the cover (translate/scale/rotate) and flying to its
+place one after the other, last out first back in. It stands left of the card, or past the
+label when `pickPopSide` in `bio.ts` finds no room there (`data-flip`). It is
+`pointer-events: none` like the label, and simply appears under reduced motion. A card with media is a button that opens that
 event's `<dialog>` as a panel over nearly the whole viewport (96vw × 94svh): close row,
 artwork row, caption. A card whose media is a video has no still to show, so it keeps its
 tint under a play mark. The panel's layout hangs off `.bio-zoom[open]`, never the dialog

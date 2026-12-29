@@ -42,8 +42,8 @@ export type Dict = {
   scrollHint: string;
   /** hint: the caption on the cards' "click" arrows */
   works: { heading: string; backToShowcase: string; hint: string; available: string };
-  /** an artifact's detail page: the link to the next one that closes it */
-  artifact: { next: string; keepScrolling: string };
+  /** an artifact's detail page: the label of its year, the link to the next one that closes it */
+  artifact: { year: string; next: string; keepScrolling: string };
   darkSide: {
     heading: string;
     /** two rows, rendered staggered under the title */
@@ -144,6 +144,7 @@ export const it: Dict = {
     available: 'disponibile',
   },
   artifact: {
+    year: 'Anno di realizzazione',
     next: 'Prossima opera',
     keepScrolling: 'Continua a scorrere',
   },

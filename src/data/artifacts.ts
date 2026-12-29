@@ -31,6 +31,8 @@ export interface Artifact {
    * (not sideways on landscape ones), to read as something other than a single work's.
    */
   collection?: boolean;
+  /** the year it was made, shown under the texts of its page (YearMade) */
+  year?: number;
   /** intrinsic size of the cut-out (every artifact but the tiger has one) */
   image?: { w: number; h: number };
   /**
@@ -39,7 +41,7 @@ export interface Artifact {
    */
   i18n: Record<
     'it' | 'en',
-    { title: string; subtitle?: string; body: string; chapters?: Chapter[] }
+    { title: string; subtitle?: string; body?: string; chapters?: Chapter[] }
   >;
 }
 
@@ -62,26 +64,25 @@ export const artifacts: Artifact[] = [
     id: 'tigre-contro-tigre',
     world: 'jungle',
     tiger: true,
+    year: 2021,
     i18n: {
       it: {
         title: 'Tigre contro tigre',
         subtitle: 'Una tigre che porta gioie',
-        body: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo.',
         chapters: [
           {
-            title: 'Lorem ipsum dolor',
-            body: 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis.',
+            title: 'Cofanetto portagioie con sembianze di tigre',
+            body: "Simbolo di grinta e forza, rappresentate anche dalle evidenti fauci che sfoggia quando apre la bocca. All'interno è presente uno specchio in cui trovare riflessa la tigre che c'è in ognuno di noi.",
           },
         ],
       },
       en: {
         title: 'Tigre contro tigre',
-        subtitle: 'Una tigre che porta gioie',
-        body: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo.',
+        subtitle: 'A tiger that brings joy',
         chapters: [
           {
-            title: 'Lorem ipsum dolor',
-            body: 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis.',
+            title: 'Jewellery box in the guise of a tiger',
+            body: 'A symbol of grit and strength, embodied too by the prominent jaws it shows off when it opens its mouth. Inside is a mirror in which to find the reflection of the tiger that lives in each of us.',
           },
         ],
       },
@@ -91,16 +92,17 @@ export const artifacts: Artifact[] = [
     id: 'attacchini',
     image: { w: 597, h: 1043 },
     world: 'disco',
+    year: 2018,
     i18n: {
       it: {
         title: 'Gli attacchini',
         subtitle: 'The dark side of the mood',
-        body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.',
+        body: 'Tipico pannello in legno utilizzato negli ingressi di ogni casa degli anni sessanta che si rispetti. La funzione è quella di accogliere e far appendere i cappotti agli ospiti. Sotto i tre appendini ho rappresentato tre tacchini, ed è venuto da sé chiamare l\'opera "gli attacchini".',
       },
       en: {
         title: 'Attacchini',
         subtitle: 'The dark side of the mood',
-        body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.',
+        body: 'A typical wooden panel, used in the entrance hall of every self-respecting home of the 1960s. Its purpose is to welcome guests and let them hang up their coats. Under the three hooks I depicted three turkeys, and calling the work "gli attacchini" came naturally.',
       },
     },
   },
@@ -108,16 +110,15 @@ export const artifacts: Artifact[] = [
     id: 'si-sta-come',
     image: { w: 932, h: 829 },
     world: 'desert',
+    year: 2018,
     i18n: {
       it: {
         title: "Si sta come d'inverno sui tavoli le foglie",
-        subtitle: 'Lorem ipsum',
-        body: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+        body: "Tavolino su commissione con effetto marmorizzato e venature nere, quasi a raffigurare un'elegante foglia sul piano d'appoggio.",
       },
       en: {
         title: "Si sta come d'inverno sui tavoli le foglie",
-        subtitle: 'Lorem ipsum',
-        body: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+        body: 'A small table made to commission, with a marbled effect and black veining, almost as if to depict an elegant leaf on the tabletop.',
       },
     },
   },
@@ -125,16 +126,15 @@ export const artifacts: Artifact[] = [
     id: 'giungla-dei-colori',
     image: { w: 842, h: 1200 },
     world: 'disco',
+    year: 2020,
     i18n: {
       it: {
         title: 'La giungla dei colori primari',
-        subtitle: 'Lorem ipsum',
-        body: 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.',
+        body: "Cercando di restare fedele all'origine del colore, utilizzando solo i colori primari e il loro potenziale creativo, ho raffigurato su questi panchetti tre tipi di giungle a me care, passando da una pantera in un mondo onirico a delle tigri rappresentate in modo più infantile ad un ghepardo dalle linee più pulite.",
       },
       en: {
         title: 'Giungla dei colori primari',
-        subtitle: 'Lorem ipsum',
-        body: 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.',
+        body: 'Trying to stay true to the origin of colour, using only the primary colours and their creative potential, I depicted on these stools three kinds of jungle dear to me, going from a panther in a dreamlike world to tigers portrayed in a more childlike way to a cheetah with cleaner lines.',
       },
     },
   },
@@ -142,29 +142,29 @@ export const artifacts: Artifact[] = [
     id: 'drago',
     image: { w: 1022, h: 1200 },
     world: 'jungle',
+    year: 2024,
     i18n: {
       it: {
         title: "L'anno del drago di legno",
-        subtitle: 'Lorem ipsum',
-        body: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur.',
+        body: "Ho scoperto pochi giorni prima del capodanno cinese che questo sarebbe stato l'anno del drago di legno e ho deciso di dedicare questo pezzo al simbolo di fortuna e prosperità.",
       },
       en: {
         title: 'The Year of the Wood Dragon',
-        subtitle: 'Lorem ipsum',
-        body: 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur.',
+        body: 'A few days before Chinese New Year I found out that this would be the year of the wood dragon, and I decided to dedicate this piece to the symbol of good fortune and prosperity.',
       },
     },
   },
   {
     id: 'llorona',
     available: true,
+    year: 2025,
     image: { w: 1064, h: 1200 },
     world: 'desert',
     i18n: {
       it: {
         title: 'La Llorona',
-        subtitle: 'Lorem ipsum',
-        body: 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
+        subtitle: "(sogni d'oro)",
+        body: 'Piccola scrivania (bureau à cylindre) unica e dipinta a mano con decorazioni dorate e oniriche. Per trasformare lo spazio di casa in un piccolo sogno quotidiano.',
         chapters: [
           {
             title: 'Lorem ipsum dolor',
@@ -174,8 +174,8 @@ export const artifacts: Artifact[] = [
       },
       en: {
         title: 'Llorona',
-        subtitle: 'Lorem ipsum',
-        body: 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.',
+        subtitle: '(sweet dreams)',
+        body: 'A small, one-of-a-kind writing desk (bureau à cylindre), hand-painted with golden, dreamlike decorations. To turn the space of a home into a small everyday dream.',
         chapters: [
           {
             title: 'Lorem ipsum dolor',
@@ -189,16 +189,15 @@ export const artifacts: Artifact[] = [
     id: 'metto-il-becco',
     image: { w: 665, h: 1200 },
     world: 'jungle',
+    year: 2022,
     i18n: {
       it: {
         title: 'Metto il becco nelle vostre credenze',
-        subtitle: 'Lorem ipsum',
-        body: 'Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae.',
+        body: "Trasformazione di una classica credenza in legno in un pezzo di giungla casalinga che racchiude un cuore di tanti colori. All'esterno l'unico elemento colorato sono i becchi dei tucani, che danno il titolo all'opera; mentre all'interno si cela un'esplosione delle più disparate cromie. Lavoro per commissione per una casa Torinese.",
       },
       en: {
         title: 'Metto il becco nelle vostre credenze',
-        subtitle: 'Lorem ipsum',
-        body: 'Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae.',
+        body: "The transformation of a classic wooden sideboard into a piece of homely jungle that holds a heart of many colours. On the outside, the only coloured element is the toucans' beaks, which give the work its title; while inside hides an explosion of the most varied hues. Work made to commission for a home in Turin.",
       },
     },
   },
@@ -209,12 +208,12 @@ export const artifacts: Artifact[] = [
     world: 'jungle',
     i18n: {
       it: {
-        title: 'Divano',
+        title: 'Melobramo sul divano',
         subtitle: 'Lorem ipsum',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
       },
       en: {
-        title: 'Divano',
+        title: 'Melobramo sul divano',
         subtitle: 'Lorem ipsum',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
       },
@@ -224,16 +223,15 @@ export const artifacts: Artifact[] = [
     id: 'supportiamo',
     image: { w: 1200, h: 1106 },
     world: 'jungle',
+    year: 2018,
     i18n: {
       it: {
-        title: 'Supportiamo',
-        subtitle: 'Lorem ipsum',
-        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et.',
+        title: 'Supportiamo la giungla televisiva',
+        body: 'Con questo mobile potrai approdare in un mondo fantastico e fantasioso ancor prima di accendere il tuo televisore. Il lavoro su commissione è andato ad arredare una casa Sassolese.',
       },
       en: {
-        title: 'Supportiamo',
-        subtitle: 'Lorem ipsum',
-        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et.',
+        title: 'Supportiamo la giungla televisiva',
+        body: 'With this piece of furniture you can land in a fantastic, fanciful world even before switching on your television. The commissioned work went to furnish a home in Sassuolo.',
       },
     },
   },

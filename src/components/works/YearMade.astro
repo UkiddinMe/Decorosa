@@ -1,0 +1,39 @@
+---
+// The year a piece was made (`year` in artifacts.ts) with its label (`artifact.year` in
+// i18n): the last line under its texts, the same on every detail page. Takes the page's ink,
+// or the accent it sets as `--year-ink`.
+import { t } from '../../data/i18n';
+
+interface Props {
+  year?: number;
+  lang: 'it' | 'en';
+}
+const { year, lang } = Astro.props;
+---
+
+{
+  year && (
+    <p class="year">
+      {`${t(lang).artifact.year} `}
+      <b>{year}</b>
+    </p>
+  )
+}
+
+<style>
+  .year {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--year-ink, inherit);
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .year {
+      font-size: 0.7rem;
+    }
+  }
+</style>

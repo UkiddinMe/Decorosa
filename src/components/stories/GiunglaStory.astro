@@ -7,6 +7,7 @@
 // Every slice is a grid whose gaps, over the black ground, are the lines.
 // Assets: scripts/build-story-assets.py giungla -> public/assets/stories/giungla/.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
+import YearMade from '../works/YearMade.astro';
 import { sized } from '../../data/images';
 import type { Artifact } from '../../data/artifacts';
 
@@ -38,8 +39,8 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/giu
   <section class="s text">
     <div class="c cream words" style="grid-area: t">
       <h1 class="words__title">{txt.title}</h1>
-      {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
       <p class="words__body">{txt.body}</p>
+      <YearMade year={artifact.year} lang={lang} />
     </div>
     <i class="c cream" style="grid-area: f"></i>
     <i class="c red" style="grid-area: g"></i>
@@ -175,6 +176,7 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/giu
     justify-content: center;
     gap: var(--space-s);
     padding: var(--space-l) var(--space-m);
+    --year-ink: var(--red);
     container-type: inline-size;
   }
   .words__title {
@@ -185,17 +187,26 @@ const photo = (name: string, w: number, h: number) => sized(`/assets/stories/giu
     text-transform: uppercase;
     text-wrap: balance;
   }
-  .words__sub {
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--red);
-  }
   .words__body {
     max-width: 36ch;
     font-size: var(--step--1);
     line-height: 1.6;
+  }
+
+  /* a phone on its side: the words smaller, to fit their cell */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .words {
+      gap: 0.4rem;
+      padding-block: 0.5rem;
+    }
+    .words__title {
+      font-size: 1.6rem;
+    }
+    .words__body {
+      max-width: 44ch;
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
   }
 
   /* The tigers' stool, the screen's height, a column of colours beside them */
