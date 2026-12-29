@@ -12,7 +12,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Showcase spiral | `src/scripts/showcase.ts`, `showcase/Scene.astro`, `PanelCard.astro`, `Ladder3D.astro` |
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
-| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `vestiti.ts`, `jeu.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Site menu | `src/components/SiteMenu.astro`, `src/scripts/menu.ts` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro` |
 
@@ -634,20 +634,9 @@ it advances (`--sewing`). Prints with a second photo (`[data-turn]`) cross-fade 
 hover, or toggle on tap where there is no hover; the label's two dots follow. Under
 reduced motion nothing swings and the stitches are sewn already.
 
-JeuStory's drawer (`TypeBox.astro`): its depth is real CSS 3D with no script. The scroller
-has the `perspective` (130svh; 150vw on portrait), the track, the grid and each box are
-`preserve-3d`, a box's back lies `--deep` behind the screen's plane and its walls and shelves
-are planes turned 90° between the two, so scrolling alone shows more of one side, less of the
-other. An `overflow`, `filter` or `opacity` on anything between scroller and box would flatten
-it; the pointer is let through the front planes (`pointer-events`) to the dice and the piece.
-The dice (`jeu.ts`) are cubes: a roll adds random quarter turns to `--rx`/`--ry` (always flat
-on a face) while `hop` bounces them; once on coming into view, then on hover or tap. On
-`--pan`: the arrows step down one ladder and up the other a rung at a time (CSS `round()`;
-where missing they stay put), the clouds drift, the flower turns, the bulb and the window light
-up mid-screen, the snake slithers (a dash moved along its wave, the head on the same path by
-`offset-path`). On their own: the drops fall, the heart beats, the flame licks; the eye follows
-the pointer (`[data-eye]`, `pieces.ts`) or glances about on touch. Reduced motion: no
-perspective, so the drawer is seen flat and straight on, and all of it still.
+JeuStory: only the snake moves, CSS on `--pan`, no script: its body is a dash moved along a
+wave (`stroke-dashoffset`), its head on the same path by `offset-path`. It lies still under
+reduced motion (`--rest`).
 
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past
