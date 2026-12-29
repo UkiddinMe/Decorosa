@@ -174,7 +174,9 @@ src/
                           importance), sliding in from their side and drifting at their
                           own depth; a red running stitch sewn from the needle through
                           them all as it is scrolled (ricami.ts). Each work has rounded
-                          corners and a soft star-like glow (`--round`, `--glow`);
+                          corners and a soft star-like glow (`--round`, `--glow`), the
+                          backpack (a cut-out, `cut`) only the glow; titles from
+                          `chapters`, none under an untitled work ('');
                           one great outlined embroidery hoop follows the screen behind them. On portrait one column,
                           the small ones beside the one before where they fit
                           DivanoStory (+ DivanoBranch, divano-fruit.ts): the sofa in its own
@@ -197,8 +199,8 @@ src/
                           stitched label (`chapters`); the two with a second photo swap
                           to it on hover/tap; all swing with the scroll, a running stitch
                           is sewn along each slice's foot (vestiti.ts). On portrait the
-                          jacket over the words, then the prints two to a line, each line
-                          its own twine
+                          jacket over the words, then the prints two to a line (an odd last
+                          one alone), each line its own twine
     worlds/               One component per artifact aesthetic (Disco / Jungle / Desert);
                           pure scenery, the artifact page slots its hero + caption in
   scripts/                Client-side TS (see ANIMATIONS.md)
@@ -433,8 +435,9 @@ off than the photo's, so they lean less. `floor-tall` (portrait): the same lines
 collage, down to `TALL_BOTTOM`, tiles ever larger: its rows turn `ROW_CALM` times slower than the
 photo's, its joints as square to them as the photo's last (eased back by `JOINT_EASE` lower down; just below it they keep the photo's fan, turning over `JOINT_TURN`). Run it per story:
 `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti`.
-For Ricami (`MY/12. Ricami/ricami/…`): 9 of the 15 photos (no work twice) to webp, named for the page, a
-few cropped to the piece (`RICAMI_CROPS`).
+For Ricami (`MY/12. Ricami/ricami/…`): 8 of the photos (no work twice) to webp, named for the page, a
+few cropped to the piece (`RICAMI_CROPS`), and the backpack (`Backpack.jpeg`) cut out by the
+matting model at twice its size, its rim repainted like the Llorona's (`lift`).
 For Supportiamo (`MY/10. Supportiamo/…`): the two pictures of the drawn room, mirrored (so
 the cabinet comes first, the sofa after it), joined and taken apart into cut-outs, the flat
 wall and floor flooded away: carpet, sofa, and the cabinet with the TV and plant on it — the
@@ -442,7 +445,8 @@ card's cut-out, which this script writes, not `build-image-assets.py`. It prints
 lies, for the page's CSS.
 For Divano (`MY/8. Divano/…`): three of the six photos whole, and two crops of a fourth, enlarged 3x, for the fruit-shaped
 windows (`DIVANO_FRUITS`, all photos are only 768x1024).
-For Vestiti (`MY/11. Vestiti/vestiti/…`): the photos the page pegs, to webp (8 of the 14).
+For Vestiti (`MY/11. Vestiti/vestiti/…`): the photos the page pegs, to webp (8 of the 14), plus
+the woven collar's from Ricami's folder, cropped.
 
 `scripts/build-artifact-motion.py` (by hand; Pillow + SciPy + OpenCV + scikit-image) runs
 *after* it, on the published cut-outs, so every layer shares its cut-out's pixel grid:
