@@ -17,6 +17,8 @@ function init(): void {
   if (matchMedia('(hover: none)').matches) {
     cleanup.push(onScrollFrame(viewport, () => markCentreEvent(events)));
   }
+  const pops = Array.from(document.querySelectorAll<HTMLElement>('[data-bio-pop]'));
+  cleanup.push(onScrollFrame(viewport, () => pickPopSide(pops)));
   if (prefersReduced()) return;
   cleanup.push(wheelToScroll(viewport));
   cleanup.push(onScrollFrame(viewport, () => writeCentreProximity(events)));
@@ -42,6 +44,21 @@ function markCentreEvent(events: HTMLElement[]): void {
   if (best === current) return;
   events[current]?.removeAttribute('data-active');
   events[best]?.setAttribute('data-active', '');
+}
+
+/**
+ * The photos a card pops out stand on its left, clear of its label — or past the label
+ * (`data-flip`) when the card is too near the viewport's left edge for them.
+ */
+const POP_MARGIN = 16; // px
+function pickPopSide(pops: HTMLElement[]): void {
+  for (const pop of pops) {
+    // the box itself stays centred on the card; its photos move by --x
+    const box = pop.getBoundingClientRect();
+    const card = pop.parentElement!.querySelector<HTMLElement>('.bio-event__card')!;
+    const reach = card.offsetWidth * 0.6 + box.width / 2 + 24;
+    pop.toggleAttribute('data-flip', box.left - reach < POP_MARGIN);
+  }
 }
 
 /** An event with artwork opens its own <dialog>: the card is far too small to read in. */

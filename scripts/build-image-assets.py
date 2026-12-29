@@ -1,10 +1,12 @@
 """One-off: turn the raw shots in the sibling `Decorosa Data/` folder into web assets.
-`python scripts/build-image-assets.py <id>` remakes only that artifact's card (no model for ricami)."""
+`python scripts/build-image-assets.py <id>` remakes only that artifact's card (no model for ricami);
+`bio` remakes only the timeline's photos."""
+import io
 import os
 import sys
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageOps
 from scipy import ndimage
 from rembg import new_session, remove
 
@@ -169,6 +171,64 @@ def ricami():
     save(img.crop(box), 'artifacts/ricami', lossless=True)
 
 
+# I AM timeline — the photos the events on /bio carry (see src/data/bio.ts): the shot in
+# `I AM/I AM/` -> the asset under bio/.
+TIMELINE = {
+    'Nascita.jpeg': 'nascita',
+    'AstrattismiPrefigurativi.png': 'astrattismi-prefigurativi',
+    'Sassuolo-1.jpeg': 'sassuolo',
+    'Milano.jpeg': 'ritorno-milano',
+    'Laurea.jpg': 'laurea-urbanistica',
+    'Sassuolo-2.jpeg': 'ritorno-sassuolo',
+    'Argentina.jpg': 'argentina',
+    'ProgettoPersonale.jpeg': 'idea-progetto',
+    'PrendeForma.jpg': 'progetto-prende-forma',
+    'Portogallo-cover.jpeg': 'portogallo',
+    'P-opera-1.jpeg': 'portogallo-1',
+    'P-opera-1.5.jpeg': 'portogallo-2',
+    'P-opera-2.jpeg': 'portogallo-3',
+    'P-opera-2.5.jpeg': 'portogallo-4',
+    'P-opera-3.jpeg': 'portogallo-5',
+    'Trento.jpeg': 'trento',
+    'Oggi.png': 'oggi',
+}
+
+
+def srgb(path):
+    """The picture upright and in sRGB: `save` drops the metadata (these shots carry GPS
+    positions), and with it the rotation flag and the wide-gamut profile they rely on."""
+    img = ImageOps.exif_transpose(Image.open(path))
+    profile = img.info.get('icc_profile')
+    if profile:
+        return ImageCms.profileToProfile(img, ImageCms.ImageCmsProfile(io.BytesIO(profile)),
+                                         ImageCms.createProfile('sRGB'), outputMode='RGB')
+    return img.convert('RGB')
+
+
+def timeline():
+    """Whole pictures, 1600px at most on the long side: the panel shows them uncropped,
+    and the card frames its own part of them (`focus` in bio.ts)."""
+    for name, slug in TIMELINE.items():
+        img = srgb(os.path.join(DATA, 'I AM', 'I AM', name))
+        if slug == 'portogallo-5':
+            img = img.crop((0, 4, *img.size))  # a black line runs along this shot's top edge
+        save(resize(img, round(img.width * min(1, 1600 / max(img.size)))), f'bio/{slug}', quality=86)
+
+    older = os.path.join(DATA, 'I AM', 'I AM', 'file per timeline')
+    # The comic (2014): five scanned pages, already trimmed to the paper. They are read
+    # full-screen in the timeline's lightbox, so they keep their native size — the scan is
+    # only 679px wide and upscaling would buy nothing.
+    for page in range(1, 6):
+        src = Image.open(os.path.join(older, f'{page} fumetto.JPG')).convert('RGB')
+        save(src, f'bio/fumetto-{page}', quality=86)
+
+    # The workshop sign (2022): a wide piece in a tall shot. The timeline cards are near-square
+    # and cover-cropped, so frame a square on the sign — hand-measured on this photo, wall
+    # above and floor below — instead of letting CSS cut the lettering off.
+    entrata = Image.open(os.path.join(older, 'entrata.jpeg')).convert('RGB')
+    save(resize(entrata.crop((250, 905, 2700, 3355)), 1200), 'bio/entrata', quality=86)
+
+
 # WORKS — the "MY" run's cards (artifacts.ts), one shot per folder in `MY/`, numbered in
 # run order (1 is the tiger, handled below). The backgrounds are
 # real rooms — wall, tiles, stone, a courtyard — so the cut-out is the matting model.
@@ -215,6 +275,11 @@ def card(folder, slug):
     art = art.resize((round(art.width * k), round(art.height * k)), Image.LANCZOS)
     save(RETOUCH.get(slug, lambda img: img)(art), f'artifacts/{slug}', quality=88)
 
+
+if sys.argv[1:] == ['bio']:
+    timeline()
+    image_sizes.build('bio')
+    sys.exit()
 
 if sys.argv[1:] == ['ricami']:
     ricami()
@@ -486,21 +551,7 @@ save(unmix('animaletto 1', 660), 'dark-side/animal', lossless=True)
 save(unmix('strobo 1', 960, side_lit), 'dark-side/ball-dim', lossless=True)
 save(unmix('animaletto 1', 660, side_lit), 'dark-side/animal-dim', lossless=True)
 
-# I AM timeline — the photos a few events on /bio carry (see src/data/bio.ts).
-TIMELINE = os.path.join(DATA, 'I AM', 'file per timeline')
-
-# The comic (2014): five scanned pages, already trimmed to the paper. They are read
-# full-screen in the timeline's lightbox, so they keep their native size — the scan is
-# only 679px wide and upscaling would buy nothing.
-for page in range(1, 6):
-    src = Image.open(os.path.join(TIMELINE, f'{page} fumetto.JPG')).convert('RGB')
-    save(src, f'bio/fumetto-{page}', quality=86)
-
-# The workshop sign (2022): a wide piece in a tall shot. The timeline cards are near-square
-# and cover-cropped, so frame a square on the sign — hand-measured on this photo, wall
-# above and floor below — instead of letting CSS cut the lettering off.
-entrata = Image.open(os.path.join(TIMELINE, 'entrata.jpeg')).convert('RGB')
-save(resize(entrata.crop((250, 905, 2700, 3355)), 1200), 'bio/entrata', quality=86)
+timeline()
 
 for folder, slug in RUN:
     card(folder, slug)
