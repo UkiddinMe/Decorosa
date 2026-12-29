@@ -199,6 +199,12 @@ src/
                           is sewn along each slice's foot (vestiti.ts). On portrait the
                           jacket over the words, then the prints two to a line, each line
                           its own twine
+                          JeuStory (+ TypeBox, type-box.ts): the piece's own type drawer, big
+                          enough to walk along — one blue rim round boxes with real 3D depth,
+                          on a square module, two high (portrait: two abreast, each box with
+                          its own place there): the piece, the title set a letter to a box
+                          with two dice that roll, the words, the photo, the ink room, and
+                          the piece's pictures redrawn as SVG (jeu.ts)
     worlds/               One component per artifact aesthetic (Disco / Jungle / Desert);
                           pure scenery, the artifact page slots its hero + caption in
   scripts/                Client-side TS (see ANIMATIONS.md)
@@ -211,6 +217,7 @@ src/
     drago.ts              The Drago page's dragon body (canvas), lantern swing, Susan spin
     ricami.ts             The Ricami page's running stitch and the needle leading it
     vestiti.ts            The Vestiti page's swinging line, its sewn seams, photo swaps on tap
+    jeu.ts                The Jeu page's rolling dice
     pieces.ts             The pieces' `.is-live` switch (hover, or a touch cycle)
                           + scripted moves: eyes, drawn veins
     sized.ts              Points an SVG's pictures at the copy its drawn size needs
@@ -304,7 +311,8 @@ is the guinea fowls' dotted plumage, with details of its only photo zoomed in le
 *Ricami* (a collection: its page runs downwards on every screen, to set the collections
 apart from the single works) is a plain navy gallery sewn through by one red thread;
 *Supportiamo* is the artist's white ink room, cabinet and sofa facing across the carpet;
-*Vestiti* (a collection, but sideways on landscape) is a black clothes line on white, its garments' photos pegged on it.
+*Vestiti* (a collection, but sideways on landscape) is a black clothes line on white, its garments' photos pegged on it;
+*Le jeu de vivre* is its own printer's drawer, box after painted box.
 
 ## Content model
 
@@ -432,7 +440,7 @@ grid's top row, its joints at one lean; the floor's joints meet `JOINT_CALM` tim
 off than the photo's, so they lean less. `floor-tall` (portrait): the same lines below the
 collage, down to `TALL_BOTTOM`, tiles ever larger: its rows turn `ROW_CALM` times slower than the
 photo's, its joints as square to them as the photo's last (eased back by `JOINT_EASE` lower down; just below it they keep the photo's fan, turning over `JOINT_TURN`). Run it per story:
-`python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti`.
+`python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti|jeu`.
 For Ricami (`MY/12. Ricami/ricami/…`): 9 of the 15 photos (no work twice) to webp, named for the page, a
 few cropped to the piece (`RICAMI_CROPS`).
 For Supportiamo (`MY/10. Supportiamo/…`): the two pictures of the drawn room, mirrored (so
@@ -443,6 +451,9 @@ lies, for the page's CSS.
 For Divano (`MY/8. Divano/…`): three of the six photos whole, and two crops of a fourth, enlarged 3x, for the fruit-shaped
 windows (`DIVANO_FRUITS`, all photos are only 768x1024).
 For Vestiti (`MY/11. Vestiti/vestiti/…`): the photos the page pegs, to webp (8 of the 14).
+For Le jeu de vivre (`MY/9. Tipografo/…`): the photo and the ink drawing to webp, and the card's
+cut-out, taken face-on off the drawing (enlarged 2x, white flooded away) — written by this script,
+not `build-image-assets.py`.
 
 `scripts/build-artifact-motion.py` (by hand; Pillow + SciPy + OpenCV + scikit-image) runs
 *after* it, on the published cut-outs, so every layer shares its cut-out's pixel grid:

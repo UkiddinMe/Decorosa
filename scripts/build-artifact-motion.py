@@ -405,6 +405,11 @@ for name, bend in (('sway-a', bend_a), ('sway-b', bend_b)):
     print(f'  {slug}-{name}.png')
 GEOMETRY[slug]['sway'] = [-PAD, 0, W + 2 * PAD, H + PAD]
 
+# ---------------------------------------------------------------------------------------
+# LE JEU DE VIVRE — the painted eye in the middle of the drawer looks around.
+print('le-jeu-de-vivre')
+eye('le-jeu-de-vivre', 'eye', load('le-jeu-de-vivre'), (396, 512, 536, 596), (466, 554, 30))
+
 with open(os.path.join(ROOT, 'src/data/artifact-motion.json'), 'w', newline='\n') as f:
     json.dump(GEOMETRY, f, indent=1)
 print('geometry -> src/data/artifact-motion.json')

@@ -1,0 +1,190 @@
+---
+// One box of Le jeu de vivre's type drawer (JeuStory): a blue rim, a painted back a
+// drawer's depth behind it, and the walls and shelves standing between the two — real
+// planes in the page's one 3D space (`perspective` is on the scroller), so scrolling past
+// is walking past: each box shows more of one wall and less of the other, and a picture
+// painted across several cells breaks up behind its shelves and comes whole again.
+// Boxes are made on a square module: `w`×`h` modules, each MODULE units a side with the rim
+// between them; a unit is a hundredth of the screen's height (its width on portrait), so
+// the same boxes stack two high going sideways and two abreast going down.
+// Slots: the back's SVG (in units); `flat`, HTML on the back; `in`, things standing in it.
+import { span } from './type-box';
+
+/** a colour, or colours one after the other along a shelf, each with its length in units */
+type Paint = string | [colour: string, length: number][];
+interface Shelf {
+  /** where it stands: an upright at `x`, or a shelf at `y` */
+  x?: number;
+  y?: number;
+  /** its two ends, the box's walls if left out */
+  from?: number;
+  to?: number;
+  paint: Paint;
+}
+interface Props {
+  w: number;
+  h: number;
+  /** column and row in the drawer: sideways, and on portrait (with its size, if another) */
+  at: [col: number, row: number];
+  tall: [col: number, row: number, w?: number, h?: number];
+  walls: string;
+  back?: string;
+  shelves?: Shelf[];
+  name: string;
+}
+const { w, h, at, tall, walls, back = walls, shelves = [], name } = Astro.props;
+const [W, H] = [span(w), span(h)];
+
+/** a shelf's paint as a gradient (hard stops), and as [colour, start, length] strips */
+const strips = (paint: Paint, length: number): [string, number, number][] => {
+  if (typeof paint === 'string') return [[paint, 0, length]];
+  let at = 0;
+  return paint.map(([colour, l]) => [colour, (at += l) - l, l]);
+};
+const gradient = (paint: Paint, length: number, to: string) =>
+  typeof paint === 'string'
+    ? `linear-gradient(${paint}, ${paint})`
+    : `linear-gradient(${to}, ${strips(paint, length)
+        .map(([c, s, l]) => `${c} ${((s / length) * 100).toFixed(2)}% ${(((s + l) / length) * 100).toFixed(2)}%`)
+        .join(', ')})`;
+const all = shelves.map(({ x, y, from = 0, to = x === undefined ? W : H, paint }) => ({
+  upright: x !== undefined,
+  pos: (x ?? y)!,
+  from,
+  length: to - from,
+  paint,
+}));
+/** the shelves' front edges, in units */
+const EDGE = 1.3;
+const [col, row, tw = w, th = h] = tall;
+---
+
+<section
+  class={`box ${name}`}
+  style={`--c:${at[0]} / span ${w};--r:${at[1]} / span ${h};--pc:${col} / span ${tw};--pr:${row} / span ${th};--walls:${walls}`}
+  data-pan
+>
+  <div class="back" style={`background:${back}`}>
+    <slot name="flat" />
+    {
+      Astro.slots.has('default') && (
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+          <slot />
+          {/* the light comes from the top left: each shelf shades what is under and right of it */}
+          {all.map(({ upright, pos, from, length }) =>
+            upright ? (
+              <rect x={pos} y={from} width="5" height={length} fill="url(#jeu-shade-x)" />
+            ) : (
+              <rect x={from} y={pos} width={length} height="7" fill="url(#jeu-shade-y)" />
+            ),
+          )}
+        </svg>
+      )
+    }
+  </div>
+  <i class="wall upright" style="--at:0%"></i>
+  <i class="wall upright" style="--at:100%"></i>
+  <i class="wall" style="--at:0%"></i>
+  <i class="wall" style="--at:100%"></i>
+  {
+    all.map(({ upright, pos, from, length, paint }) => (
+      <i
+        class:list={['wall', { upright }]}
+        style={`--at:calc(var(--u) * ${pos});--from:calc(var(--u) * ${from});--long:calc(var(--u) * ${length});--paint:${gradient(paint, length, upright ? 'to bottom' : 'to right')}`}
+      />
+    ))
+  }
+  <slot name="in" />
+  <div class="front">
+    {
+      all.length > 0 && (
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+          {all.map(({ upright, pos, from, length, paint }) =>
+            strips(paint, length).map(([colour, s, l]) =>
+              upright ? (
+                <rect x={pos - EDGE / 2} y={from + s} width={EDGE} height={l} fill={colour} />
+              ) : (
+                <rect x={from + s} y={pos - EDGE / 2} width={l} height={EDGE} fill={colour} />
+              ),
+            ),
+          )}
+        </svg>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .box {
+    position: relative;
+    grid-row: var(--r);
+    grid-column: var(--c);
+    margin: calc(var(--rim) / 2);
+    transform-style: preserve-3d;
+  }
+  .back,
+  .front {
+    position: absolute;
+    inset: 0;
+  }
+  .back {
+    overflow: hidden;
+    transform: translateZ(calc(var(--deep) * -1));
+    box-shadow: inset calc(var(--u) * 1) calc(var(--u) * 1.6) calc(var(--u) * 4) rgb(0 0 0 / 0.4);
+  }
+  .back::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inherit;
+  }
+  .back > :global(svg),
+  .front > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* a wall runs from the front edge (z 0) to the back, darker the deeper */
+  .wall {
+    position: absolute;
+    top: var(--at);
+    left: var(--from, 0);
+    width: var(--long, 100%);
+    height: var(--deep);
+    background:
+      linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.38)),
+      var(--paint, linear-gradient(var(--walls), var(--walls)));
+    transform-origin: 0 0;
+    transform: rotateX(-90deg);
+  }
+  .wall.upright {
+    top: var(--from, 0);
+    left: var(--at);
+    width: var(--deep);
+    height: var(--long, 100%);
+    background:
+      linear-gradient(to right, transparent, rgb(0 0 0 / 0.3)),
+      var(--paint, linear-gradient(var(--walls), var(--walls)));
+    transform: rotateY(90deg);
+  }
+  /* the rim: each box carries its half of it */
+  .front {
+    inset: calc(var(--rim) / -2);
+    border: calc(var(--rim) / 2) solid var(--blue);
+    /* over the hairline that rounding may leave between two boxes */
+    box-shadow: 0 0 0 1px var(--blue);
+  }
+  .front::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: 0 0 0 calc(var(--u) * 0.22) rgb(20 24 90 / 0.45);
+  }
+  @media (orientation: portrait) {
+    .box {
+      grid-row: var(--pr);
+      grid-column: var(--pc);
+    }
+  }
+</style>

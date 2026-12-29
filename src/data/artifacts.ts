@@ -224,6 +224,22 @@ export const artifacts: Artifact[] = [
     },
   },
   {
+    id: 'le-jeu-de-vivre',
+    image: { w: 915, h: 1200 },
+    world: 'disco',
+    year: 2024,
+    i18n: {
+      it: {
+        title: 'Le jeu de vivre',
+        body: 'Cassetto da tipografo riconvertito a quadro su temi giocosi. Il lavoro su commissione, arreda ora una zona giochi di una casa piena di vita, da qui il titolo: il gioco di vivere.',
+      },
+      en: {
+        title: 'Le jeu de vivre',
+        body: "A printer's type drawer converted into a picture on playful themes. The commissioned work now furnishes the play area of a home full of life, hence the title: the game of living.",
+      },
+    },
+  },
+  {
     // A collection, not one piece: its card is the waterfall jacket; its page pegs the
     // other garments on a line, one `chapters` entry per garment (the label sewn on its
     // photo), in the order VestitiStory hangs them.

@@ -5,7 +5,7 @@
 //    artwork is what the pointer aims at) and focus on its card; on touch, where there is
 //    no hover, it cycles on and off by itself while the piece is on screen, so one-shots
 //    replay and held poses open and fold;
-//  * eyes [data-eye] turn towards the pointer, as far as their `data-travel` allows;
+//  * eyes [data-eye] turn towards the pointer, as far as their `data-travel` allows (the Jeu page's painted eye too);
 //  * the table's veins [data-draw] are wiped out, then drawn back in, along their time
 //    map, once per turn;
 //  * the thread [data-sway] sways all the time while on screen, more while live;
@@ -65,7 +65,7 @@ function drive(piece: Element, moves: Array<(on: boolean) => void>): void {
 }
 
 function eyes(): void {
-  const all = Array.from(document.querySelectorAll<SVGGElement>('.piece [data-eye]'));
+  const all = Array.from(document.querySelectorAll<SVGGElement>('[data-eye]'));
   if (!all.length || !matchMedia('(hover: hover)').matches) return;
   let x = 0;
   let y = 0;

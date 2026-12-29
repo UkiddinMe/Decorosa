@@ -171,4 +171,7 @@ export const motion: Record<string, MotionNode[]> = {
   // the thread sways between the spool and the needle's eye, its loose end freest; under
   // the rest of the drawing, so the spool and the eye hold it
   ricami: [{ sway: { layer: 'thread', maps: ['sway-a', 'sway-b'] } }, layer('still')],
+
+  // the painted eye follows the pointer
+  'le-jeu-de-vivre': [{ base: true }, ...eye('eye', [466, 554], [11, 4])],
 };
