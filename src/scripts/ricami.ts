@@ -1,8 +1,8 @@
 // The Ricami page's running stitch (stories/RicamiStory.astro). One red thread, from the tip
 // of the opening needle through the middle of every work (it passes under them) and down
 // off the page's foot, smoothed into one curve (Catmull-Rom). It is sewn as the page is
-// scrolled: the stretch down to just below mid-screen is shown, through a mask whose one
-// dash grows along the path, and a needle leads it, turned to the curve. Laid out again
+// scrolled: only the stretch down to just below mid-screen has its dashes, written out one by
+// one up to there (a mask over a page this tall is slow to paint), and a needle leads it, turned to the curve. Laid out again
 // whenever the page's size changes. Under reduced motion it is all sewn, and no needle.
 import { prefersReduced } from './motion';
 import { onScrollFrame } from './hscroll';
@@ -33,13 +33,16 @@ export function ricamiStitch(viewport: HTMLElement): () => void {
   const root = viewport.querySelector<HTMLElement>('[data-ricami]');
   const svg = root?.querySelector<SVGSVGElement>('[data-stitch]');
   const lines = svg?.querySelectorAll<SVGPathElement>('[data-stitch-line]');
-  const sewn = svg?.querySelector<SVGPathElement>('[data-stitch-sewn]');
   const needle = svg?.querySelector<SVGGElement>('[data-needle]');
   const hero = root?.querySelector<HTMLElement>('[data-page-hero]');
-  if (!root || !svg || !lines?.length || !sewn || !needle || !hero) return () => {};
+  if (!root || !svg || !lines?.length || !needle || !hero) return () => {};
+  const path = lines[0];
   const still = prefersReduced();
 
   let total = 0;
+  /** the stitch's dash and gap, px, as the stylesheet sets them */
+  let dash = 0;
+  let gap = 0;
   /** the path's lowest point so far at each sample (so a curl back up can't stall the search) */
   let reach: number[] = [];
 
@@ -56,26 +59,28 @@ export function ricamiStitch(viewport: HTMLElement): () => void {
     }
     pts.push([width / 2, height + 20]);
     const d = through(pts);
-    for (const line of lines) line.setAttribute('d', d);
-    sewn.setAttribute('d', d);
-    total = sewn.getTotalLength();
-    sewn.style.strokeDasharray = `${total} ${total}`;
+    for (const line of lines) {
+      line.setAttribute('d', d);
+      line.style.strokeDasharray = '';
+    }
+    total = path.getTotalLength();
+    [dash, gap] = getComputedStyle(path).strokeDasharray.split(',').map(parseFloat);
     let low = -Infinity;
-    reach = Array.from({ length: SAMPLES + 1 }, (_, i) => (low = Math.max(low, sewn.getPointAtLength((total * i) / SAMPLES).y)));
+    reach = Array.from({ length: SAMPLES + 1 }, (_, i) => (low = Math.max(low, path.getPointAtLength((total * i) / SAMPLES).y)));
   };
 
   const sew = (): void => {
-    if (!total) return;
-    let len = total;
-    if (!still) {
-      const front = viewport.clientHeight * FRONT - root.getBoundingClientRect().top + viewport.getBoundingClientRect().top;
-      const i = reach.findIndex((y) => y >= front);
-      len = i < 0 ? total : (total * i) / SAMPLES;
-    }
-    sewn.style.strokeDashoffset = String(total - len);
-    if (still) return;
-    const p = sewn.getPointAtLength(len);
-    const q = sewn.getPointAtLength(Math.min(total, len + 4));
+    if (!total || still) return;
+    const front = viewport.clientHeight * FRONT - root.getBoundingClientRect().top + viewport.getBoundingClientRect().top;
+    const i = reach.findIndex((y) => y >= front);
+    const len = i < 0 ? total : (total * i) / SAMPLES;
+    // whole stitches, the one being sewn, then nothing
+    const whole = Math.floor(len / (dash + gap));
+    const last = Math.min(dash, len - whole * (dash + gap));
+    const dashes = `${`${dash} ${gap} `.repeat(whole)}${last.toFixed(1)} ${total}`;
+    for (const line of lines) line.style.strokeDasharray = dashes;
+    const p = path.getPointAtLength(len);
+    const q = path.getPointAtLength(Math.min(total, len + 4));
     const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
     needle.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
     needle.style.opacity = len > 2 && len < total - 2 ? '1' : '0';

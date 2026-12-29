@@ -100,16 +100,9 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
 
   <!-- the running stitch (scripts/ricami.ts draws its path through every work) -->
   <svg class="stitch" data-stitch aria-hidden="true">
-    <defs>
-      <mask id="ricami-sewn" maskUnits="userSpaceOnUse">
-        <path class="stitch__sewn" data-stitch-sewn />
-      </mask>
-    </defs>
-    <!-- the same path four times: its soft shadow, wide to narrow, then the thread itself -->
-    <g mask="url(#ricami-sewn)">
-      {[3.4, 2.4, 1.6].map((w) => <path class="stitch__line stitch__shade" data-stitch-line style={`--wide:${w}`} />)}
-      <path class="stitch__line" data-stitch-line />
-    </g>
+    <!-- the same path three times: its soft shadow, wide then narrow, then the thread itself -->
+    {[3, 1.9].map((w) => <path class="stitch__line stitch__shade" data-stitch-line style={`--wide:${w}`} />)}
+    <path class="stitch__line" data-stitch-line />
     <!-- the needle leading it: drawn like the artist's, pointing along +x, its eye at 0 0 -->
     <g class="stitch__needle" data-needle>
       <path d="M-4 -4.6 C 10 -3.6, 34 -1.6, 58 0 C 34 1.6, 10 3.6, -4 4.6 C -9 4.4, -9 -4.4, -4 -4.6 Z" />
@@ -228,14 +221,8 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     stroke-dasharray: max(10px, calc(var(--u) * 1.5)) max(10px, calc(var(--u) * 1.1));
   }
   .stitch__shade {
-    stroke: rgb(12 8 10 / 0.3);
+    stroke: rgb(12 8 10 / 0.38);
     translate: 0 2px;
-  }
-  /* the sewn stretch: written by ricami.ts as the dash offset of one dash as long as the path */
-  .stitch__sewn {
-    fill: none;
-    stroke: #fff;
-    stroke-width: 40;
   }
   .stitch__needle {
     fill: var(--cream);
