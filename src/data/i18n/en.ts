@@ -96,16 +96,23 @@ export const en: Dict = {
   darkSide: {
     heading: 'DARK SIDE OF THE MOOD',
     intro: [
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-      'sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+      'The section devoted to all the practical and organisational aspects',
+      'that hold up the playfulness',
     ],
     commissioni: {
       title: 'Commissions',
-      body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+      body: 'The way the largest share of my work takes place: the style of Decorosa meeting your tastes, your ideas, your wishes in a piece of work designed to measure for you.',
+      furniture: ['You have a piece of furniture you care about', 'I can find you a piece of furniture myself'],
+      newLife: 'to give a new life to.',
+      scratch: 'Would you like me to start from scratch with embroidery, graphics or something else?',
+      after: [
+        'Let’s get to know each other! We’ll exchange our impressions, I’ll bring you into the mood, I’ll give you an idea of the style and a price range.',
+        'At that point, the second phase: if you like it, I can do the graphic design (€50) and the final quote.',
+      ],
     },
     collaborazioni: {
       title: 'Collaborations',
-      body: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+      body: 'Is what you need not exactly an object but my creative eye? Tell me about your project and I can become part of it!',
     },
     prodotti: {
       title: 'Available products',

@@ -48,8 +48,17 @@ export type Dict = {
     heading: string;
     /** two rows, rendered staggered under the title */
     intro: [string, string];
-    /** the accordion: two free-text panels + the product list's own label */
-    commissioni: { title: string; body: string };
+    /** the accordion: two panels of text with a mail form + the product list's own label.
+        In Commissioni the visitor can pick one of three options: `furniture`'s two, both
+        completed by the `newLife` line, or `scratch`; `after` follows them */
+    commissioni: {
+      title: string;
+      body: string;
+      furniture: [string, string];
+      newLife: string;
+      scratch: string;
+      after: [string, string];
+    };
     collaborazioni: { title: string; body: string };
     prodotti: { title: string };
   };
@@ -151,16 +160,23 @@ export const it: Dict = {
   darkSide: {
     heading: 'DARK SIDE OF THE MOOD',
     intro: [
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit,',
-      'sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+      'La sezione dedicata a tutti gli aspetti pratici e organizzativi',
+      'che sorreggono la giocosità',
     ],
     commissioni: {
       title: 'Commissioni',
-      body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+      body: 'Il modo in cui si svolge la fetta più corposa del mio lavoro: lo stile di Decorosa che incontra i tuoi gusti, le tue idee, i tuoi desideri in un lavoro progettato su misura per te.',
+      furniture: ['Hai un mobile a cui tieni', 'Posso trovarti io un mobile'],
+      newLife: 'a cui dare una vita nuova.',
+      scratch: 'Vuoi che parta da zero con un ricamo, grafiche o altro?',
+      after: [
+        'Conosciamoci! Ci scambieremo le nostre impressioni, ti farò entrare nel mood, ti darò un’idea dello stile e un range di preventivo.',
+        'A quel punto la seconda fase: se ti piacerà, potrò fare il progetto grafico (50€) e il preventivo definitivo.',
+      ],
     },
     collaborazioni: {
       title: 'Collaborazioni',
-      body: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+      body: 'Non è propriamente un oggetto che ti serve ma è il mio sguardo creativo? Parlami del tuo progetto e posso entrare a farne parte!',
     },
     prodotti: {
       title: 'Prodotti disponibili',
