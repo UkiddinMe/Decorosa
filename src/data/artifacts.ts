@@ -176,16 +176,15 @@ export const artifacts: Artifact[] = [
     id: 'metto-il-becco',
     image: { w: 665, h: 1200 },
     world: 'jungle',
+    year: 2022,
     i18n: {
       it: {
         title: 'Metto il becco nelle vostre credenze',
-        subtitle: 'Lorem ipsum',
-        body: 'Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae.',
+        body: "Trasformazione di una classica credenza in legno in un pezzo di giungla casalinga che racchiude un cuore di tanti colori. All'esterno l'unico elemento colorato sono i becchi dei tucani, che danno il titolo all'opera; mentre all'interno si cela un'esplosione delle più disparate cromie. Lavoro per commissione per una casa Torinese.",
       },
       en: {
         title: 'Metto il becco nelle vostre credenze',
-        subtitle: 'Lorem ipsum',
-        body: 'Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae.',
+        body: "The transformation of a classic wooden sideboard into a piece of homely jungle that holds a heart of many colours. On the outside, the only coloured element is the toucans' beaks, which give the work its title; while inside hides an explosion of the most varied hues. Work made to commission for a home in Turin.",
       },
     },
   },
