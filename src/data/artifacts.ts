@@ -47,13 +47,14 @@ export interface Artifact {
   >;
 }
 
-/** Ricami's works in page order, their titles the same in both languages; '' = untitled */
-const RICAMI_WORKS: Chapter[] = [
+/** Ricami's works in page order, their titles the same in both languages; '' = untitled: a
+    quote beside it instead (its lettering is drawn: scripts/build-ricami-quote.py) */
+const ricamiWorks = (quote: string): Chapter[] => [
   { title: 'Lègge della giungla' },
   { title: 'Cor va' },
   { title: "Vorrei come le mangrovie far radici nell'acqua" },
   { title: 'Equilibrista' },
-  { title: '' },
+  { title: '', body: quote },
   { title: 'Tigrillo (Sognando Rousseau)' },
   { title: 'Matisse su zaino' },
   { title: 'I Farlocchi' },
@@ -304,15 +305,13 @@ export const artifacts: Artifact[] = [
     i18n: {
       it: {
         title: 'Ricami',
-        subtitle: 'Lorem ipsum',
         body: "Questa è una selezione dei tanti ricami che negli anni hanno contribuito a riempirmi il tempo libero. Iniziati un po' per gioco, hanno poi preso strade fantasiose diventando elementi di arredo e non solo.",
-        chapters: RICAMI_WORKS,
+        chapters: ricamiWorks('Un uomo serve a una donna come una bici a un pesce'),
       },
       en: {
         title: 'Embroidery',
-        subtitle: 'Lorem ipsum',
         body: 'This is a selection of the many embroideries that have helped fill my free time over the years. Begun somewhat for fun, they then took imaginative paths, becoming furnishing pieces and more.',
-        chapters: RICAMI_WORKS,
+        chapters: ricamiWorks('A woman needs a man like a fish needs a bicycle'),
       },
     },
   },

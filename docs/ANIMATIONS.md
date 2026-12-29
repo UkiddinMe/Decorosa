@@ -12,7 +12,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Showcase spiral | `src/scripts/showcase.ts`, `showcase/Scene.astro`, `PanelCard.astro`, `Ladder3D.astro` |
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
-| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Site menu | `src/components/SiteMenu.astro`, `src/scripts/menu.ts` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro`, `src/components/MailForm.astro` |
 
@@ -612,13 +612,20 @@ keeps it. The drawn dial is slanted, so each hand's angle and length go through 
 homography fitted to the numerals. Hidden until first set; stopped while the tab is hidden and
 on `astro:before-swap`, set again on `visibilitychange` and `astro:after-swap`.
 
-RicamiStory's moves, CSS only, on `--pan`: each work (`[data-pan]`) slides in from its side, tilted,
+RicamiStory's moves: each work (`[data-pan]`) slides in from its side, tilted,
 until a fifth of the way up the screen (`--enter`, from `--pan`), and drifts along the axis
 by `--pan` × its size's `--drift` — the big ones ahead of the scroll, the small behind it
 (×0.6 on portrait). Behind them the photo of the threads (`.ground img`, fixed, taller than the
 screen) travels slowly up by the `--pan` of `.ground`, a box as tall as the story: its top shows
-at the opening, its foot by the next work. Under reduced motion `--pan` is never written: all in
-place, the photo still at its middle.
+at the opening, its foot by the next work. The running stitch (`ricami.ts`): one Catmull-Rom path
+from the opening needle's tip through every work's centre (under them) and off the page's foot,
+rebuilt on resize, drawn three times (two wide faint strokes are its shadow, cheaper than a blur
+this tall); its dashes are written out one by one down to 62% of the screen, then a gap (cheaper to
+paint than a mask), and a small needle, turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
+place, the photo still at its middle) and the stitch is shown whole, needle-less. The quote's water
+letters (`RicamiQuote`) are plain paths, each bobbing and leaning by a CSS transform a beat after
+the one before (`ripple`), so a slow wave runs through the words; skipped off screen
+(`content-visibility`), still under reduced motion.
 
 DivanoStory: its branch is still; only the photo fruits drift inside their mask, on `--pan`.
 

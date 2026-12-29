@@ -176,16 +176,21 @@ src/
                           words on the white wall, the one photo framed; leaves blow
                           across it all (leaves.ts)
                           RicamiStory: a collection, so a gallery running downwards on
-                          every screen: behind it all, the next work too, the artist's photo of
+                          every screen: behind it all the artist's photo of
                           her leftover threads (`.ground`: fixed, travelling slowly by
-                          `--pan`; a middle strip of it on portrait); on it cream cloths
-                          with a running stitch in the threads' colours (`.cloth`, `.sewn`):
-                          one with the live spool beside the title, then the embroideries
+                          `--pan`; a middle strip of it on portrait), dimmed so the
+                          cream words read on it with only a soft text shadow; the live
+                          spool beside the title, then the embroideries
                           on both sides at four sizes (their importance), sliding in from
-                          their side and drifting at their own depth. The backpack (a
-                          cut-out, `cut`) lies on the threads itself, its title on a tag;
-                          titles from `chapters`, none under an untitled work (''). On
-                          portrait one column, the small ones beside the one before where they fit
+                          their side and drifting at their own depth; a red running stitch
+                          sewn from the needle through them all as it is scrolled
+                          (ricami.ts). Each work has rounded corners and a gentle
+                          shadow, the backpack's (a cut-out, `cut`) off its outline;
+                          titles from `chapters`, none under the untitled work (''), which
+                          has a quote (its `body`) between it and the page's edge, in
+                          drawn water letters (RicamiQuote, ricami-quote.json). On
+                          portrait one column, the biggest off the screen's edge, the
+                          small ones beside the one before where they fit
                           DivanoStory (+ DivanoBranch, divano-fruit.ts): the sofa in its own
                           room (sage wall, brick tiles), then the seat's raw linen, along
                           which its painted pomegranate branch carries on (still, no motion;
@@ -223,6 +228,7 @@ src/
     showcase-return.ts    Hidden start pose of the showcase's return glide (BaseLayout)
     bio.ts  works.ts  artifact.ts    One controller per horizontal section
     drago.ts              The Drago page's dragon body (canvas), lantern swing, Susan spin
+    ricami.ts             The Ricami page's running stitch and the needle leading it
     vestiti.ts            The Vestiti page's swinging line, its sewn seams, photo swaps on tap
     pieces.ts             The pieces' `.is-live` switch (hover, or a touch cycle)
                           + scripted moves: eyes, drawn veins
@@ -275,6 +281,8 @@ scripts/build-image-assets.py
                           paints out what isn't the piece, e.g. Drago's roses)
 scripts/build-story-assets.py
                           One-off: the story pages' assets (see Content model)
+scripts/build-ricami-quote.py  The Ricami quote's liquid letters, traced to ricami-quote.json;
+                          its words must match artifacts.ts
 scripts/build-becco-plants.mjs
                           Draws the Becco page's plants, toucan and clearing, as
                           procedural SVG, -> assets/stories/becco-plants/ + their
@@ -316,7 +324,7 @@ is the guinea fowls' dotted plumage, with details of its only photo zoomed in le
 *Si sta come d'inverno* is the artist's drawn room, its tile floor carried on, wind-blown leaves;
 *Divano* is the pomegranate branch painted on its seat, let loose along the page on raw linen;
 *Ricami* (a collection: its page runs downwards on every screen, to set the collections
-apart from the single works) lies on the artist's own heap of leftover threads, each work on a sewn cloth;
+apart from the single works) lies on the artist's own heap of leftover threads, a red running stitch going from work to work;
 *Supportiamo* is the artist's white ink room, cabinet and sofa facing across the carpet;
 *Vestiti* (a collection, but sideways on landscape) is a black clothes line on white, its garments' photos pegged on it;
 *Le jeu de vivre* is the drawer's bottom corner, flat: yellow, chequers and the snake along them.
