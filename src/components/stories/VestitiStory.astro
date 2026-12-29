@@ -6,7 +6,7 @@
 // order). They swing as the page moves (vestiti.ts); the two that have a second photo
 // show it on hover (a tap on touch screens). A running stitch is sewn along the foot of
 // each slice as it comes into view. On portrait: the jacket over the words, then the
-// photos two to a line, each line its own length of twine.
+// photos two to a line (an odd last one alone), each line its own length of twine.
 // Assets: build-story-assets.py vestiti -> public/assets/stories/vestiti/;
 // the cut-out: build-image-assets.py.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
@@ -34,6 +34,7 @@ const garments: Array<Photo & { turn?: Photo; thread: string }> = [
   { name: 'jacket-green', w: 768, h: 1024, thread: '#8c5bb5' },
   { name: 'jeans', w: 654, h: 1202, thread: '#e57aa5' },
   { name: 'jacket-denim', w: 886, h: 886, thread: '#2fa9b8' },
+  { name: 'collar', w: 590, h: 940, thread: '#c98f76' },
 ];
 /** photo height on landscape (vh), width on portrait (vw) — as in the CSS below */
 const TALL = 62;
@@ -419,6 +420,10 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
     }
     .slot::before {
       content: '';
+    }
+    /* an odd one out has the last line to itself */
+    .slot:nth-of-type(odd):last-of-type {
+      grid-column: 1 / -1;
     }
     .photo {
       height: auto;

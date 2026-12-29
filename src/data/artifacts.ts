@@ -11,7 +11,7 @@ export type WorldKind = 'disco' | 'jungle' | 'desert';
 
 export interface Chapter {
   title: string;
-  body: string;
+  body?: string;
 }
 
 export interface Artifact {
@@ -42,6 +42,19 @@ export interface Artifact {
     { title: string; subtitle?: string; body: string; chapters?: Chapter[] }
   >;
 }
+
+/** Ricami's works in page order, their titles the same in both languages; '' = untitled */
+const RICAMI_WORKS: Chapter[] = [
+  { title: 'Lègge della giungla' },
+  { title: 'Cor va' },
+  { title: "Vorrei come le mangrovie far radici nell'acqua" },
+  { title: 'Equilibrista' },
+  { title: '' },
+  { title: 'Tigrillo (Sognando Rousseau)' },
+  { title: 'Matisse su zaino' },
+  { title: 'I Farlocchi' },
+  { title: 'Giungla Casalinga' },
+];
 
 export const artifacts: Artifact[] = [
   {
@@ -234,7 +247,7 @@ export const artifacts: Artifact[] = [
     i18n: {
       it: {
         title: 'Vestiti',
-        subtitle: 'Lorem ipsum',
+        subtitle: 'The Upcycling Way',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
         chapters: [
           { title: 'Lorem ipsum', body: 'Dolor sit amet' },
@@ -243,11 +256,12 @@ export const artifacts: Artifact[] = [
           { title: 'Ut labore', body: 'Et dolore magna' },
           { title: 'Aliqua enim', body: 'Ad minim veniam' },
           { title: 'Quis nostrud', body: 'Exercitation ullamco' },
+          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
         ],
       },
       en: {
         title: 'Clothing',
-        subtitle: 'Lorem ipsum',
+        subtitle: 'The Upcycling Way',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
         chapters: [
           { title: 'Lorem ipsum', body: 'Dolor sit amet' },
@@ -256,6 +270,7 @@ export const artifacts: Artifact[] = [
           { title: 'Ut labore', body: 'Et dolore magna' },
           { title: 'Aliqua enim', body: 'Ad minim veniam' },
           { title: 'Quis nostrud', body: 'Exercitation ullamco' },
+          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
         ],
       },
     },
@@ -272,34 +287,14 @@ export const artifacts: Artifact[] = [
       it: {
         title: 'Ricami',
         subtitle: 'Lorem ipsum',
-        body: 'Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime.',
-        chapters: [
-          { title: 'Lorem ipsum', body: 'Dolor sit amet' },
-          { title: 'Consectetur', body: 'Adipiscing elit' },
-          { title: 'Sed do eiusmod', body: 'Tempor incididunt' },
-          { title: 'Ut labore', body: 'Et dolore magna' },
-          { title: 'Aliqua enim', body: 'Ad minim veniam' },
-          { title: 'Quis nostrud', body: 'Exercitation ullamco' },
-          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
-          { title: 'Commodo', body: 'Consequat duis' },
-          { title: 'Aute irure', body: 'Dolor in reprehenderit' },
-        ],
+        body: "Questa è una selezione dei tanti ricami che negli anni hanno contribuito a riempirmi il tempo libero. Iniziati un po' per gioco, hanno poi preso strade fantasiose diventando elementi di arredo e non solo.",
+        chapters: RICAMI_WORKS,
       },
       en: {
         title: 'Embroidery',
         subtitle: 'Lorem ipsum',
-        body: 'Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime.',
-        chapters: [
-          { title: 'Lorem ipsum', body: 'Dolor sit amet' },
-          { title: 'Consectetur', body: 'Adipiscing elit' },
-          { title: 'Sed do eiusmod', body: 'Tempor incididunt' },
-          { title: 'Ut labore', body: 'Et dolore magna' },
-          { title: 'Aliqua enim', body: 'Ad minim veniam' },
-          { title: 'Quis nostrud', body: 'Exercitation ullamco' },
-          { title: 'Laboris nisi', body: 'Ut aliquip ex ea' },
-          { title: 'Commodo', body: 'Consequat duis' },
-          { title: 'Aute irure', body: 'Dolor in reprehenderit' },
-        ],
+        body: 'This is a selection of the many embroideries that have helped fill my free time over the years. Begun somewhat for fun, they then took imaginative paths, becoming furnishing pieces and more.',
+        chapters: RICAMI_WORKS,
       },
     },
   },
