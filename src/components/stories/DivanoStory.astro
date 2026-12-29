@@ -220,7 +220,7 @@ const ribs = Array.from({ length: 15 }, (_, i) => i * 11 - 54).flatMap((x) => [
   }
   .words__title {
     font-family: var(--font-futura);
-    font-size: calc(var(--u) * 13);
+    font-size: calc(var(--u) * 8.5);
     line-height: 0.95;
     letter-spacing: 0.01em;
     text-transform: uppercase;
@@ -236,6 +236,17 @@ const ribs = Array.from({ length: 15 }, (_, i) => i * 11 - 54).flatMap((x) => [
     max-width: 38ch;
     font-size: var(--step--1);
     line-height: 1.6;
+  }
+
+  /* a phone on its side: the words smaller, to fit over the branch */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .words {
+      gap: 0.4rem;
+    }
+    .words__body {
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
   }
 
   .shot {
@@ -349,7 +360,7 @@ const ribs = Array.from({ length: 15 }, (_, i) => i * 11 - 54).flatMap((x) => [
       padding: 0 22vw 26vw 8vw;
     }
     .words__title {
-      font-size: 15vw;
+      font-size: 10vw;
     }
     .shot {
       height: calc(100vw * 4 / 3);

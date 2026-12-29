@@ -195,12 +195,12 @@ export const artifacts: Artifact[] = [
     world: 'jungle',
     i18n: {
       it: {
-        title: 'Divano',
+        title: 'Melobramo sul divano',
         subtitle: 'Lorem ipsum',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
       },
       en: {
-        title: 'Divano',
+        title: 'Melobramo sul divano',
         subtitle: 'Lorem ipsum',
         body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
       },
