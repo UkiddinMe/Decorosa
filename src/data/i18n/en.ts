@@ -89,6 +89,7 @@ export const en: Dict = {
     available: 'available',
   },
   artifact: {
+    year: 'Year of creation',
     next: 'Next work',
     keepScrolling: 'Keep scrolling',
   },
