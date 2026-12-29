@@ -210,16 +210,15 @@ export const artifacts: Artifact[] = [
     id: 'supportiamo',
     image: { w: 1200, h: 1106 },
     world: 'jungle',
+    year: 2018,
     i18n: {
       it: {
-        title: 'Supportiamo',
-        subtitle: 'Lorem ipsum',
-        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et.',
+        title: 'Supportiamo la giungla televisiva',
+        body: 'Con questo mobile potrai approdare in un mondo fantastico e fantasioso ancor prima di accendere il tuo televisore. Il lavoro su commissione è andato ad arredare una casa Sassolese.',
       },
       en: {
-        title: 'Supportiamo',
-        subtitle: 'Lorem ipsum',
-        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et.',
+        title: 'Supportiamo la giungla televisiva',
+        body: 'With this piece of furniture you can land in a fantastic, fanciful world even before switching on your television. The commissioned work went to furnish a home in Sassuolo.',
       },
     },
   },
