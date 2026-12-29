@@ -109,6 +109,9 @@ src/
                           container's width; used by the card and by its detail hero
       NextWork.astro      Closes every detail page: the next artifact (wrapping round) as
                           cut-out + title; a click or scrolling on past the end goes there
+      YearMade.astro      "Anno di realizzazione <year>", the last line under a piece's texts
+                          (`year` in artifacts.ts, label `artifact.year` in i18n; `--year-ink`
+                          tints it to a page's accent)
       EndCard.astro       The card that closes the run, back up to the showcase. Same plate
                           as an ArtifactCard, filled by the `media` prop (its photo),
                           with a faint inner vignette
@@ -317,7 +320,7 @@ that floats frameless at its own `width`.
 name, `public/assets/artifacts/<id>.webp`), `image` (its intrinsic size), `world` (which `worlds/*` component renders
 its detail scenery), an optional `available` flag (only flagged pieces make
 `availableArtifacts`, the list the dark-side page shows, and wear the works run's star) and IT/EN `i18n`
-title/subtitle/body, plus optional `chapters` (the extra text blocks a story shows, in
+title, optional subtitle and body, an optional `year` (shown by YearMade), plus optional `chapters` (the extra text blocks a story shows, in
 order), and an optional `collection` flag (a set of works, not one: its page runs
 downwards on every screen — `.artifact--down` in ArtifactPage, `data-down` for
 artifact.ts, `down` on NextWork and ScrollHint). `title` is the one name used everywhere (works run, detail page, next-work link,

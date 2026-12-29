@@ -31,6 +31,8 @@ export interface Artifact {
    * (not sideways on landscape ones), to read as something other than a single work's.
    */
   collection?: boolean;
+  /** the year it was made, shown under the texts of its page (YearMade) */
+  year?: number;
   /** intrinsic size of the cut-out (every artifact but the tiger has one) */
   image?: { w: number; h: number };
   /**
@@ -39,7 +41,7 @@ export interface Artifact {
    */
   i18n: Record<
     'it' | 'en',
-    { title: string; subtitle?: string; body: string; chapters?: Chapter[] }
+    { title: string; subtitle?: string; body?: string; chapters?: Chapter[] }
   >;
 }
 
@@ -49,26 +51,25 @@ export const artifacts: Artifact[] = [
     id: 'tigre-contro-tigre',
     world: 'jungle',
     tiger: true,
+    year: 2021,
     i18n: {
       it: {
         title: 'Tigre contro tigre',
         subtitle: 'Una tigre che porta gioie',
-        body: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo.',
         chapters: [
           {
-            title: 'Lorem ipsum dolor',
-            body: 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis.',
+            title: 'Cofanetto portagioie con sembianze di tigre',
+            body: "Simbolo di grinta e forza, rappresentate anche dalle evidenti fauci che sfoggia quando apre la bocca. All'interno è presente uno specchio in cui trovare riflessa la tigre che c'è in ognuno di noi.",
           },
         ],
       },
       en: {
         title: 'Tigre contro tigre',
-        subtitle: 'Una tigre che porta gioie',
-        body: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo.',
+        subtitle: 'A tiger that brings joy',
         chapters: [
           {
-            title: 'Lorem ipsum dolor',
-            body: 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis.',
+            title: 'Jewellery box in the guise of a tiger',
+            body: 'A symbol of grit and strength, embodied too by the prominent jaws it shows off when it opens its mouth. Inside is a mirror in which to find the reflection of the tiger that lives in each of us.',
           },
         ],
       },
