@@ -12,7 +12,7 @@ Map of the moving parts, in the order a visitor meets them.
 | Showcase spiral | `src/scripts/showcase.ts`, `showcase/Scene.astro`, `PanelCard.astro`, `Ladder3D.astro` |
 | Sideways sections (bio / works / artifact) | `src/scripts/hscroll.ts` + `bio.ts`, `works.ts`, `artifact.ts` |
 | Live artifact pieces (run cards + detail heroes) | `works/ArtifactPiece.astro`, `MotionNode.astro`, `src/data/motion.ts`, `src/scripts/pieces.ts` |
-| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
+| Artifact pages (stories, worlds, next work) | `src/scripts/artifact.ts`, `drago.ts`, `leaves.ts`, `ricami.ts`, `vestiti.ts`, `stories/*`, `worlds/*`, `works/NextWork.astro`, `.world` in `global.css` |
 | Site menu | `src/components/SiteMenu.astro`, `src/scripts/menu.ts` |
 | Contacts micro-motion (floating labels, sweeping rules) | `src/components/pages/ContactsPage.astro` |
 
@@ -626,6 +626,19 @@ axis (`--pad`) so `--pan`, which stops at ±1, doesn't freeze while the drawing 
 On portrait the rise is capped (`--rise`) so a root never clears the picture hiding it.
 They sway ±1.2° on their roots (`--root`, from `becco-plants.json`); the film's
 liana only sways, and the toucan is still on its picture. Under reduced motion all stand still, in place.
+
+VestitiStory's clothes line (`vestiti.ts`): everything on the twine (`[data-swing]` — the
+jacket's hanger, each pegged print) is a damped pendulum about where it meets the twine
+(`transform-origin`), written as `--swing` (deg, ±10). A change in the scroll's speed
+(smoothed, wheel steps are jumpy) jolts the line and what hangs lags behind it; each has
+its own pace (~1.3s a swing, ±15%) and settles in a few swings. On portrait the jolt is a
+bounce across the line, so the right column swings the other way. The loop runs only
+while something moves. The running stitch at each slice's foot (`[data-sew]`) is sewn as
+the slice comes in: `--sew` (0..1, never unpicked) puts the stitch's end at 85% of the
+screen (on portrait over a third of a screen's height), and a needle rides that end while
+it advances (`--sewing`). Prints with a second photo (`[data-turn]`) cross-fade to it on
+hover, or toggle on tap where there is no hover; the label's two dots follow. Under
+reduced motion nothing swings and the stitches are sewn already.
 
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past

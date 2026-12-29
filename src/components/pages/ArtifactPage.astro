@@ -22,6 +22,7 @@ import InvernoStory from '../stories/InvernoStory.astro';
 import RicamiStory from '../stories/RicamiStory.astro';
 import DivanoStory from '../stories/DivanoStory.astro';
 import SupportiamoStory from '../stories/SupportiamoStory.astro';
+import VestitiStory from '../stories/VestitiStory.astro';
 import NextWork from '../works/NextWork.astro';
 import ScrollHint from '../ScrollHint.astro';
 import type { Artifact } from '../../data/artifacts';
@@ -45,6 +46,7 @@ const stories: Partial<Record<string, typeof TigreStory>> = {
   ricami: RicamiStory,
   divano: DivanoStory,
   supportiamo: SupportiamoStory,
+  vestiti: VestitiStory,
 };
 const down = !!artifact.collection;
 /** one long room, which stacking would break up: sideways on portrait screens too */

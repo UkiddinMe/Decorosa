@@ -1,0 +1,431 @@
+---
+// Vestiti's detail page — a collection, so not one piece told slice by slice but a
+// clothes line: a length of twine running the whole page, the waterfall jacket hung on it
+// first (the live cut-out on a drawn hanger hook, beside the words), then the other
+// garments' photos pegged along it, each with a clothing label sewn on (`chapters`, in
+// order). They swing as the page moves (vestiti.ts); the two that have a second photo
+// show it on hover (a tap on touch screens). A running stitch is sewn along the foot of
+// each slice as it comes into view. On portrait: the jacket over the words, then the
+// photos two to a line, each line its own length of twine.
+// Assets: build-story-assets.py vestiti -> public/assets/stories/vestiti/;
+// the cut-out: build-image-assets.py.
+import ArtifactPiece from '../works/ArtifactPiece.astro';
+import { sized } from '../../data/images';
+import type { Artifact } from '../../data/artifacts';
+
+interface Props {
+  artifact: Artifact;
+  lang: 'it' | 'en';
+}
+const { artifact, lang } = Astro.props;
+const txt = artifact.i18n[lang];
+
+interface Photo {
+  name: string;
+  w: number;
+  h: number;
+}
+/** in line order; `turn` is the second photo, shown in the first one's box; `thread` the
+    label's stitching, a colour of that garment's own embroidery */
+const garments: Array<Photo & { turn?: Photo; thread: string }> = [
+  { name: 'shirt', w: 720, h: 1280, turn: { name: 'shirt-worn', w: 768, h: 1024 }, thread: '#b3262e' },
+  { name: 'polo', w: 768, h: 1024, thread: '#ec6b4f' },
+  { name: 'trousers', w: 665, h: 1182, turn: { name: 'trousers-detail', w: 1137, h: 1800 }, thread: '#a3bf2c' },
+  { name: 'jacket-green', w: 768, h: 1024, thread: '#8c5bb5' },
+  { name: 'jeans', w: 654, h: 1202, thread: '#e57aa5' },
+  { name: 'jacket-denim', w: 886, h: 886, thread: '#2fa9b8' },
+];
+/** photo height on landscape (vh), width on portrait (vw) — as in the CSS below */
+const TALL = 62;
+const WIDE = 36;
+const photo = ({ name, w, h }: Photo, box: Photo) => ({
+  ...sized(`/assets/stories/vestiti/${name}.webp`, w, h),
+  // drawn into the first photo's box, cover: as wide as that, or as its height asks
+  sizes: `(orientation: portrait) ${Math.ceil(WIDE * Math.max(1, (box.h / box.w) * (w / h)))}vw, ${Math.ceil(
+    TALL * Math.max(w / h, box.w / box.h),
+  )}vh`,
+});
+---
+
+<div class="vestiti">
+  <section class="s hero">
+    <i class="twine" aria-hidden="true"></i>
+    <div class="hanger" data-swing>
+      <svg class="hook" viewBox="0 0 40 100" aria-hidden="true">
+        <path d="M20 100 V44 C20 30 33 27 33 15 C33 6 27 1 20 1 C13 1 8 6 8 13" />
+      </svg>
+      <div class="hero__piece" data-page-hero>
+        {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
+      </div>
+    </div>
+    <div class="words">
+      <h1 class="words__title">{txt.title}</h1>
+      {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
+      <p class="words__body">{txt.body}</p>
+    </div>
+    <i class="seam" data-sew aria-hidden="true"></i>
+  </section>
+
+  <section class="s line">
+    <i class="twine" aria-hidden="true"></i>
+    {
+      garments.map((g, i) => {
+        const label = txt.chapters?.[i];
+        return (
+          <div class="slot">
+            <div class="g" data-swing style={`--thread: ${g.thread}; --ratio: ${g.w} / ${g.h}`}>
+              <svg class="peg" viewBox="0 0 24 70" aria-hidden="true">
+                <rect x="2" y="1" width="9.5" height="68" rx="4" />
+                <rect x="12.5" y="1" width="9.5" height="68" rx="4" />
+                <circle cx="12" cy="30" r="5" />
+              </svg>
+              <figure class="photo" data-turn={g.turn ? '' : undefined}>
+                <img {...photo(g, g)} alt={label?.title ?? txt.title} loading="lazy" />
+                {g.turn && <img class="photo__turn" {...photo(g.turn, g)} alt="" loading="lazy" />}
+              </figure>
+              {
+                label && (
+                  <p class="label">
+                    <span class="label__title">{label.title}</span>
+                    <span class="label__body">{label.body}</span>
+                    {g.turn && (
+                      <span class="label__dots" aria-hidden="true">
+                        <b />
+                        <b />
+                      </span>
+                    )}
+                  </p>
+                )
+              }
+            </div>
+          </div>
+        );
+      })
+    }
+    <i class="seam" data-sew aria-hidden="true"></i>
+  </section>
+</div>
+
+<style>
+  .vestiti {
+    /* the black of the twine, the hook and the pegs, its lighter ply, the denim ink */
+    --u: 1svh;
+    --line-black: #111;
+    --line-ply: #444;
+    --ink: #23365a;
+    --stitch: #ec6b4f;
+    /* where the twine runs, from the top */
+    --line: calc(var(--u) * 14);
+
+    display: flex;
+    height: 100%;
+    background: var(--c-white);
+    color: var(--ink);
+  }
+  .s {
+    position: relative;
+    flex: 0 0 auto;
+    height: 100%;
+  }
+
+  /* The twine: two plies twisted round each other, a soft shadow on the page. */
+  .twine,
+  .slot::before {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--line);
+    height: calc(var(--u) * 0.7);
+    translate: 0 -50%;
+    background: repeating-linear-gradient(115deg, var(--line-black) 0 0.45em, var(--line-ply) 0.45em 0.7em);
+    font-size: calc(var(--u) * 0.9);
+    box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 0.8) rgb(60 40 10 / 0.12);
+  }
+
+  /* A running stitch along the foot of the slice, sewn as it comes into view: `--sew`
+     (0..1, vestiti.ts) is how far it has got, and the needle sits at the end of it. */
+  .seam {
+    position: absolute;
+    left: calc(var(--u) * 4);
+    right: calc(var(--u) * 4);
+    bottom: calc(var(--u) * 7);
+    height: calc(var(--u) * 0.5);
+    background: repeating-linear-gradient(90deg, var(--stitch) 0 calc(var(--u) * 1.6), transparent 0 calc(var(--u) * 2.6));
+    border-radius: 99px;
+    clip-path: inset(-100% calc((1 - var(--sew, 1)) * 100%) -100% 0);
+  }
+  .seam::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--sew, 1) * 100%);
+    top: 50%;
+    width: calc(var(--u) * 5);
+    height: calc(var(--u) * 0.35);
+    translate: 0 -50%;
+    rotate: -14deg;
+    transform-origin: 0 50%;
+    border-radius: 0 99px 99px 0;
+    background: linear-gradient(90deg, #9aa1a8, #d8dde2 60%, #8d949b);
+    opacity: calc(var(--sewing, 0));
+    transition: opacity 0.4s;
+  }
+
+  /* Hung things swing from where they meet the twine: `--swing` (deg) from vestiti.ts. */
+  [data-swing] {
+    rotate: calc(var(--swing, 0) * 1deg);
+  }
+
+  /* Hero: the jacket on its hook, the words beside it */
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 10);
+    padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 14);
+  }
+  .hanger {
+    position: relative;
+    /* its fringe hangs over the stitch */
+    z-index: 1;
+    align-self: flex-start;
+    width: calc(var(--u) * 57);
+    /* the hook's crook resting on the twine */
+    margin-top: calc(var(--line) - var(--u) * 0.55);
+    transform-origin: 62% 0;
+  }
+  .hook {
+    display: block;
+    width: calc(var(--u) * 3.2);
+    height: calc(var(--u) * 8);
+    margin-left: calc(62% - var(--u) * 1.6);
+    overflow: visible;
+  }
+  .hook path {
+    fill: none;
+    stroke: var(--line-black);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .hero__piece {
+    display: flex;
+    aspect-ratio: 926 / 1200;
+    margin-top: calc(var(--u) * -0.6);
+    filter: drop-shadow(calc(var(--u) * 0.6) calc(var(--u) * 1.4) calc(var(--u) * 1.4) rgb(40 30 10 / 0.3));
+    /* the run's card stamps the same name on itself on click, so it morphs into this */
+    view-transition-name: artifact-hero;
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    width: clamp(280px, 30vw, 460px);
+  }
+  .words__title {
+    font-family: var(--font-futura);
+    font-size: clamp(2.6rem, 6vw, 5.6rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .words__sub {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--stitch);
+  }
+  .words__body {
+    max-width: 36ch;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  /* The line: the photos pegged along the twine */
+  .line {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--u) * 9);
+    padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 4);
+  }
+  .slot {
+    flex: 0 0 auto;
+  }
+  .g {
+    position: relative;
+    padding-top: calc(var(--line) + var(--u) * 1);
+    /* the peg's spring, on the twine */
+    transform-origin: 50% calc(var(--line));
+  }
+  .peg {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--line) - var(--u) * 3.5);
+    z-index: 2;
+    width: calc(var(--u) * 2.2);
+    translate: -50% 0;
+    filter: drop-shadow(0 calc(var(--u) * 0.4) calc(var(--u) * 0.4) rgb(60 40 10 / 0.3));
+  }
+  .peg rect {
+    fill: var(--line-black);
+    stroke: var(--line-ply);
+    stroke-width: 1.2;
+  }
+  .peg circle {
+    fill: none;
+    stroke: #8b9097;
+    stroke-width: 2.4;
+  }
+  /* A print with a white border, the photo cropped to its own first frame; TALL above */
+  .photo {
+    position: relative;
+    height: calc(var(--u) * 62);
+    aspect-ratio: var(--ratio);
+    margin: 0;
+    padding: calc(var(--u) * 0.9);
+    background: #fff;
+    box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 2.4) rgb(40 30 10 / 0.18);
+  }
+  .photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo .photo__turn {
+    position: absolute;
+    inset: calc(var(--u) * 0.9);
+    width: calc(100% - var(--u) * 1.8);
+    height: calc(100% - var(--u) * 1.8);
+    opacity: 0;
+    transition: opacity 0.45s;
+  }
+  .photo[data-turn] {
+    cursor: pointer;
+  }
+  .photo.is-turned .photo__turn {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .photo[data-turn]:hover .photo__turn {
+      opacity: 1;
+    }
+  }
+
+  /* The label sewn on the print's foot: a woven tag, stitched round in the garment's thread */
+  .label {
+    position: absolute;
+    left: calc(var(--u) * 2);
+    bottom: calc(var(--u) * -2.6);
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 0.3);
+    max-width: 80%;
+    padding: calc(var(--u) * 1.2) calc(var(--u) * 1.8);
+    background: #fbf8f1;
+    outline: calc(var(--u) * 0.25) dashed var(--thread);
+    outline-offset: calc(var(--u) * -0.7);
+    box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 0.8) rgb(40 30 10 / 0.18);
+    rotate: -2deg;
+    font-family: var(--font-display);
+    line-height: 1.2;
+  }
+  .label__title {
+    font-size: clamp(0.7rem, calc(var(--u) * 1.7), 1rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .label__body {
+    font-size: clamp(0.62rem, calc(var(--u) * 1.35), 0.85rem);
+    opacity: 0.75;
+  }
+  /* which of the two photos is showing */
+  .label__dots {
+    display: flex;
+    gap: calc(var(--u) * 0.6);
+    margin-top: calc(var(--u) * 0.4);
+  }
+  .label__dots b {
+    width: calc(var(--u) * 0.9);
+    aspect-ratio: 1;
+    border: 1.5px solid var(--thread);
+    border-radius: 50%;
+    transition: background 0.45s;
+  }
+  .g:not(:has(.is-turned)) .label__dots b:first-child,
+  .g:has(.is-turned) .label__dots b:last-child {
+    background: var(--thread);
+  }
+  @media (hover: hover) {
+    .g:has([data-turn]:hover) .label__dots b:first-child {
+      background: none;
+    }
+    .g:has([data-turn]:hover) .label__dots b:last-child {
+      background: var(--thread);
+    }
+  }
+
+  /* The language pill: a label like the garments', stitched round; the bar is the stitching. */
+  :global(html:has(.vestiti) .lang-toggle) {
+    mix-blend-mode: normal;
+    background: #fbf8f1;
+    color: #23365a;
+    outline: 2px dashed #ec6b4f;
+    outline-offset: -5px;
+  }
+  :global(html:has(.vestiti) .artifact__progress) {
+    background: #ec6b4f;
+  }
+
+  /* Portrait: the jacket over the words, then the photos two to a line, each line its
+     own length of twine; sized to the width. */
+  @media (orientation: portrait) {
+    .vestiti {
+      --u: 1vw;
+      flex-direction: column;
+      height: auto;
+    }
+    .s {
+      height: auto;
+    }
+    .hero {
+      flex-direction: column;
+      align-items: center;
+      gap: calc(var(--u) * 8);
+      padding: 0 var(--space-m) calc(var(--u) * 24);
+      text-align: center;
+    }
+    .hanger {
+      align-self: center;
+      width: calc(var(--u) * 64);
+    }
+    .words {
+      align-items: center;
+      width: auto;
+    }
+    .words__title {
+      font-size: calc(var(--u) * 15);
+    }
+    .line {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(var(--u) * 8) 0;
+      padding: 0 0 calc(var(--u) * 24);
+    }
+    .line > .twine {
+      display: none;
+    }
+    .slot {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .slot::before {
+      content: '';
+    }
+    .photo {
+      height: auto;
+      width: calc(var(--u) * 36);
+    }
+    .seam {
+      bottom: calc(var(--u) * 10);
+    }
+  }
+</style>

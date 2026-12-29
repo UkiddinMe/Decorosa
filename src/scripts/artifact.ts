@@ -4,13 +4,14 @@
 // up-and-down swipes `dragToScroll` turns sideways); every
 // measure below follows that axis, and turning the device re-inits on the other one. Worlds drift their [data-depth] layers; stories (stories/*) read
 // `--pan` ([data-pan], -1..1 as the slice crosses the screen), play their [data-play]
-// videos while on screen, and carry their [data-lamp] after the pointer; the Drago's street runs in drago.ts, the Inverno's leaves in leaves.ts, the Ricami's stitch in ricami.ts. Every page ends on NextWork: scrolling (or dragging) on
+// videos while on screen, and carry their [data-lamp] after the pointer; the Drago's street runs in drago.ts, the Inverno's leaves in leaves.ts, the Ricami's stitch in ricami.ts, the Vestiti's clothes line in vestiti.ts. Every page ends on NextWork: scrolling (or dragging) on
 // past the end fills its bar and goes there. Lifecycle-safe for View-Transition navigation.
 import { navigate } from 'astro:transitions/client';
 import { prefersReduced } from './motion';
 import { dragoStreet } from './drago';
 import { leafWind } from './leaves';
 import { ricamiStitch } from './ricami';
+import { clothesLine } from './vestiti';
 import {
   PORTRAIT,
   type Axis,
@@ -228,6 +229,7 @@ function init(): void {
   cleanup.push(dragoStreet(viewport, axis));
   cleanup.push(leafWind(viewport, axis));
   cleanup.push(ricamiStitch(viewport));
+  cleanup.push(clothesLine(viewport, axis));
   nextWork(viewport, axis);
 }
 

@@ -66,7 +66,10 @@ side, the cabinet's and the sofa's:
     with what stands on it (the card's too: `artifacts/supportiamo.webp`), the carpet that
     lies across the join, the sofa. Prints where each lies.
 
-Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano` — then
+Vestiti (`MY/11. Vestiti/vestiti/...`): a collection, so only the photos the page pegs on
+its line, straight to webp (they are small exports, so nothing is shrunk).
+
+Run with the story to build: `python scripts/build-story-assets.py tigre|llorona|drago|giungla|becco|attacchini|si-sta-come|ricami|supportiamo|divano|vestiti` — then
 the smaller copies of every picture are remade (image_sizes.py).
 """
 import os
@@ -822,6 +825,24 @@ def nearest(img: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return img[tuple(ndimage.distance_transform_edt(~mask, return_distances=False, return_indices=True))]
 
 
+VESTITI_SRC = os.path.join(DATA, 'MY', '11. Vestiti', 'vestiti')
+VESTITI_PHOTOS = {
+    'CE88BEF3-204C-4BED-B4CA-FF0D2D4F4E05_1_102_o.jpeg': 'shirt',
+    '1513053B-0908-4752-B3F4-E99A29C65C08_1_105_c.jpeg': 'shirt-worn',
+    '1C8C4450-4B69-428E-A294-05881406CE92_1_105_c.jpeg': 'polo',
+    '2843F0FC-A7A2-4FD7-912A-A8D4A8CB2A90_1_105_c.jpeg': 'trousers',
+    'C5F58C53-BC28-4D79-B3E3-1A7A3F804EC3_1_102_a.jpeg': 'trousers-detail',
+    '424A8A6A-1AE2-4686-8C0C-8A70AC94E501_1_105_c.jpeg': 'jacket-green',
+    '7C3BA39C-9396-40A9-BFF5-868241B38A77_1_105_c.jpeg': 'jeans',
+    '97AD32A8-E929-4E28-91AB-BC85194EDC70_1_105_c.jpeg': 'jacket-denim',
+}
+
+
+def vestiti() -> None:
+    for raw, name in VESTITI_PHOTOS.items():
+        save_webp(load(VESTITI_SRC, raw), name)
+
+
 def encode(inputs: list, name: str, width: int, fps: int | None = None, crf: int = 26) -> None:
     """H.264 baseline-friendly mp4: muted, yuv420p, moov atom up front so it starts
     streaming at once."""
@@ -848,6 +869,7 @@ if __name__ == '__main__':
         'ricami': (ricami,),
         'divano': (divano,),
         'supportiamo': (supportiamo,),
+        'vestiti': (vestiti,),
     }
     if story not in jobs:
         sys.exit(f'usage: build-story-assets.py {"|".join(jobs)}')

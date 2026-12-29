@@ -225,6 +225,42 @@ export const artifacts: Artifact[] = [
     },
   },
   {
+    // A collection, not one piece: its card is the waterfall jacket; its page pegs the
+    // other garments on a line, one `chapters` entry per garment (the label sewn on its
+    // photo), in the order VestitiStory hangs them.
+    id: 'vestiti',
+    image: { w: 926, h: 1200 },
+    world: 'jungle',
+    i18n: {
+      it: {
+        title: 'Vestiti',
+        subtitle: 'Lorem ipsum',
+        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
+        chapters: [
+          { title: 'Lorem ipsum', body: 'Dolor sit amet' },
+          { title: 'Consectetur', body: 'Adipiscing elit' },
+          { title: 'Sed do eiusmod', body: 'Tempor incididunt' },
+          { title: 'Ut labore', body: 'Et dolore magna' },
+          { title: 'Aliqua enim', body: 'Ad minim veniam' },
+          { title: 'Quis nostrud', body: 'Exercitation ullamco' },
+        ],
+      },
+      en: {
+        title: 'Clothing',
+        subtitle: 'Lorem ipsum',
+        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
+        chapters: [
+          { title: 'Lorem ipsum', body: 'Dolor sit amet' },
+          { title: 'Consectetur', body: 'Adipiscing elit' },
+          { title: 'Sed do eiusmod', body: 'Tempor incididunt' },
+          { title: 'Ut labore', body: 'Et dolore magna' },
+          { title: 'Aliqua enim', body: 'Ad minim veniam' },
+          { title: 'Quis nostrud', body: 'Exercitation ullamco' },
+        ],
+      },
+    },
+  },
+  {
     // A collection, not one piece: its card is the artist's drawing of a spool and needle;
     // its page (RicamiStory) shows the embroideries down a running stitch, one `chapters`
     // entry per work (its caption), in the order the story lays them out.

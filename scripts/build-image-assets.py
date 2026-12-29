@@ -182,6 +182,8 @@ RUN = [
     ('6. llorona', 'llorona'),
     ('7. Metto il becco', 'metto-il-becco'),
     ('8. Divano', 'divano'),
+    # a collection: its card is the waterfall jacket, on the ladder
+    ('11. Vestiti/vestiti', 'vestiti'),
 ]
 # Where the model misses part of the piece, a hand-measured polygon on the shot gives it
 # back. White on white, it loses the left pillar of the coat rack against the wall: the
@@ -193,7 +195,10 @@ PATCH = {
 
 RETOUCH = {'drago': drago_without_roses}  # run on the published-size cut-out
 # the shot to cut, where it isn't the folder's first picture
-SHOT = {'divano': '924A2880-FECA-454A-A33D-6405641BA020_1_105_c.jpeg'}
+SHOT = {
+    'divano': '924A2880-FECA-454A-A33D-6405641BA020_1_105_c.jpeg',
+    'vestiti': '132514EB-2B78-4F56-99E3-BBF25831B9A6_1_102_o.jpeg',
+}
 
 
 def card(folder, slug):
