@@ -46,7 +46,6 @@ function markCentreEvent(events: HTMLElement[]): void {
   events[best]?.setAttribute('data-active', '');
 }
 
-/** An event with artwork opens its own <dialog>: the card is far too small to read in. */
 /**
  * The photos a card pops out stand on its left, clear of its label — or past the label
  * (`data-flip`) when the card is too near the viewport's left edge for them.
@@ -62,6 +61,7 @@ function pickPopSide(pops: HTMLElement[]): void {
   }
 }
 
+/** An event with artwork opens its own <dialog>: the card is far too small to read in. */
 function lightbox(): () => void {
   // the panel's pages run sideways like the timeline, so the wheel has to drive them too
   const wheels = Array.from(document.querySelectorAll<HTMLElement>('[data-bio-pages]')).map(
