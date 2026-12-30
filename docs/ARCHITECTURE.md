@@ -44,8 +44,8 @@ src/
       PrivacyPage.astro   The privacy notice: one narrow column of titled sections
                           (`privacy` in i18n), back link to the contacts page
       BioPage.astro       WorksPage.astro      ArtifactPage.astro
-      DarkSidePage.astro  Title + a two-row italic standfirst (rows stepped right of
-                          each other) over a fixed backdrop layer (a dark room: deep
+      DarkSidePage.astro  Title + an italic standfirst, both centred on one axis,
+                          over a fixed backdrop layer (a dark room: deep
                           navy-to-black, a corner vignette, one dim blurred shaft on the
                           right; the text glows softly as the brightest thing), then a native
                           <details name> accordion: Commissioni and Collaborazioni —
@@ -213,7 +213,7 @@ src/
                           photos as white-bordered prints, each folded over the bar of its
                           own wire hanger (the jacket's hook, reused, and arms stretched
                           to the print), each with a
-                          stitched label (`chapters`); the two with a second photo swap
+                          stitched label (one line, its title in `chapters`); the two with a second photo swap
                           to it on hover/tap; all swing with the scroll, one running stitch
                           is sewn along the page's foot (vestiti.ts). On portrait the
                           jacket over the words, then the prints one to a line, by turns
