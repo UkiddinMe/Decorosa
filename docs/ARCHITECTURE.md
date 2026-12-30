@@ -375,7 +375,8 @@ that has media opens a full-screen panel on the whole set (the comic is five pag
 `.mp4`/`.webm` src plays as a video there. The card's face is the first media item when
 that is an image, otherwise the card is a grey square with a play mark. Its `w`/`h`
 give the card its proportions: photos are never cropped. `popOut` makes the photos after the
-cover pop out into a column on desktop hover (Portugal, see ANIMATIONS.md). No `media` key at
+cover pop out into a column on desktop hover (the comic and Portugal, see ANIMATIONS.md), and
+`room` adds empty ruler around such a card, on desktop only. No `media` key at
 all and the card is a plain grey square that does not open anything, which is 1997 (`scuola`). The
 photos come from `I AM/I AM/`: `build-image-assets.py bio` remakes just them, upright, in sRGB
 and without metadata (the originals carry GPS positions), and crops the 2016 Sassuolo one.

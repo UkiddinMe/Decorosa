@@ -19,8 +19,16 @@ export interface BioEvent {
    * No media at all = the card is a plain grey square and is not clickable.
    */
   media?: { src: string; w: number; h: number }[];
-  /** on desktop, hovering the card pops the photos after the cover out into a column */
-  popOut?: boolean;
+  /**
+   * On desktop, hovering the card pops the photos after the cover out into a column: in the
+   * middle of the viewport's height, or lower (`low`), all of it below the logo.
+   */
+  popOut?: 'middle' | 'low';
+  /**
+   * Where cards pop out: extra empty ruler before and after this one, in card sides, so the
+   * column clears the neighbours' cards on whichever side it opens.
+   */
+  room?: { before: number; after: number };
   i18n: Record<'it' | 'en', { year?: string; title: string; description?: string }>;
 }
 
@@ -100,6 +108,8 @@ export const bioEvents: BioEvent[] = [
   {
     id: 'fumetto',
     year: '2014',
+    popOut: 'low',
+    room: { before: 0.3, after: 1.25 },
     media: [1, 2, 3, 4, 5].map((page) => ({
       src: `/assets/bio/fumetto-${page}.webp`,
       w: 679,
@@ -206,7 +216,7 @@ export const bioEvents: BioEvent[] = [
   {
     id: 'portogallo',
     year: '2018',
-    popOut: true,
+    popOut: 'middle',
     media: [
       { src: '/assets/bio/portogallo.webp', w: 394, h: 591 },
       { src: '/assets/bio/portogallo-1.webp', w: 883, h: 889 },

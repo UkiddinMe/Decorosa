@@ -3,7 +3,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../BackLink.astro';
 import SiteMenu from '../SiteMenu.astro';
-import { bioEvents } from '../../data/bio';
+import { bioEvents, type BioEvent } from '../../data/bio';
 import { withBase } from '../../data/routes';
 import { sized } from '../../data/images';
 import { t } from '../../data/i18n';
@@ -31,21 +31,24 @@ const cardSizes = (width: number): string => {
   return `(max-width: 40rem) calc(min(38vw, 18svh) * ${f}), calc(min(max(16.5vw, 140px), 29svh, 260px) * ${f})`;
 };
 const zoomSizes = (w: number, h: number): string => `min(${+((85 * w) / h).toFixed(1)}svh, 96vw)`;
-const POP_SIZES = '21svh'; // .bio-pop
 
-const layout = bioEvents.map(({ media }, index) => {
-  const rand = mulberry32(index * 7919 + 13);
-  // years land at uneven distances from one another: the empty ruler around the card
-  const air = 0.25 + rand() * 1.2;
-  // Each card has its picture's own proportions (square without one) and about the same
-  // area as the others, whether it stands or lies.
-  const cover = media && !isVideo(media[0].src) ? media[0] : undefined;
-  const width = (0.95 + rand() * 0.12) * Math.sqrt(cover ? cover.w / cover.h : 1);
-  // odd tick count keeps the event's own tick dead centre of its slot
-  const count = Math.max(5, Math.round(TICKS_PER_SIDE * (width * 1.19 + air)) | 1);
-  const middle = (count - 1) / 2;
-  const ticks = Array.from({ length: count }, (_, i) => {
-    const isEvent = i === middle;
+// The photos a card pops out (.bio-pop): as wide as lets the whole column stand in
+// POP_HEIGHT, up to POP_MAX. All in svh.
+const POP_HEIGHT = 88.2;
+const POP_GAP = 1.4;
+const POP_MAX = 21;
+const popOf = ({ media, popOut }: BioEvent) => {
+  if (!media || !popOut) return undefined;
+  const photos = media.slice(1);
+  const heights = photos.reduce((sum, { w, h }) => sum + h / w, 0); // of a column 1 wide
+  const width = Math.min(POP_MAX, (POP_HEIGHT - POP_GAP * (photos.length - 1)) / heights);
+  return { photos, place: popOut, width: `${+width.toFixed(2)}svh` };
+};
+
+/** `count` strokes at uneven heights and tilts, evenly spread but for a little jitter */
+const strokes = (rand: () => number, count: number, eventAt = -1) =>
+  Array.from({ length: count }, (_, i) => {
+    const isEvent = i === eventAt;
     const major = i % 3 === 0;
     return {
       isEvent,
@@ -56,7 +59,30 @@ const layout = bioEvents.map(({ media }, index) => {
       tilt: (rand() - 0.5) * 7,
     };
   });
-  return { air: +air.toFixed(3), width: +width.toFixed(3), cover, ticks };
+
+const layout = bioEvents.map(({ media, room = {} }, index) => {
+  const rand = mulberry32(index * 7919 + 13);
+  // years land at uneven distances from one another: the empty ruler around the card
+  const air = 0.25 + rand() * 1.2;
+  // Each card has its picture's own proportions (square without one) and about the same
+  // area as the others, whether it stands or lies.
+  const cover = media && !isVideo(media[0].src) ? media[0] : undefined;
+  const width = (0.95 + rand() * 0.12) * Math.sqrt(cover ? cover.w / cover.h : 1);
+  // odd tick count keeps the event's own tick dead centre of its slot
+  const count = Math.max(5, Math.round(TICKS_PER_SIDE * (width * 1.19 + air)) | 1);
+  const rulers = [
+    { room: undefined, ticks: strokes(rand, count, (count - 1) / 2) },
+    ...Object.entries(room).map(([side, extra]) => ({
+      room: side,
+      ticks: strokes(rand, Math.max(1, Math.round(TICKS_PER_SIDE * extra))),
+    })),
+  ];
+  return {
+    air: +air.toFixed(3),
+    width: +width.toFixed(3),
+    cover,
+    rulers,
+  };
 });
 ---
 
@@ -75,7 +101,8 @@ const layout = bioEvents.map(({ media }, index) => {
         {
           bioEvents.map((event, index) => {
             const txt = event.i18n[lang];
-            const { air, width, cover, ticks } = layout[index];
+            const { air, width, cover, rulers } = layout[index];
+            const pop = popOf(event);
             // an event with artwork opens its panel, one without is just a caption
             const Card = event.media ? 'button' : 'div';
             const cardProps = event.media
@@ -85,15 +112,25 @@ const layout = bioEvents.map(({ media }, index) => {
               <li
                 class="bio-event"
                 data-bio-event
-                style={`--air:${air};--width:${width}`}
+                style={{
+                  '--air': air,
+                  '--width': width,
+                  '--before': event.room?.before,
+                  '--after': event.room?.after,
+                }}
               >
                 <div class="bio-event__stack">
-                  {event.popOut && (
-                    <div class="bio-pop" data-bio-pop aria-hidden="true">
-                      {event.media!.slice(1).map((item, i) => (
+                  {pop && (
+                    <div
+                      class="bio-pop"
+                      data-bio-pop={pop.place}
+                      style={`--pop-w:${pop.width};--pop-gap:${POP_GAP}svh;--count:${pop.photos.length}`}
+                      aria-hidden="true"
+                    >
+                      {pop.photos.map((item, i) => (
                         <img
                           {...sized(item.src, item.w, item.h)}
-                          sizes={POP_SIZES}
+                          sizes={pop.width}
                           style={`--i:${i}`}
                           alt=""
                           loading="lazy"
@@ -127,15 +164,17 @@ const layout = bioEvents.map(({ media }, index) => {
                   </Card>
                   <span class="bio-event__year">{txt.year ?? event.year}</span>
                 </div>
-                <div class="bio-event__ruler" aria-hidden="true">
-                  {ticks.map((tick) => (
-                    <span
-                      class="tick"
-                      data-event={tick.isEvent ? '' : undefined}
-                      style={`--left:${tick.left}%;--h:${tick.height}px;--w:${tick.width}px;--tilt:${tick.tilt}deg`}
-                    />
-                  ))}
-                </div>
+                {rulers.map(({ room, ticks }) => (
+                  <div class="bio-event__ruler" data-room={room} aria-hidden="true">
+                    {ticks.map((tick) => (
+                      <span
+                        class="tick"
+                        data-event={tick.isEvent ? '' : undefined}
+                        style={`--left:${tick.left}%;--h:${tick.height}px;--w:${tick.width}px;--tilt:${tick.tilt}deg`}
+                      />
+                    ))}
+                  </div>
+                ))}
               </li>
             );
           })
@@ -446,15 +485,32 @@ const layout = bioEvents.map(({ media }, index) => {
      them: tucked behind the cover, they fly out one after the other into a column beside
      the card — on its left, the label being on the right, or past the label when bio.ts
      finds no room on the left (`data-flip`). The column stands centred on the viewport's
-     height, whatever the card's, and is sized off it so that all five always fit. A
-     sibling of the card, not a child, so the card's swell doesn't move it. */
+     height, whatever the card's, and is sized off it (popOf above: --pop-w, --pop-gap) so
+     that all of it always fits. A sibling of the card, not a child, so the card's swell
+     doesn't move it. The extra ruler (`room` in bio.ts) shows under the same conditions. */
+  .bio-event__ruler[data-room],
   .bio-pop {
     display: none;
   }
   @media (hover: hover) and (min-width: 60rem) {
+    .bio-event:has([data-room]) {
+      margin-inline: calc(var(--side) * var(--before)) calc(var(--side) * var(--after));
+    }
+    .bio-event__ruler[data-room] {
+      display: block;
+      width: calc(var(--side) * var(--room));
+    }
+    .bio-event__ruler[data-room='before'] {
+      --room: var(--before);
+      left: auto;
+      right: 100%;
+    }
+    .bio-event__ruler[data-room='after'] {
+      --room: var(--after);
+      left: 100%;
+      right: auto;
+    }
     .bio-pop {
-      --pop-w: 21svh;
-      --pop-gap: 1.4svh;
       /* from the card's centre to the column's: half of each, the swell, some air */
       --reach: calc(var(--card-w) * 0.6 + var(--pop-w) / 2 + 1.5rem);
       --x: calc(-1 * var(--reach));
@@ -472,6 +528,11 @@ const layout = bioEvents.map(({ media }, index) => {
       /* it overhangs its neighbours: it must neither take their hover nor keep its own */
       pointer-events: none;
     }
+    /* down from the top instead, just clear of the logo */
+    .bio-pop[data-bio-pop='low'] {
+      justify-content: flex-start;
+      padding-top: max(4.25rem, 5.9svh);
+    }
     /* over the rulers and the neighbours' cards, on its way back in too (when the slot is
        no longer lifted) */
     .bio-event:has(.bio-pop),
@@ -488,17 +549,19 @@ const layout = bioEvents.map(({ media }, index) => {
       border-radius: 0.4rem;
       box-shadow: 0 14px 34px rgb(0 0 0 / 0.18);
       visibility: hidden;
+      /* this photo's place, counted from the middle of the column */
+      --off: calc(var(--i) - (var(--count) - 1) / 2);
       /* behind the cover: about its centre, seen from this photo's place in the column */
-      translate: 0 calc((2 - var(--i)) * 19svh);
+      translate: 0 calc(var(--off) * -95svh / var(--count));
       scale: 0.5;
-      rotate: calc((var(--i) - 2) * 5deg);
+      rotate: calc(var(--off) * 5deg);
       /* back in, last out first; hidden only once behind the cover */
       transition:
         translate 0.45s cubic-bezier(0.4, 0, 0.2, 1),
         scale 0.45s cubic-bezier(0.4, 0, 0.2, 1),
         rotate 0.45s cubic-bezier(0.4, 0, 0.2, 1),
         visibility 0s;
-      --wait: calc((4 - var(--i)) * 30ms);
+      --wait: calc((var(--count) - 1 - var(--i)) * 30ms);
       transition-delay: var(--wait), var(--wait), var(--wait), calc(var(--wait) + 0.45s);
     }
     .bio-event__stack:has(.bio-event__card:hover) .bio-pop img,
