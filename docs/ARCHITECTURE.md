@@ -209,12 +209,14 @@ src/
                           VestitiStory: a collection, so a black clothes line on white — one
                           twine the whole page, the waterfall jacket (the live cut-out)
                           on a drawn hook beside the words, then the other garments'
-                          photos as white-bordered prints on black pegs, each with a
+                          photos as white-bordered prints, each folded over the bar of its
+                          own wire hanger (the jacket's hook, reused, and arms stretched
+                          to the print), each with a
                           stitched label (`chapters`); the two with a second photo swap
-                          to it on hover/tap; all swing with the scroll, a running stitch
-                          is sewn along each slice's foot (vestiti.ts). On portrait the
-                          jacket over the words, then the prints two to a line (an odd last
-                          one alone), each line its own twine
+                          to it on hover/tap; all swing with the scroll, one running stitch
+                          is sewn along the page's foot (vestiti.ts). On portrait the
+                          jacket over the words, then the prints one to a line, by turns
+                          left and right, each on its own tilted twine
                           JeuStory: flat yellow over two ranks of chequers, off the
                           piece's bottom corner: the piece, the words and the photo in a
                           row, and its snake slithering along the chequers; on portrait
@@ -328,7 +330,7 @@ is the guinea fowls' dotted plumage, with details of its only photo zoomed in le
 *Ricami* (a collection: its page runs downwards on every screen, to set the collections
 apart from the single works) lies on the artist's own heap of leftover threads, a red running stitch going from work to work;
 *Supportiamo* is the artist's white ink room, cabinet and sofa facing across the carpet;
-*Vestiti* (a collection, but sideways on landscape) is a black clothes line on white, its garments' photos pegged on it;
+*Vestiti* (a collection, but sideways on landscape) is a black clothes line on white, its garments' photos on hangers along it;
 *Le jeu de vivre* is the drawer's bottom corner, flat: yellow, chequers and the snake along them.
 
 ## Content model
@@ -470,7 +472,7 @@ card's cut-out, which this script writes, not `build-image-assets.py`. It prints
 lies, for the page's CSS.
 For Divano (`MY/8. Divano/…`): three of the six photos whole, and two crops of a fourth, enlarged 3x, for the fruit-shaped
 windows (`DIVANO_FRUITS`, all photos are only 768x1024).
-For Vestiti (`MY/11. Vestiti/vestiti/…`): the photos the page pegs, to webp (8 of the 14), plus
+For Vestiti (`MY/11. Vestiti/vestiti/…`): the photos the page hangs, to webp (8 of the 14), plus
 the woven collar's from Ricami's folder, cropped.
 For Le jeu de vivre (`MY/9. Tipografo/…`): the photo to webp, and the card's
 cut-out, taken face-on off the ink drawing (enlarged 2x, white flooded away) — written by this script,
