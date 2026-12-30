@@ -624,7 +624,7 @@ screen) travels slowly up by the `--pan` of `.ground`, a box as tall as the stor
 at the opening, its foot by the next work. The running stitch (`ricami.ts`): one Catmull-Rom path
 from the opening needle's tip (over its cloth) through every work's centre (under them) and off the page's foot,
 rebuilt on resize, drawn twice (a wider dark stroke under it is its outline); its dashes are written out one by one down to 62% of the screen, then a gap (cheaper to
-paint than a mask), and a small needle, turned to the curve, leads it (as long as the opening's drawn one, up to 1.4 times its own size). Under reduced motion `--pan` is never written (all in
+paint than a mask), and a small needle, turned to the curve, leads it (as long as the opening's drawn one, up to 1.4 times its own size); on phones the thread and its stitches are sized by that needle too (`--needle`). Under reduced motion `--pan` is never written (all in
 place, the photo still at its middle) and the stitch is shown whole, needle-less. The quote's water
 letters (`RicamiQuote`) are plain paths, each bobbing and leaning by a CSS transform a beat after
 the one before (`ripple`), so a slow wave runs through the words; skipped off screen

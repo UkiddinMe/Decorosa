@@ -182,7 +182,8 @@ src/
                           it is: to stand out on it the works' cream titles have a strong soft
                           shadow, the stitch and the quote a tight dark outline; the live spool beside the
                           title on a cream cloth with a red sewn hem
-                          (`.intro__cloth`), then the embroideries
+                          (`.intro__cloth`; words left, spool right on phones too),
+                          then the embroideries
                           on both sides at four sizes (their importance), sliding in from
                           their side and drifting at their own depth; a red running stitch
                           sewn from the needle through them all as it is scrolled
