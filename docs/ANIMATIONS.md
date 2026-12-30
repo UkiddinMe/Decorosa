@@ -642,17 +642,18 @@ They sway ±1.2° on their roots (`--root`, from `becco-plants.json`); the film'
 liana only sways, and the toucan is still on its picture. Under reduced motion all stand still, in place.
 
 VestitiStory's clothes line (`vestiti.ts`): everything on the twine (`[data-swing]` — the
-jacket's hanger, each pegged print) is a damped pendulum about where it meets the twine
+jacket's hanger, each print on its own) is a damped pendulum about where it meets the twine
 (`transform-origin`), written as `--swing` (deg, ±10). A change in the scroll's speed
 (smoothed, wheel steps are jumpy) jolts the line and what hangs lags behind it; each has
 its own pace (~1.3s a swing, ±15%) and settles in a few swings. On portrait the jolt is a
-bounce across the line, so the right column swings the other way. The loop runs only
-while something moves. The running stitch at each slice's foot (`[data-sew]`) is sewn as
-the slice comes in: `--sew` (0..1, never unpicked) puts the stitch's end at 85% of the
-screen (on portrait over a third of a screen's height), and a needle rides that end while
-it advances (`--sewing`). Prints with a second photo (`[data-turn]`) cross-fade to it on
-hover, or toggle on tap where there is no hover; the label's two dots follow. Under
-reduced motion nothing swings and the stitches are sewn already.
+bounce across the line, so every other one swings the other way. The loop runs only while
+something moves. The running stitch along the page's foot (`[data-sew]`: a single element,
+so it has no joints; on portrait one under the words and one at the end) is sewn as it
+comes in: `--sew` (0..1, never unpicked) puts the stitch's end at 85% of the screen (on
+portrait over a third of a screen's height), and a needle rides that end while it advances
+(`--sewing`). Prints with a second photo (`[data-turn]`) cross-fade to it on hover, or
+toggle on tap where there is no hover; the label's two dots follow. Under reduced motion
+nothing swings and the stitches are sewn already.
 
 JeuStory: only the snake moves, CSS on `--pan`, no script: its body is a dash moved along a
 wave (`stroke-dashoffset`), its head on the same path by `offset-path`. It lies still under

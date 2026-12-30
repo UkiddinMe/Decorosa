@@ -2,9 +2,10 @@
 //  * Whatever hangs on the twine [data-swing] swings when the page moves: a change in the
 //    scroll's speed jolts the line, the hung things lag behind it and swing back, each at
 //    its own pace (a damped pendulum, written as `--swing`, deg). On portrait the line runs
-//    across the page's motion, so the jolt is a bounce: the two columns swing opposite ways.
-//  * The running stitch at the foot of each slice [data-sew] is sewn as the slice comes into
-//    view (`--sew`, 0..1, never unpicked), the needle shown while it moves (`--sewing`).
+//    across the page's motion, so the jolt is a bounce: each swings the other way from the last.
+//  * The running stitch along the page's foot [data-sew] (on portrait, one across the page
+//    under the words and one at the end) is sewn as it comes into view (`--sew`, 0..1, never
+//    unpicked), the needle shown while it moves (`--sewing`).
 //  * On touch screens a photo with a second one [data-turn] turns over at a tap (with a
 //    pointer, hover does it in CSS).
 // Under reduced motion nothing swings and the stitches are already sewn.
@@ -58,11 +59,11 @@ export function clothesLine(viewport: HTMLElement, axis: Axis): () => void {
     });
   };
 
-  // each its own pace; on portrait the right column swings the other way
+  // each its own pace; on portrait every other one swings the other way
   const pendulums = hung.map((el, i) => ({
     el,
     pace: PACE * (0.85 + ((i * 0.37) % 0.3)),
-    sign: axis === 'y' && el.getBoundingClientRect().left > window.innerWidth / 2 ? -1 : 1,
+    sign: axis === 'y' && i % 2 ? -1 : 1,
     angle: 0,
     spin: 0,
   }));

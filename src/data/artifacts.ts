@@ -257,7 +257,7 @@ export const artifacts: Artifact[] = [
     },
   },
   {
-    // A collection, not one piece: its card is the waterfall jacket; its page pegs the
+    // A collection, not one piece: its card is the waterfall jacket; its page hangs the
     // other garments on a line, one `chapters` entry per garment (the label sewn on its
     // photo), in the order VestitiStory hangs them.
     id: 'vestiti',

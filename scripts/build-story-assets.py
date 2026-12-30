@@ -68,7 +68,7 @@ side, the cabinet's and the sofa's:
     with what stands on it (the card's too: `artifacts/supportiamo.webp`), the carpet that
     lies across the join, the sofa. Prints where each lies.
 
-Vestiti (`MY/11. Vestiti/vestiti/...`): a collection, so only the photos the page pegs on
+Vestiti (`MY/11. Vestiti/vestiti/...`): a collection, so only the photos the page hangs on
 its line, straight to webp (they are small exports, so nothing is shrunk); the woven
 collar's is among Ricami's, cropped to the back it hangs down.
 
