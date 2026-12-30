@@ -9,11 +9,13 @@ import { onScrollFrame } from './hscroll';
 
 /** where the drawn needle's tip is on the cut-out (ricami.webp, 303×850) */
 const TIP = [103 / 303, 847 / 850];
-/** how long that needle is, in heights of the cut-out, and the one that leads the stitch, px as drawn */
+/** how long that needle is, in heights of the cut-out, and the one that leads the stitch, px at scale 1 */
 const DRAWN = 210 / 850;
 const NEEDLE = 67;
-/** the most the leading needle is enlarged */
-const BIGGEST = 1.4;
+/** the leading needle's length on every screen: this many px, plus this share of the drawn one's
+    (all of it would be too big on a large screen, a fixed length lost on it) */
+const LEAST = 50;
+const SHARE = 1 / 6;
 /** how far down the screen the stitch has got to */
 const FRONT = 0.62;
 /** samples along the path, for finding how far along it a height is */
@@ -48,7 +50,7 @@ export function ricamiStitch(viewport: HTMLElement): () => void {
   /** the stitch's dash and gap, px, as the stylesheet sets them */
   let dash = 0;
   let gap = 0;
-  /** the leading needle's scale: never longer than the opening's, which it comes out of */
+  /** the leading needle's scale; the thread's thickness and stitches follow it (`--needle`) */
   let size = 1;
   /** the path's lowest point so far at each sample (so a curl back up can't stall the search) */
   let reach: number[] = [];
@@ -58,7 +60,7 @@ export function ricamiStitch(viewport: HTMLElement): () => void {
     const { width, height } = box;
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     const at = hero.getBoundingClientRect();
-    size = Math.min(BIGGEST, (at.height * DRAWN) / NEEDLE);
+    size = (LEAST + at.height * DRAWN * SHARE) / NEEDLE;
     svg.style.setProperty('--needle', size.toFixed(2));
     const pts: Pt[] = [[at.left - box.left + at.width * TIP[0], at.top - box.top + at.height * TIP[1]]];
     // (the works' boxes are never moved: only what is in them drifts)

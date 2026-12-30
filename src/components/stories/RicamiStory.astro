@@ -220,20 +220,14 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
   .stitch__line {
     fill: none;
     stroke: var(--red);
-    stroke-width: calc(max(5px, var(--u) * 0.55) * var(--wide, 1));
+    /* thread and stitches as fine as the needle needs them (`--needle`, its scale, ricami.ts) */
+    stroke-width: calc(3.5px * var(--needle, 1) * var(--wide, 1));
     stroke-linecap: round;
-    stroke-dasharray: max(10px, calc(var(--u) * 1.5)) max(10px, calc(var(--u) * 1.1));
+    stroke-dasharray: calc(10px * var(--needle, 1)) calc(9px * var(--needle, 1));
   }
   .stitch__edge {
     --wide: 1.8;
     stroke: var(--rim-ink);
-  }
-  /* on phones, as fine as the smaller needle needs it (`--needle`, its scale, ricami.ts) */
-  @media (orientation: portrait), (max-height: 500px) {
-    .stitch__line {
-      stroke-width: calc(3px * var(--needle, 1) * var(--wide, 1));
-      stroke-dasharray: calc(8px * var(--needle, 1)) calc(7.5px * var(--needle, 1));
-    }
   }
   .stitch__needle {
     fill: var(--cream);
