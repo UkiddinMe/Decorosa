@@ -59,6 +59,7 @@ export function ricamiStitch(viewport: HTMLElement): () => void {
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     const at = hero.getBoundingClientRect();
     size = Math.min(BIGGEST, (at.height * DRAWN) / NEEDLE);
+    svg.style.setProperty('--needle', size.toFixed(2));
     const pts: Pt[] = [[at.left - box.left + at.width * TIP[0], at.top - box.top + at.height * TIP[1]]];
     // (the works' boxes are never moved: only what is in them drifts)
     for (const work of root.querySelectorAll<HTMLElement>('[data-work]')) {

@@ -91,7 +91,7 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
 <div
   class="ricami"
   data-ricami
-  style={`--h:${landscapeH.toFixed(1)};--mh:${portraitH.toFixed(1)};--title:${fit(40, 12)};--m-title:${fit(74, 21)}`}
+  style={`--h:${landscapeH.toFixed(1)};--mh:${portraitH.toFixed(1)};--title:${fit(40, 12)};--m-title:${fit(47.5, 12.5)}`}
 >
   <!-- the threads, behind the whole page -->
   <div class="ground" data-pan aria-hidden="true">
@@ -228,6 +228,13 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     --wide: 1.8;
     stroke: var(--rim-ink);
   }
+  /* on phones, as fine as the smaller needle needs it (`--needle`, its scale, ricami.ts) */
+  @media (orientation: portrait), (max-height: 500px) {
+    .stitch__line {
+      stroke-width: calc(3px * var(--needle, 1) * var(--wide, 1));
+      stroke-dasharray: calc(8px * var(--needle, 1)) calc(7.5px * var(--needle, 1));
+    }
+  }
   .stitch__needle {
     fill: var(--cream);
     stroke: var(--rim-ink);
@@ -308,6 +315,13 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     margin: 0;
     font-size: var(--step-0);
     line-height: 1.6;
+  }
+  /* a phone held sideways: the cloth no taller than the screen */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .intro__body {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
   }
 
   /* ---------- the works ---------- */
@@ -428,16 +442,15 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     .ground img {
       --tall: 130svh;
     }
-    /* the words, then the spool under them on the right */
+    /* the same two columns, closer: the words' is 50vw wide, `--m-title` just inside it */
     .intro {
       padding: 5.5rem 0 4svh;
     }
     .intro__cloth {
       --hem: 3.2vw;
-      grid-template-columns: 1fr;
-      gap: 3svh;
+      gap: 2.5vw;
       width: 92vw;
-      padding: 9vw 8vw;
+      padding: 8vw 5.5vw;
     }
     .intro__words {
       gap: 3.5vw;
@@ -446,14 +459,12 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
       font-size: calc(var(--u) * var(--m-title));
     }
     .intro__piece {
-      grid-column: 1;
-      grid-row: 2;
-      justify-self: end;
-      height: min(32svh, 80vw);
-      margin-right: 4vw;
+      height: min(80vw, 60svh);
     }
     .intro__body {
-      font-size: var(--step--1);
+      font-size: max(15px, 3.9vw);
+      line-height: 1.5;
+      text-wrap: pretty;
     }
     .works {
       height: calc(var(--u) * var(--mh));
