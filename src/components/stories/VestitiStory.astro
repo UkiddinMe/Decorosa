@@ -1,12 +1,13 @@
 ---
 // Vestiti's detail page — a collection, so not one piece told slice by slice but a
 // clothes line: a length of twine running the whole page, the waterfall jacket hung on it
-// first (the live cut-out on a drawn hanger hook, beside the words), then the other
-// garments' photos pegged along it, each with a clothing label sewn on (`chapters`, in
-// order). They swing as the page moves (vestiti.ts); the two that have a second photo
-// show it on hover (a tap on touch screens). A running stitch is sewn along the foot of
-// each slice as it comes into view. On portrait: the jacket over the words, then the
-// photos two to a line (an odd last one alone), each line its own length of twine.
+// first (the live cut-out on a drawn hanger's hook, beside the words), then the other
+// garments' photos, each folded over the bar of its own hanger as trousers are, with a
+// clothing label sewn on (`chapters`, in order). They swing as the page moves (vestiti.ts);
+// the two that have a second photo show it on hover (a tap on touch screens). One running
+// stitch is sewn along the foot of the page as it comes into view. On portrait: the jacket
+// over the words, a stitch under them, then the photos one to a line, by turns to the left
+// and to the right, each on its own length of twine, tilted one way and then the other.
 // Assets: build-story-assets.py vestiti -> public/assets/stories/vestiti/;
 // the cut-out: build-image-assets.py.
 import ArtifactPiece from '../works/ArtifactPiece.astro';
@@ -36,24 +37,30 @@ const garments: Array<Photo & { turn?: Photo; thread: string }> = [
   { name: 'jacket-denim', w: 886, h: 886, thread: '#2fa9b8' },
   { name: 'collar', w: 590, h: 940, thread: '#c98f76' },
 ];
-/** photo height on landscape (vh), width on portrait (vw) — as in the CSS below */
-const TALL = 62;
-const WIDE = 36;
+/** photo height on landscape (vh), as in the CSS below */
+const TALL = 54;
+/** photo width on portrait (vw): the squarer the wider, so that all weigh about the same */
+const wide = ({ w, h }: Photo) => Math.round(78 * Math.sqrt(w / h));
 const photo = ({ name, w, h }: Photo, box: Photo) => ({
   ...sized(`/assets/stories/vestiti/${name}.webp`, w, h),
   // drawn into the first photo's box, cover: as wide as that, or as its height asks
-  sizes: `(orientation: portrait) ${Math.ceil(WIDE * Math.max(1, (box.h / box.w) * (w / h)))}vw, ${Math.ceil(
+  sizes: `(orientation: portrait) ${Math.ceil(wide(box) * Math.max(1, (box.h / box.w) * (w / h)))}vw, ${Math.ceil(
     TALL * Math.max(w / h, box.w / box.h),
   )}vh`,
 });
 ---
 
 <div class="vestiti">
+  <i class="twine" aria-hidden="true"></i>
+  <i class="seam" data-sew aria-hidden="true"></i>
+
   <section class="s hero">
-    <i class="twine" aria-hidden="true"></i>
     <div class="hanger" data-swing>
       <svg class="hook" viewBox="0 0 40 100" aria-hidden="true">
-        <path d="M20 100 V44 C20 30 33 27 33 15 C33 6 27 1 20 1 C13 1 8 6 8 13" />
+        <g id="hanger-hook">
+          <path d="M20 100 V44 C20 30 33 27 33 15 C33 6 27 1 20 1 C13 1 8 6 8 13" />
+          <path d="M15 76 L25 71 M15 84 L25 79 M15 92 L25 87" />
+        </g>
       </svg>
       <div class="hero__piece" data-page-hero>
         {artifact.image && <ArtifactPiece artifact={{ ...artifact, image: artifact.image }} />}
@@ -64,21 +71,21 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
       {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
       <p class="words__body">{txt.body}</p>
     </div>
-    <i class="seam" data-sew aria-hidden="true"></i>
+    <i class="seam seam--hero" data-sew aria-hidden="true"></i>
   </section>
 
   <section class="s line">
-    <i class="twine" aria-hidden="true"></i>
     {
       garments.map((g, i) => {
         const label = txt.chapters?.[i];
         return (
-          <div class="slot">
-            <div class="g" data-swing style={`--thread: ${g.thread}; --ratio: ${g.w} / ${g.h}`}>
-              <svg class="peg" viewBox="0 0 24 70" aria-hidden="true">
-                <rect x="2" y="1" width="9.5" height="68" rx="4" />
-                <rect x="12.5" y="1" width="9.5" height="68" rx="4" />
-                <circle cx="12" cy="30" r="5" />
+          <div class="slot" style={`--thread: ${g.thread}; --ratio: ${g.w} / ${g.h}; --wide: ${wide(g)}`}>
+            <div class="g" data-swing>
+              <svg class="hook" viewBox="0 0 40 100" aria-hidden="true">
+                <use href="#hanger-hook" />
+              </svg>
+              <svg class="arms" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M50 0 C48 5 40 7 30 11 L5 20 C0 22 0 25 4 25 H96 C100 25 100 22 95 20 L70 11 C60 7 52 5 50 0" />
               </svg>
               <figure class="photo" data-turn={g.turn ? '' : undefined}>
                 <img {...photo(g, g)} alt={label?.title ?? txt.title} loading="lazy" />
@@ -103,13 +110,12 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
         );
       })
     }
-    <i class="seam" data-sew aria-hidden="true"></i>
   </section>
 </div>
 
 <style>
   .vestiti {
-    /* the black of the twine, the hook and the pegs, its lighter ply, the denim ink */
+    /* the black of the twine and the hangers, its lighter ply, the denim ink */
     --u: 1svh;
     --line-black: #111;
     --line-ply: #444;
@@ -117,7 +123,10 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
     --stitch: #ec6b4f;
     /* where the twine runs, from the top */
     --line: calc(var(--u) * 14);
+    /* the hangers' wire (u) */
+    --wire: 0.4;
 
+    position: relative;
     display: flex;
     height: 100%;
     background: var(--c-white);
@@ -143,7 +152,7 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
     box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 0.8) rgb(60 40 10 / 0.12);
   }
 
-  /* A running stitch along the foot of the slice, sewn as it comes into view: `--sew`
+  /* A running stitch along the foot of the page, sewn as it comes into view: `--sew`
      (0..1, vestiti.ts) is how far it has got, and the needle sits at the end of it. */
   .seam {
     position: absolute;
@@ -154,6 +163,9 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
     background: repeating-linear-gradient(90deg, var(--stitch) 0 calc(var(--u) * 1.6), transparent 0 calc(var(--u) * 2.6));
     border-radius: 99px;
     clip-path: inset(-100% calc((1 - var(--sew, 1)) * 100%) -100% 0);
+  }
+  .seam--hero {
+    display: none;
   }
   .seam::after {
     content: '';
@@ -200,11 +212,17 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
     margin-left: calc(62% - var(--u) * 1.6);
     overflow: visible;
   }
-  .hook path {
+  /* set on the svg, for the copies (<use>) to inherit; its unit is 0.08u */
+  .hook,
+  .arms {
     fill: none;
     stroke: var(--line-black);
-    stroke-width: 3;
+    stroke-width: calc(var(--wire) / 0.08);
     stroke-linecap: round;
+  }
+  .arms path {
+    stroke-width: calc(var(--u) * var(--wire));
+    vector-effect: non-scaling-stroke;
   }
   .hero__piece {
     display: flex;
@@ -239,49 +257,46 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
     line-height: 1.6;
   }
 
-  /* The line: the photos pegged along the twine */
+  /* The line: the photos on their hangers along the twine */
   .line {
     display: flex;
     align-items: flex-start;
-    gap: calc(var(--u) * 9);
-    padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 4);
+    gap: calc(var(--u) * 11);
+    padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 6);
   }
   .slot {
     flex: 0 0 auto;
   }
   .g {
     position: relative;
-    padding-top: calc(var(--line) + var(--u) * 1);
-    /* the peg's spring, on the twine */
-    transform-origin: 50% calc(var(--line));
+    /* the print's: TALL above, by its photo's shape */
+    width: calc(var(--u) * 54 * var(--ratio));
+    /* the hook's crook resting on the twine, as the jacket's */
+    padding-top: calc(var(--line) - var(--u) * 0.55);
+    transform-origin: 50% var(--line);
   }
-  .peg {
-    position: absolute;
-    left: 50%;
-    top: calc(var(--line) - var(--u) * 3.5);
-    z-index: 2;
-    width: calc(var(--u) * 2.2);
-    translate: -50% 0;
-    filter: drop-shadow(0 calc(var(--u) * 0.4) calc(var(--u) * 0.4) rgb(60 40 10 / 0.3));
+  .g .hook {
+    margin-inline: auto;
   }
-  .peg rect {
-    fill: var(--line-black);
-    stroke: var(--line-ply);
-    stroke-width: 1.2;
+  /* shoulders and bar, a little wider than the print whatever its width */
+  .arms {
+    display: block;
+    width: 114%;
+    max-width: none;
+    height: calc(var(--u) * 9);
+    margin-left: -7%;
+    overflow: visible;
   }
-  .peg circle {
-    fill: none;
-    stroke: #8b9097;
-    stroke-width: 2.4;
-  }
-  /* A print with a white border, the photo cropped to its own first frame; TALL above */
+  /* A print with a white border, the photo cropped to its own first frame,
+     its top folded over the hanger's bar: the paper rounds over it and creases under it */
   .photo {
     position: relative;
-    height: calc(var(--u) * 62);
     aspect-ratio: var(--ratio);
-    margin: 0;
-    padding: calc(var(--u) * 0.9);
-    background: #fff;
+    margin: calc(var(--u) * -1) 0 0;
+    padding: calc(var(--u) * 2.4) calc(var(--u) * 0.9) calc(var(--u) * 0.9);
+    border-radius: calc(var(--u) * 0.5) calc(var(--u) * 0.5) 0 0;
+    background: linear-gradient(#e9e6e0, #fff 0.35em, #fff 0.7em, #cfcac2 1.15em, #f4f2ee 1.35em, #fff 2em);
+    font-size: var(--u);
     box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 2.4) rgb(40 30 10 / 0.18);
   }
   .photo img {
@@ -292,9 +307,9 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
   }
   .photo .photo__turn {
     position: absolute;
-    inset: calc(var(--u) * 0.9);
+    inset: calc(var(--u) * 2.4) calc(var(--u) * 0.9) calc(var(--u) * 0.9);
     width: calc(100% - var(--u) * 1.8);
-    height: calc(100% - var(--u) * 1.8);
+    height: calc(100% - var(--u) * 3.3);
     opacity: 0;
     transition: opacity 0.45s;
   }
@@ -375,13 +390,16 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
     background: #ec6b4f;
   }
 
-  /* Portrait: the jacket over the words, then the photos two to a line, each line its
-     own length of twine; sized to the width. */
+  /* Portrait: the jacket over the words, then the photos one to a line, by turns towards
+     either edge, the label out over the free side; the twine tilts about the hook. */
   @media (orientation: portrait) {
     .vestiti {
       --u: 1vw;
+      --wire: 0.55;
       flex-direction: column;
       height: auto;
+      /* the tilted twine runs past the edges */
+      overflow-x: clip;
     }
     .s {
       height: auto;
@@ -405,32 +423,49 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
       font-size: calc(var(--u) * 15);
     }
     .line {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: calc(var(--u) * 8) 0;
-      padding: 0 0 calc(var(--u) * 24);
-    }
-    .line > .twine {
-      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: calc(var(--u) * 4);
+      padding: 0 0 calc(var(--u) * 30);
     }
     .slot {
+      /* where the hook hangs (vw): the hanger's arms (1.14 × the print) 5 off the edge */
+      --at: calc(5 + var(--wide) * 0.57);
+      --tilt: 2.2deg;
       position: relative;
-      display: flex;
-      justify-content: center;
+    }
+    .slot:nth-of-type(even) {
+      --at: calc(95 - var(--wide) * 0.57);
+      --tilt: -2.2deg;
     }
     .slot::before {
       content: '';
+      left: calc(var(--u) * -10);
+      right: calc(var(--u) * -10);
+      rotate: var(--tilt);
+      transform-origin: calc(var(--u) * (10 + var(--at))) 50%;
     }
-    /* an odd one out has the last line to itself */
-    .slot:nth-of-type(odd):last-of-type {
-      grid-column: 1 / -1;
+    .g {
+      width: calc(var(--u) * var(--wide));
+      margin-left: calc(var(--u) * (var(--at) - var(--wide) / 2));
     }
-    .photo {
-      height: auto;
-      width: calc(var(--u) * 36);
+    .arms {
+      height: calc(var(--u) * 15);
+    }
+    .label {
+      left: auto;
+      right: calc(var(--u) * (var(--wide) * 0.3 - 28));
+    }
+    .slot:nth-of-type(even) .label {
+      right: auto;
+      left: calc(var(--u) * (var(--wide) * 0.3 - 28));
+      rotate: 2deg;
     }
     .seam {
       bottom: calc(var(--u) * 10);
+    }
+    .seam--hero {
+      display: block;
     }
   }
 </style>
