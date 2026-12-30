@@ -212,7 +212,7 @@ src/
                           photos as white-bordered prints, each folded over the bar of its
                           own wire hanger (the jacket's hook, reused, and arms stretched
                           to the print), each with a
-                          stitched label (`chapters`); the two with a second photo swap
+                          stitched label (one line, its title in `chapters`); the two with a second photo swap
                           to it on hover/tap; all swing with the scroll, one running stitch
                           is sewn along the page's foot (vestiti.ts). On portrait the
                           jacket over the words, then the prints one to a line, by turns
