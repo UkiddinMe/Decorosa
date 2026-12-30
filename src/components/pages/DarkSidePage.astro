@@ -67,20 +67,22 @@ const subject = (title: string) => `${title} — DECOROSA`;
               {/* One choice of three, checkboxes so that it can be taken back (contacts.ts
                   keeps a single tick). Each value is the option as it reads in the mail. */}
               <div class="choices" role="group" aria-labelledby="commissioni">
-                {
-                  commissioni.furniture.map((option) => (
-                    <label class="choices__option">
-                      <input
-                        type="checkbox"
-                        name="option"
-                        value={`${option} ${commissioni.newLife}`}
-                        aria-describedby="new-life"
-                      />
-                      <span>{option}</span>
-                    </label>
-                  ))
-                }
-                <p class="choices__shared" id="new-life">{commissioni.newLife}</p>
+                <div class="choices__furniture">
+                  {
+                    commissioni.furniture.map((option) => (
+                      <label class="choices__option">
+                        <input
+                          type="checkbox"
+                          name="option"
+                          value={`${option} ${commissioni.newLife}`}
+                          aria-describedby="new-life"
+                        />
+                        <span>{option}</span>
+                      </label>
+                    ))
+                  }
+                  <p class="choices__shared" id="new-life">{commissioni.newLife}</p>
+                </div>
                 <label class="choices__option choices__option--scratch">
                   <input type="checkbox" name="option" value={commissioni.scratch} />
                   <span>{commissioni.scratch}</span>
@@ -341,7 +343,8 @@ const subject = (title: string) => `${title} — DECOROSA`;
 
   /* --- Commissioni's options ---------------------------------------------------------
      Picking one greys out the others, which stay clickable: a click switches to them. The
-     "new life" line belongs to the first two, so only the third greys it. */
+     "new life" line completes the first two, so it stands to their right, halfway between
+     them; it moves level with the one picked, and only the third greys it. */
   .choices {
     --box: 1.2em;
     --box-gap: 0.7em;
@@ -355,13 +358,35 @@ const subject = (title: string) => `${title} — DECOROSA`;
     padding-block: 0.3em;
     cursor: pointer;
   }
-  .choices__option,
-  .choices__shared {
+  .choices__option {
     transition: color 0.25s var(--ease-out);
   }
+  /* two rows of one height, so a quarter of the line's own box (both of them) is what
+     takes it from the middle to either */
+  .choices__furniture {
+    display: grid;
+    /* the options as wide as they are, unless the line would get less than its two or three words */
+    grid-template-columns: minmax(0, max-content) minmax(5.4em, 1fr);
+    grid-auto-rows: 1fr;
+    column-gap: 1.4em;
+  }
   .choices .choices__shared {
-    padding-left: calc(var(--box) + var(--box-gap));
-    margin-bottom: 0.6em;
+    grid-area: 1 / 2 / span 2;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    hyphens: none;
+    text-wrap: balance;
+    pointer-events: none;
+    transition:
+      color 0.25s var(--ease-out),
+      translate 0.6s var(--ease-out);
+  }
+  .choices__option:nth-child(1):has(:checked) ~ .choices__shared {
+    translate: 0 -25%;
+  }
+  .choices__option:nth-child(2):has(:checked) ~ .choices__shared {
+    translate: 0 25%;
   }
   .choices input {
     appearance: none;
@@ -517,9 +542,19 @@ const subject = (title: string) => `${title} — DECOROSA`;
     translate: 0 0;
   }
 
+  /* a phone: the line takes two or three rows there, and needs their height */
+  @media (max-width: 40rem) {
+    .choices__furniture {
+      grid-auto-rows: minmax(3.6rem, 1fr);
+      column-gap: 1em;
+      margin-bottom: 0.4em;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .accordion details::details-content,
     .accordion summary::after,
+    .choices .choices__shared,
     .products a,
     .products a::before,
     .dark-side__contact,

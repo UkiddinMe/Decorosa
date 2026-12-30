@@ -624,7 +624,7 @@ screen) travels slowly up by the `--pan` of `.ground`, a box as tall as the stor
 at the opening, its foot by the next work. The running stitch (`ricami.ts`): one Catmull-Rom path
 from the opening needle's tip (over its cloth) through every work's centre (under them) and off the page's foot,
 rebuilt on resize, drawn twice (a wider dark stroke under it is its outline); its dashes are written out one by one down to 62% of the screen, then a gap (cheaper to
-paint than a mask), and a small needle, turned to the curve, leads it. Under reduced motion `--pan` is never written (all in
+paint than a mask), and a small needle, turned to the curve, leads it (as long as the opening's drawn one, up to 1.4 times its own size). Under reduced motion `--pan` is never written (all in
 place, the photo still at its middle) and the stitch is shown whole, needle-less. The quote's water
 letters (`RicamiQuote`) are plain paths, each bobbing and leaning by a CSS transform a beat after
 the one before (`ripple`), so a slow wave runs through the words; skipped off screen
@@ -660,8 +660,9 @@ toggle on tap where there is no hover; the label's two dots follow. Under reduce
 nothing swings and the stitches are sewn already.
 
 JeuStory: only the snake moves, CSS on `--pan`, no script: its body is a dash moved along a
-wave (`stroke-dashoffset`), its head on the same path by `offset-path`. It lies still under
-reduced motion (`--rest`).
+wave (`stroke-dashoffset`), its head on the same path by `offset-path`. On portrait
+`--head` and `--goes` keep its head on the screen until the chequers have scrolled off. It lies
+still under reduced motion (`--rest`).
 
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past
@@ -690,6 +691,8 @@ opens. `accordion.ts` only holds the clicked heading in place while a taller pan
 closes, for Safari, which has no scroll anchoring.
 
 Commissioni's options grey out through `:has(:checked)`; `contacts.ts` keeps a single tick.
+The "new life" line, to the right of the first two and halfway between them, moves level with
+the one ticked (`translate` ±25% of its box, two equal rows tall; no glide under reduced motion).
 
 The backdrop (gradient + mirrorball + animal) is a `position: fixed` layer, so it holds
 still while the column scrolls over it.
