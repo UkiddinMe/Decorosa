@@ -655,8 +655,9 @@ hover, or toggle on tap where there is no hover; the label's two dots follow. Un
 reduced motion nothing swings and the stitches are sewn already.
 
 JeuStory: only the snake moves, CSS on `--pan`, no script: its body is a dash moved along a
-wave (`stroke-dashoffset`), its head on the same path by `offset-path`. It lies still under
-reduced motion (`--rest`).
+wave (`stroke-dashoffset`), its head on the same path by `offset-path`. On portrait
+`--head` and `--goes` keep its head on the screen until the chequers have scrolled off. It lies
+still under reduced motion (`--rest`).
 
 `NextWork`: on click its cut-out takes the `artifact-hero` name (the page's own
 `[data-page-hero]` drops it), so it morphs into the next page's hero. Scrolling on past

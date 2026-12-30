@@ -220,8 +220,8 @@ const SPOTS = 14;
     .jeu {
       --square: 25vw;
       --bend: 16vw;
-      --head: 690;
-      --goes: 300;
+      --head: 280;
+      --goes: 260;
       --rest: 0.5;
       flex-direction: column;
       width: 100%;
@@ -258,6 +258,12 @@ const SPOTS = 14;
       height: auto;
       margin: 0;
       border-width: 2vw;
+    }
+  }
+  /* the snake lies still: all of it in view */
+  @media (orientation: portrait) and (prefers-reduced-motion: reduce) {
+    .jeu {
+      --rest: -0.8;
     }
   }
 </style>
