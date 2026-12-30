@@ -69,7 +69,6 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
     <div class="words">
       <h1 class="words__title">{txt.title}</h1>
       {txt.subtitle && <p class="words__sub">{txt.subtitle}</p>}
-      <p class="words__body">{txt.body}</p>
     </div>
     <i class="seam seam--hero" data-sew aria-hidden="true"></i>
   </section>
@@ -233,28 +232,31 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
     view-transition-name: artifact-hero;
   }
   .words {
+    --title: clamp(2.6rem, 7vw, 6.6rem);
     display: flex;
     flex-direction: column;
-    gap: var(--space-s);
-    width: clamp(280px, 30vw, 460px);
+    gap: calc(var(--u) * 1.6);
+    /* midway between the twine and the stitch, as the jacket is */
+    padding-top: calc(var(--u) * 7);
+    text-align: center;
+    white-space: nowrap;
   }
   .words__title {
     font-family: var(--font-futura);
-    font-size: clamp(2.6rem, 6vw, 5.6rem);
+    font-size: var(--title);
     line-height: 0.95;
     text-transform: uppercase;
   }
+  /* as wide as "Vestiti" above it */
   .words__sub {
     font-family: var(--font-display);
-    font-size: var(--step-0);
+    font-size: calc(var(--title) * 0.29);
+    line-height: 1.2;
     letter-spacing: 0.18em;
+    /* the last letter's spacing, evened out on the other side */
+    padding-left: 0.18em;
     text-transform: uppercase;
     color: var(--stitch);
-  }
-  .words__body {
-    max-width: 36ch;
-    font-size: var(--step--1);
-    line-height: 1.6;
   }
 
   /* The line: the photos on their hangers along the twine */
@@ -408,19 +410,20 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
       flex-direction: column;
       align-items: center;
       gap: calc(var(--u) * 8);
-      padding: 0 var(--space-m) calc(var(--u) * 24);
-      text-align: center;
+      padding: 0 var(--space-m) calc(var(--u) * 26);
     }
     .hanger {
       align-self: center;
-      width: calc(var(--u) * 64);
+      /* capped so that the title stays on the first screen of a tablet */
+      width: min(var(--u) * 74, 40svh);
     }
     .words {
-      align-items: center;
-      width: auto;
+      --title: calc(var(--u) * 16.5);
+      gap: calc(var(--u) * 3);
+      padding-top: 0;
     }
-    .words__title {
-      font-size: calc(var(--u) * 15);
+    .words__sub {
+      font-size: calc(var(--title) * 0.36);
     }
     .line {
       flex-direction: column;

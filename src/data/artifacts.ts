@@ -267,7 +267,6 @@ export const artifacts: Artifact[] = [
       it: {
         title: 'Vestiti',
         subtitle: 'The Upcycling Way',
-        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
         chapters: [
           { title: 'Lorem ipsum', body: 'Dolor sit amet' },
           { title: 'Consectetur', body: 'Adipiscing elit' },
@@ -281,7 +280,6 @@ export const artifacts: Artifact[] = [
       en: {
         title: 'Clothing',
         subtitle: 'The Upcycling Way',
-        body: 'Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates.',
         chapters: [
           { title: 'Lorem ipsum', body: 'Dolor sit amet' },
           { title: 'Consectetur', body: 'Adipiscing elit' },
