@@ -685,6 +685,8 @@ opens. `accordion.ts` only holds the clicked heading in place while a taller pan
 closes, for Safari, which has no scroll anchoring.
 
 Commissioni's options grey out through `:has(:checked)`; `contacts.ts` keeps a single tick.
+The "new life" line, to the right of the first two and halfway between them, moves level with
+the one ticked (`translate` ±25% of its box, two equal rows tall; no glide under reduced motion).
 
 The backdrop (gradient + mirrorball + animal) is a `position: fixed` layer, so it holds
 still while the column scrolls over it.
