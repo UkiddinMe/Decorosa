@@ -2,7 +2,7 @@
 // Ricami's page: a collection, so it runs downwards on every screen (`collection` in
 // artifacts.ts) and reads as a gallery rather than one work's story. Its ground is the
 // artist's own photo of her leftover threads, whole and just as it is (the works' titles carry a
-// tight dark outline to be read on it): it stays with the screen and travels slowly under the
+// strong soft shadow to be read on it): it stays with the screen and travels slowly under the
 // page, its top at the page's top and its foot at the foot. The artist's spool and needle open
 // it (the live piece, its thread swaying) beside the title, on a cream cloth sewn down. Then the works, laid out on both sides of the page at
 // four sizes — the importance each is given — each coming in from its own side as it rises
@@ -176,7 +176,7 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
 
     position: relative;
     width: 100%;
-    /* the dark that outlines what lies straight on the threads */
+    /* the dark round what lies straight on the threads: outlines, the titles' shadow */
     --rim-ink: #1a1014;
     /* clip, not hidden: hidden makes this a scroll container of its own inside the page's
        scroller, which can catch a trackpad gesture without being able to scroll. Where clip
@@ -384,22 +384,17 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     right: 0;
     padding-top: calc(var(--u) * 1.2);
     font-family: var(--font-display);
-    font-size: calc(var(--step-0) * 1.1);
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: 0.1em;
+    font-size: var(--step--1);
+    line-height: 1.3;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--cream);
-    /* what makes it readable wherever the threads pass under it: an outline drawn tight round
-       the letters (`--rim` thick), and a little shade just outside it */
-    --rim: clamp(2.4px, 0.2vw, 3px);
-    --rim-d: calc(var(--rim) * 0.707);
+    /* what makes it readable wherever the threads pass under it: a soft shadow, laid several
+       times over so that it is nearly solid close to the letters, and gone a little way off */
     text-shadow:
-      var(--rim) 0 var(--rim-ink), calc(var(--rim) * -1) 0 var(--rim-ink),
-      0 var(--rim) var(--rim-ink), 0 calc(var(--rim) * -1) var(--rim-ink),
-      var(--rim-d) var(--rim-d) var(--rim-ink), calc(var(--rim-d) * -1) var(--rim-d) var(--rim-ink),
-      var(--rim-d) calc(var(--rim-d) * -1) var(--rim-ink), calc(var(--rim-d) * -1) calc(var(--rim-d) * -1) var(--rim-ink),
-      0 0 calc(var(--rim) * 2) var(--rim-ink), 0 1px calc(var(--rim) * 3) rgb(26 16 20 / 0.6);
+      0 0 1px var(--rim-ink), 0 0 2px var(--rim-ink), 0 0 2px var(--rim-ink), 0 0 3px var(--rim-ink),
+      0 0 3px var(--rim-ink), 0 0 5px var(--rim-ink), 0 0 5px var(--rim-ink), 0 0 9px var(--rim-ink),
+      0 0 9px var(--rim-ink), 0 1px 16px var(--rim-ink), 0 2px 26px var(--rim-ink);
   }
   .w--right .w__cap {
     text-align: right;
@@ -459,9 +454,6 @@ const fit = (room: number, cap: number) => +Math.min(cap, room / (txt.title.leng
     }
     .intro__body {
       font-size: var(--step--1);
-    }
-    .w__cap {
-      font-size: var(--step-0);
     }
     .works {
       height: calc(var(--u) * var(--mh));
