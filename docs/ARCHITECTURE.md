@@ -179,8 +179,8 @@ src/
                           every screen: behind it all the artist's photo of
                           her leftover threads (`.ground`: fixed, travelling slowly by
                           `--pan`; a middle strip of it on portrait), shown just as
-                          it is: the works' cream titles, the stitch and the quote carry a tight
-                          dark outline to stand out on it; the live spool beside the
+                          it is: to stand out on it the works' cream titles have a strong soft
+                          shadow, the stitch and the quote a tight dark outline; the live spool beside the
                           title on a cream cloth with a red sewn hem
                           (`.intro__cloth`), then the embroideries
                           on both sides at four sizes (their importance), sliding in from
