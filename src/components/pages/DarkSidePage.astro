@@ -50,13 +50,7 @@ const subject = (title: string) => `${title} — DECOROSA`;
   <main class="dark-side">
     <article class="dark-side__text">
       <h1>{d.heading}</h1>
-
-      <!-- Two rows, the second stepped further right than the first, so the sentence
-           reads as a handwritten aside rather than a centred standfirst. -->
-      <p class="dark-side__intro">
-        <span>{d.intro[0]}</span>
-        <span>{d.intro[1]}</span>
-      </p>
+      <p class="dark-side__intro">{d.intro}</p>
 
       <div class="accordion">
         <details name="dark-side">
@@ -247,21 +241,14 @@ const subject = (title: string) => `${title} — DECOROSA`;
       0 0 14px rgb(200 210 255 / 0.35),
       0 0 48px rgb(150 165 255 / 0.25);
   }
+  /* On the title's axis, its lines evened out. */
   .dark-side__intro {
-    display: grid;
-    justify-items: start;
-    gap: 0.15em;
     margin: 0 0 var(--space-l);
+    text-align: center;
     font-style: italic;
     font-size: var(--step-0);
     line-height: 1.35;
     text-wrap: balance;
-  }
-  .dark-side__intro span:first-child {
-    margin-left: 4%;
-  }
-  .dark-side__intro span:last-child {
-    margin-left: 16%;
   }
 
   /* --- Accordion ------------------------------------------------------------------

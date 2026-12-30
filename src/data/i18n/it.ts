@@ -46,8 +46,7 @@ export type Dict = {
   artifact: { year: string; next: string; keepScrolling: string };
   darkSide: {
     heading: string;
-    /** two rows, rendered staggered under the title */
-    intro: [string, string];
+    intro: string;
     /** the accordion: two panels of text with a mail form + the product list's own label.
         In Commissioni the visitor can pick one of three options: `furniture`'s two, both
         completed by the `newLife` line, or `scratch`; `after` follows them */
@@ -160,10 +159,7 @@ export const it: Dict = {
   },
   darkSide: {
     heading: 'DARK SIDE OF THE MOOD',
-    intro: [
-      'La sezione dedicata a tutti gli aspetti pratici e organizzativi',
-      'che sorreggono la giocosità',
-    ],
+    intro: 'La sezione dedicata a tutti gli aspetti pratici e organizzativi che sorreggono la giocosità',
     commissioni: {
       title: 'Commissioni',
       body: 'Il modo in cui si svolge la fetta più corposa del mio lavoro: lo stile di Decorosa che incontra i tuoi gusti, le tue idee, i tuoi desideri in un lavoro progettato su misura per te.',

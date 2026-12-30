@@ -44,8 +44,8 @@ src/
       PrivacyPage.astro   The privacy notice: one narrow column of titled sections
                           (`privacy` in i18n), back link to the contacts page
       BioPage.astro       WorksPage.astro      ArtifactPage.astro
-      DarkSidePage.astro  Title + a two-row italic standfirst (rows stepped right of
-                          each other) over a fixed backdrop layer (a dark room: deep
+      DarkSidePage.astro  Title + an italic standfirst, both centred on one axis,
+                          over a fixed backdrop layer (a dark room: deep
                           navy-to-black, a corner vignette, one dim blurred shaft on the
                           right; the text glows softly as the brightest thing), then a native
                           <details name> accordion: Commissioni and Collaborazioni —

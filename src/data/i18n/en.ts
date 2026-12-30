@@ -96,10 +96,7 @@ export const en: Dict = {
   },
   darkSide: {
     heading: 'DARK SIDE OF THE MOOD',
-    intro: [
-      'The section devoted to all the practical and organisational aspects',
-      'that hold up the playfulness',
-    ],
+    intro: 'The section devoted to all the practical and organisational aspects that hold up the playfulness',
     commissioni: {
       title: 'Commissions',
       body: 'The way the largest share of my work takes place: the style of Decorosa meeting your tastes, your ideas, your wishes in a piece of work designed to measure for you.',
