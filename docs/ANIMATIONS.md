@@ -396,8 +396,8 @@ handover margin so a scroll stopping between two events never flickers), which s
 `--hover` too; it runs even under reduced motion, since the label is content. The label
 is `pointer-events: none` and its slot is lifted (`z-index`) while it shows. A
 multi-page event (the comic) shows as a pile: two grey plates behind the top page,
-fanned a little further apart on hover. An event with `popOut` (the comic, Portugal) also pops its
-other photos out on hover or keyboard focus, on desktops only (`(hover: hover)` and 60rem):
+fanned a little further apart on hover. An event with `popOut` (the film of 1994, the comic, Portugal) also pops its
+other photos or video out on hover or keyboard focus, on desktops only (`(hover: hover)` and 60rem):
 `.bio-pop`, a sibling behind the card, holds them in a column as tall as the viewport allows
 (`popOf` in the frontmatter works its width out from the photos' proportions, in `svh`), each
 one waiting behind the cover (translate/scale/rotate) and flying to its place one after the
@@ -406,10 +406,14 @@ other, last out first back in. It stands left of the card, or past the label whe
 middle of the viewport's height; the comic's (`low`: pages 2–5, page 1 being the cover) starts just under the logo, and
 the comic has extra empty ruler around it (`room`, same desktop condition) so that its column
 clears the neighbours' cards on either side. The column is
-`pointer-events: none` like the label, and simply appears under reduced motion. A card with media is a button that opens that
+`pointer-events: none` like the label, and simply appears under reduced motion. 1994's film
+(`above`, a single item) stands higher than the neighbours' cards instead, as tall as the room
+between them and the logo, so it needs no `room`. `playWhileOut` in `bio.ts` plays a popped-out
+video, muted and looping, only while it is out (`preload="none"`, so nothing but its poster
+loads before); under reduced motion it stays on the poster. Each card is a button that opens its
 event's `<dialog>` as a panel over nearly the whole viewport (96vw × 94svh): close row,
-artwork row, caption. A card whose media is a video has no still to show, so it is a
-grey square under a play mark. The panel's layout hangs off `.bio-zoom[open]`, never the dialog
+artwork row, caption. A video has controls there and pauses when the panel closes; it stands
+beside the cover at about its own size, or under it on phones, where the row would hide it. The panel's layout hangs off `.bio-zoom[open]`, never the dialog
 itself — a plain `display: grid` there outranks the UA's `dialog:not([open])` rule and
 leaves every panel sitting open on the page. The artwork row is a flex row taking every pixel left over — each
 page whole and as tall as the panel allows, the set scrolling sideways (`justify-content:

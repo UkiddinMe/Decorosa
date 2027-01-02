@@ -1,6 +1,6 @@
 """One-off: turn the raw shots in the sibling `Decorosa Data/` folder into web assets.
 `python scripts/build-image-assets.py <id>` remakes only that artifact's card (no model for ricami);
-`bio` remakes only the timeline's photos."""
+`bio` remakes only the timeline's photos and video."""
 import io
 import os
 import sys
@@ -12,6 +12,7 @@ from rembg import new_session, remove
 
 import image_sizes
 from drago_retouch import drago_without_roses
+from video import encode
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 DATA = os.path.join(os.path.dirname(ROOT), 'Decorosa Data')
@@ -176,6 +177,7 @@ def ricami():
 TIMELINE = {
     'Nascita.jpeg': 'nascita',
     'AstrattismiPrefigurativi.png': 'astrattismi-prefigurativi',
+    '1997.jpeg': 'scuola',
     'Sassuolo-1.jpeg': 'sassuolo',
     'Milano.jpeg': 'ritorno-milano',
     'Laurea.jpg': 'laurea-urbanistica',
@@ -207,7 +209,7 @@ def srgb(path):
 
 def timeline():
     """Whole pictures, 1600px at most on the long side: the panel and the card both show
-    them uncropped. Their sizes are in bio.ts."""
+    them uncropped. Their sizes are in bio.ts. Then the one video."""
     for name, slug in TIMELINE.items():
         img = srgb(os.path.join(DATA, 'I AM', 'I AM', name))
         if slug == 'portogallo-5':
@@ -229,6 +231,19 @@ def timeline():
     # hand-measured on this photo, wall above and floor below.
     entrata = Image.open(os.path.join(older, 'entrata.jpeg')).convert('RGB')
     save(resize(entrata.crop((250, 905, 2700, 3355)), 1200), 'bio/entrata', quality=86)
+
+    timeline_video()
+
+
+def timeline_video():
+    """The film of 1994, without the black bars round its picture and at its real 25 frames a
+    second (the file repeats them up to 60), with a still of the artist painting as its poster."""
+    out = os.path.join(PUB, 'bio', 'astrattismi-video.mp4')
+    encode(['-i', os.path.join(DATA, 'I AM', 'I AM', 'VideoAstrattismi.mp4')], out, 500, fps=25, crf=23,
+           crop='500:390:4:45')
+    film = cv2.VideoCapture(out)
+    film.set(cv2.CAP_PROP_POS_MSEC, 59000)
+    save(Image.fromarray(cv2.cvtColor(film.read()[1], cv2.COLOR_BGR2RGB)), 'bio/astrattismi-video', quality=86)
 
 
 # WORKS — the "MY" run's cards (artifacts.ts), one shot per folder in `MY/`, numbered in

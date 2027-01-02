@@ -35,7 +35,8 @@ def groups() -> list[list[str]]:
     out = [[cut, *rel(f'artifacts/motion/{cut[10:-5]}-*.webp')] for cut in rel('artifacts/*.webp')]
     out.append(['showcase/my.webp', 'showcase/my-mouth.webp', 'showcase/my-mouth-shut.webp'])
     singles = rel('showcase/iam.webp') + rel('works/back-to-showcase.webp') + rel('dark-side/*-dim.webp')
-    singles += rel('bio/*.webp')
+    # not a video's poster, `<video>.webp`
+    singles += [p for p in rel('bio/*.webp') if not os.path.exists(os.path.join(PUB, p[:-5] + '.mp4'))]
     singles += [p for p in rel('stories/*/*.webp') if os.path.basename(p)[:-5] not in STORY_SKIP]
     return out + [[p] for p in singles]
 

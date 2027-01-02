@@ -278,7 +278,8 @@ scripts/build-og-image.mjs)
                           parts (`<id>-<layer>.webp`, generated)
   assets/dark-side/       The DSOTM backdrop pair, ball + animal (webp, alpha), plus the
                           `-dim` pair the page uses (deeper magenta, lit from the right)
-  assets/bio/             Timeline photos (one per event, the comic's pages, Portugal's works)
+  assets/bio/             Timeline photos (one per event, the comic's pages, Portugal's works) and
+                          1994's film, its poster beside it under the same name
 scripts/slice-logo.mjs    One-off glyph slicer (see below); splits the starburst in two
 scripts/build-image-assets.py
                           One-off: derives the site's webps from the raw shots in the
@@ -292,6 +293,7 @@ scripts/build-becco-plants.mjs
                           Draws the Becco page's plants, toucan and clearing, as
                           procedural SVG, -> assets/stories/becco-plants/ + their
                           smaller copies + data/becco-plants.json; `[name …]` redraws some
+scripts/video.py          `encode`, the web copies of the videos; used by the two build-*-assets.py
 scripts/image_sizes.py    Every picture's smaller copies (`<name>-500/-800/-1200.webp`);
                           run by the build-*.py scripts, or alone
 scripts/postcss-svh-fallback.mjs
@@ -368,21 +370,20 @@ the patch behind it) in the script, re-run it, add the nodes here, and — for a
 of move — a `m-<name>` rule + keyframes in `ArtifactPiece.astro`.
 
 **`src/data/bio.ts`** — the "I AM" timeline: `id` (also the asset name), the `year` label,
-optional `media` and IT/EN title + optional description, plus an
+`media` and IT/EN title + optional description, plus an
 optional per-locale `year` override (the last slot reads OGGI / TODAY). One ruler tick +
 year + card per entry; years may repeat (two 2016 slots, three 2018 ones) since order, not
-the number, drives the layout. The 15 entries carry the artist's own copy. Any card
-that has media opens a full-screen panel on the whole set (the comic is five pages); an
-`.mp4`/`.webm` src plays as a video there. The card's face is the first media item when
-that is an image, otherwise the card is a grey square with a play mark. Its `w`/`h`
-give the card its proportions: photos are never cropped. `popOut` makes the photos after the
-cover pop out into a column on desktop hover (the comic and Portugal, see ANIMATIONS.md), and
-`room` adds empty ruler around such a card, on desktop only. No `media` key at
-all and the card is a plain grey square that does not open anything, which is 1997 (`scuola`). The
+the number, drives the layout. The 15 entries carry the artist's own copy. Every card
+opens a full-screen panel on its whole set (the comic is five pages); an `.mp4` src plays as a
+video there, with the `.webp` of the same name as its poster. The card's face is the first media
+item, a picture. Its `w`/`h` give the card its proportions: photos are never cropped. `popOut`
+makes what comes after the cover pop out on desktop hover (1994's film, the comic and Portugal,
+see ANIMATIONS.md), and `room` adds empty ruler around such a card, on desktop only. The
 photos come from `I AM/I AM/`: `build-image-assets.py bio` remakes just them, upright, in sRGB
-and without metadata (the originals carry GPS positions), and crops the 2016 Sassuolo one.
+and without metadata (the originals carry GPS positions), and crops the 2016 Sassuolo one; it
+also compresses the film, without its black bars.
 
-The showcase panels and all timeline events but one carry real artwork. Every artifact does too:
+The showcase panels and all timeline events carry real artwork. Every artifact does too:
 the first (`tigre-contro-tigre`) is the tiger chest, the rest a cut-out each — card and hero
 both. Titles and text are still placeholders.
 

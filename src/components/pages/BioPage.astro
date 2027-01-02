@@ -22,8 +22,17 @@ const dict = t(lang);
 // stable between builds.
 const TICKS_PER_SIDE = 4.2; // ticks per --side of ruler; the count follows the slot so density stays even
 
-/** What a media entry is: the panel plays these, and a card cannot wear one as its face. */
-const isVideo = (src: string): boolean => /\.(mp4|webm)$/.test(src);
+const isVideo = (src: string): boolean => src.endsWith('.mp4');
+/** A video's attributes wherever it shows: its poster stands in until it is played. */
+const film = (src: string, w: number, h: number) =>
+  ({
+    src: withBase(src),
+    poster: withBase(src.replace('.mp4', '.webp')),
+    width: w,
+    height: h,
+    playsinline: true,
+    preload: 'none',
+  }) as const;
 // A card's photo is drawn as wide as the card at its full swell (×1.19), from --side in
 // .bio__track; in the panel, as tall as it fits.
 const cardSizes = (width: number): string => {
@@ -32,17 +41,17 @@ const cardSizes = (width: number): string => {
 };
 const zoomSizes = (w: number, h: number): string => `min(${+((85 * w) / h).toFixed(1)}svh, 96vw)`;
 
-// The photos a card pops out (.bio-pop): as wide as lets the whole column stand in
-// POP_HEIGHT, up to POP_MAX. All in svh.
+// What a card pops out (.bio-pop): as wide as lets the whole column stand in POP_HEIGHT, up
+// to POP_MAX, all in svh; a single item `above` is sized in CSS instead, from its proportions.
 const POP_HEIGHT = 88.2;
 const POP_GAP = 1.4;
 const POP_MAX = 21;
 const popOf = ({ media, popOut }: BioEvent) => {
-  if (!media || !popOut) return undefined;
-  const photos = media.slice(1);
-  const heights = photos.reduce((sum, { w, h }) => sum + h / w, 0); // of a column 1 wide
-  const width = Math.min(POP_MAX, (POP_HEIGHT - POP_GAP * (photos.length - 1)) / heights);
-  return { photos, place: popOut, width: `${+width.toFixed(2)}svh` };
+  if (!popOut) return undefined;
+  const items = media.slice(1);
+  const heights = items.reduce((sum, { w, h }) => sum + h / w, 0); // of a column 1 wide
+  const width = Math.min(POP_MAX, (POP_HEIGHT - POP_GAP * (items.length - 1)) / heights);
+  return { items, place: popOut, width: `${+width.toFixed(2)}svh`, ratio: +(1 / heights).toFixed(3) };
 };
 
 /** `count` strokes at uneven heights and tilts, evenly spread but for a little jitter */
@@ -64,10 +73,9 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
   const rand = mulberry32(index * 7919 + 13);
   // years land at uneven distances from one another: the empty ruler around the card
   const air = 0.25 + rand() * 1.2;
-  // Each card has its picture's own proportions (square without one) and about the same
-  // area as the others, whether it stands or lies.
-  const cover = media && !isVideo(media[0].src) ? media[0] : undefined;
-  const width = (0.95 + rand() * 0.12) * Math.sqrt(cover ? cover.w / cover.h : 1);
+  // Each card has its picture's own proportions and about the same area as the others,
+  // whether it stands or lies.
+  const width = (0.95 + rand() * 0.12) * Math.sqrt(media[0].w / media[0].h);
   // odd tick count keeps the event's own tick dead centre of its slot
   const count = Math.max(5, Math.round(TICKS_PER_SIDE * (width * 1.19 + air)) | 1);
   const rulers = [
@@ -80,7 +88,6 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
   return {
     air: +air.toFixed(3),
     width: +width.toFixed(3),
-    cover,
     rulers,
   };
 });
@@ -101,13 +108,9 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
         {
           bioEvents.map((event, index) => {
             const txt = event.i18n[lang];
-            const { air, width, cover, rulers } = layout[index];
+            const { air, width, rulers } = layout[index];
+            const [cover] = event.media;
             const pop = popOf(event);
-            // an event with artwork opens its panel, one without is just a caption
-            const Card = event.media ? 'button' : 'div';
-            const cardProps = event.media
-              ? ({ type: 'button', 'data-bio-open': event.id } as const)
-              : ({ tabindex: '0' } as const);
             return (
               <li
                 class="bio-event"
@@ -124,44 +127,44 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
                     <div
                       class="bio-pop"
                       data-bio-pop={pop.place}
-                      style={`--pop-w:${pop.width};--pop-gap:${POP_GAP}svh;--count:${pop.photos.length}`}
+                      style={`${pop.place === 'above' ? `--ratio:${pop.ratio}` : `--pop-w:${pop.width}`};--pop-gap:${POP_GAP}svh;--count:${pop.items.length}`}
                       aria-hidden="true"
                     >
-                      {pop.photos.map((item, i) => (
-                        <img
-                          {...sized(item.src, item.w, item.h)}
-                          sizes={pop.width}
-                          style={`--i:${i}`}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ))}
+                      {pop.items.map((item, i) =>
+                        isVideo(item.src) ? (
+                          <video {...film(item.src, item.w, item.h)} style={`--i:${i}`} muted loop />
+                        ) : (
+                          <img
+                            {...sized(item.src, item.w, item.h)}
+                            sizes={pop.width}
+                            style={`--i:${i}`}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        )
+                      )}
                     </div>
                   )}
-                  <Card
+                  <button
                     class="bio-event__card"
-                    data-pages={event.media && event.media.length > 1 ? '' : undefined}
-                    data-play={event.media && !cover ? '' : undefined}
-                    {...cardProps}
+                    type="button"
+                    data-bio-open={event.id}
+                    data-pages={event.media.length > 1 ? '' : undefined}
                   >
-                    {cover ? (
-                      <img
-                        class="bio-event__photo"
-                        {...sized(cover.src, cover.w, cover.h)}
-                        sizes={cardSizes(width)}
-                        alt={txt.title}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <span class="bio-event__photo" />
-                    )}
+                    <img
+                      class="bio-event__photo"
+                      {...sized(cover.src, cover.w, cover.h)}
+                      sizes={cardSizes(width)}
+                      alt={txt.title}
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <span class="bio-event__desc">
                       <strong>{txt.title}</strong>
                       {txt.description && <span>{txt.description}</span>}
                     </span>
-                  </Card>
+                  </button>
                   <span class="bio-event__year">{txt.year ?? event.year}</span>
                 </div>
                 {rulers.map(({ room, ticks }) => (
@@ -184,47 +187,38 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
 
     <ScrollHint label={dict.scrollHint} scroller="[data-bio]" />
 
-    <!-- One dialog per event that has artwork, outside the scroller (so the timeline's
+    <!-- One dialog per event, outside the scroller (so the timeline's
          wheel-to-horizontal never fires under an open lightbox). A card is far too small
          to read a comic page in; this is where the pages are actually looked at. -->
     {
-      bioEvents
-        .filter((event) => event.media)
-        .map((event) => {
-          const txt = event.i18n[lang];
-          return (
-            <dialog class="bio-zoom" data-bio-zoom={event.id} aria-label={txt.title}>
-              <button class="bio-zoom__close" type="button" data-bio-close>
-                {dict.nav.close}
-              </button>
-              <div class="bio-zoom__pages" data-bio-pages>
-                {event.media!.map((item) =>
-                  isVideo(item.src) ? (
-                    <video
-                      src={withBase(item.src)}
-                      width={item.w}
-                      height={item.h}
-                      controls
-                      playsinline
-                      preload="metadata"
-                    />
-                  ) : (
-                    <img
-                      {...sized(item.src, item.w, item.h)}
-                      sizes={zoomSizes(item.w, item.h)}
-                      alt={txt.title}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )
-                )}
-              </div>
-              <p class="bio-zoom__caption">
-                <strong>{txt.year ?? event.year}</strong> {txt.title}
-              </p>
-            </dialog>
-          );
-        })
+      bioEvents.map((event) => {
+        const txt = event.i18n[lang];
+        return (
+          <dialog class="bio-zoom" data-bio-zoom={event.id} aria-label={txt.title}>
+            <button class="bio-zoom__close" type="button" data-bio-close>
+              {dict.nav.close}
+            </button>
+            <div class="bio-zoom__pages" data-bio-pages>
+              {event.media.map((item) =>
+                isVideo(item.src) ? (
+                  <video {...film(item.src, item.w, item.h)} controls aria-label={txt.title} />
+                ) : (
+                  <img
+                    {...sized(item.src, item.w, item.h)}
+                    sizes={zoomSizes(item.w, item.h)}
+                    alt={txt.title}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )
+              )}
+            </div>
+            <p class="bio-zoom__caption">
+              <strong>{txt.year ?? event.year}</strong> {txt.title}
+            </p>
+          </dialog>
+        );
+      })
     }
   </main>
 
@@ -351,6 +345,7 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
     padding: 0;
     border: 0;
     background: none;
+    cursor: zoom-in;
     font: inherit;
     color: inherit;
     text-align: inherit;
@@ -371,9 +366,6 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
   .bio-event__card:focus-visible,
   .bio-event[data-active] .bio-event__card {
     --hover: 1;
-  }
-  button.bio-event__card {
-    cursor: zoom-in;
   }
   /* A multi-page event (the comic) is a pile: two grey plates peeking out from under
      the top page, fanned a little further apart on hover. */
@@ -400,20 +392,6 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
   .bio-event__card[data-pages]::after {
     --fan: 2;
   }
-  /* A video event has no still to show, so the card says what it holds: a play mark on
-     a grey square, swelling with the card under the pointer. */
-  .bio-event__card[data-play]::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    translate: -30% -50%;
-    border-style: solid;
-    border-width: 0.85rem 0 0.85rem 1.4rem;
-    border-color: transparent transparent transparent var(--c-white);
-    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
-    pointer-events: none;
-  }
   .bio-event__photo {
     display: block;
     position: relative;
@@ -422,10 +400,6 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
     border-radius: 0.4rem;
     background: #dedede;
     box-shadow: 0 14px 34px rgb(0 0 0 / 0.18);
-  }
-  /* no photo: a plain square */
-  span.bio-event__photo {
-    aspect-ratio: 1;
   }
   /* The photo is always on show; the label is a tab tucked behind it that slides out of
      its right edge (the scroll direction), bottom-aligned with it. */
@@ -481,7 +455,7 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
     letter-spacing: 0.02em;
   }
 
-  /* Photos that pop out of the cover (`popOut` in bio.ts), only with a mouse and room for
+  /* Photos and videos that pop out of the cover (`popOut` in bio.ts), only with a mouse and room for
      them: tucked behind the cover, they fly out one after the other into a column beside
      the card — on its left, the label being on the right, or past the label when bio.ts
      finds no room on the left (`data-flip`). The column stands centred on the viewport's
@@ -533,6 +507,16 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
       justify-content: flex-start;
       padding-top: max(4.25rem, 5.9svh);
     }
+    /* A single item, over the neighbours' cards: as tall as the room between the logo and the
+       tallest of them (78svh less the tick, the year and 1.19 of --side). */
+    .bio-pop[data-bio-pop='above'] {
+      --top: max(4.25rem, 5.9svh);
+      --pop-w: calc((78svh - var(--side) * 1.19 - 8.5rem - var(--top)) * var(--ratio));
+      /* behind the cover: half its own height, and half the card, further down */
+      --from: calc(50% + var(--side) * 0.6);
+      justify-content: flex-start;
+      padding-top: var(--top);
+    }
     /* over the rulers and the neighbours' cards, on its way back in too (when the slot is
        no longer lifted) */
     .bio-event:has(.bio-pop),
@@ -542,7 +526,7 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
     .bio-pop[data-flip] {
       --x: calc(var(--reach) + 14rem);
     }
-    .bio-pop img {
+    .bio-pop :is(img, video) {
       display: block;
       width: 100%;
       height: auto;
@@ -552,7 +536,7 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
       /* this photo's place, counted from the middle of the column */
       --off: calc(var(--i) - (var(--count) - 1) / 2);
       /* behind the cover: about its centre, seen from this photo's place in the column */
-      translate: 0 calc(var(--off) * -95svh / var(--count));
+      translate: 0 var(--from, calc(var(--off) * -95svh / var(--count)));
       scale: 0.5;
       rotate: calc(var(--off) * 5deg);
       /* back in, last out first; hidden only once behind the cover */
@@ -564,8 +548,8 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
       --wait: calc((var(--count) - 1 - var(--i)) * 30ms);
       transition-delay: var(--wait), var(--wait), var(--wait), calc(var(--wait) + 0.45s);
     }
-    .bio-event__stack:has(.bio-event__card:hover) .bio-pop img,
-    .bio-event__stack:has(.bio-event__card:focus-visible) .bio-pop img {
+    .bio-event__stack:has(.bio-event__card:hover) .bio-pop :is(img, video),
+    .bio-event__stack:has(.bio-event__card:focus-visible) .bio-pop :is(img, video) {
       visibility: visible;
       translate: var(--x) 0;
       scale: 1;
@@ -633,6 +617,24 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
     border-radius: 0.3rem;
     scroll-snap-align: center;
   }
+  /* an old film, small: kept near its own size, so that it stays sharp and beside the cover */
+  .bio-zoom__pages video {
+    width: min(42vw, 80svh);
+    height: auto;
+  }
+  /* A phone shows one page at a time, and nothing would tell that a video follows the
+     cover: there they stand one above the other. */
+  @media (max-width: 40rem) {
+    .bio-zoom__pages:has(video) {
+      flex-direction: column;
+      overflow: hidden auto;
+      scroll-snap-type: none;
+    }
+    .bio-zoom__pages:has(video) > * {
+      width: 100%;
+      height: auto;
+    }
+  }
   .bio-zoom__caption {
     margin: 0;
     font-size: var(--step--1);
@@ -660,7 +662,7 @@ const layout = bioEvents.map(({ media, room = {} }, index) => {
       scale: 1;
     }
     /* global.css takes the durations away; the stagger goes too */
-    .bio-event__stack .bio-pop img {
+    .bio-event__stack .bio-pop :is(img, video) {
       transition-delay: 0s !important;
     }
   }
