@@ -36,16 +36,21 @@ const garments: Array<Photo & { turn?: Photo; thread: string }> = [
   { name: 'jeans', w: 654, h: 1202, thread: '#e57aa5' },
   { name: 'jacket-denim', w: 886, h: 886, thread: '#2fa9b8' },
   { name: 'collar', w: 590, h: 940, thread: '#c98f76' },
+  { name: 'shirt-rainbow', w: 1206, h: 1705, thread: '#2f9fd0' },
+  { name: 'waistcoat-back', w: 1206, h: 506, thread: '#8d949b' },
+  { name: 'jacket-flowers', w: 1197, h: 1800, thread: '#f08a2c' },
+  { name: 'waistcoat-eyes', w: 1046, h: 1078, thread: '#c8323c' },
 ];
-/** photo height on landscape (vh), as in the CSS below */
-const TALL = 54;
-/** photo width on portrait (vw): the squarer the wider, so that all weigh about the same */
-const wide = ({ w, h }: Photo) => Math.round(78 * Math.sqrt(w / h));
+/** photo height on landscape (vh): one wider than square is shorter, so as not to outweigh the rest */
+const tall = ({ w, h }: Photo) => +(54 * Math.min(1, Math.sqrt(h / w))).toFixed(1);
+/** photo width on portrait (vw): the squarer the wider, so that all weigh about the same,
+    up to what the screen holds with the hanger's arms */
+const wide = ({ w, h }: Photo) => Math.round(78 * Math.min(1, Math.sqrt(w / h)));
 const photo = ({ name, w, h }: Photo, box: Photo) => ({
   ...sized(`/assets/stories/vestiti/${name}.webp`, w, h),
   // drawn into the first photo's box, cover: as wide as that, or as its height asks
   sizes: `(orientation: portrait) ${Math.ceil(wide(box) * Math.max(1, (box.h / box.w) * (w / h)))}vw, ${Math.ceil(
-    TALL * Math.max(w / h, box.w / box.h),
+    tall(box) * Math.max(w / h, box.w / box.h),
   )}vh`,
 });
 ---
@@ -78,7 +83,7 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
       garments.map((g, i) => {
         const label = txt.chapters?.[i];
         return (
-          <div class="slot" style={`--thread: ${g.thread}; --ratio: ${g.w} / ${g.h}; --wide: ${wide(g)}`}>
+          <div class="slot" style={`--thread: ${g.thread}; --ratio: ${g.w} / ${g.h}; --tall: ${tall(g)}; --wide: ${wide(g)}; --drop: ${g.w > g.h ? 4.5 : 2}`}>
             <div class="g" data-swing>
               <svg class="hook" viewBox="0 0 40 100" aria-hidden="true">
                 <use href="#hanger-hook" />
@@ -270,8 +275,8 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
   }
   .g {
     position: relative;
-    /* the print's: TALL above, by its photo's shape */
-    width: calc(var(--u) * 54 * var(--ratio));
+    /* the print's: its height, by its photo's shape */
+    width: calc(var(--u) * var(--tall) * var(--ratio));
     /* the hook's crook resting on the twine, as the jacket's */
     padding-top: calc(var(--line) - var(--u) * 0.55);
     transform-origin: 50% var(--line);
@@ -330,7 +335,8 @@ const photo = ({ name, w, h }: Photo, box: Photo) => ({
   .label {
     position: absolute;
     left: calc(var(--u) * 2);
-    bottom: calc(var(--u) * -2);
+    /* lower on a print wider than tall, clear of what fills it */
+    bottom: calc(var(--u) * -1 * var(--drop));
     display: flex;
     align-items: center;
     gap: calc(var(--u) * 1.4);
