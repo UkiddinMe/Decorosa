@@ -69,7 +69,7 @@ side, the cabinet's and the sofa's:
     lies across the join, the sofa. Prints where each lies.
 
 Vestiti (`MY/11. Vestiti/vestiti/...`): a collection, so only the photos the page hangs on
-its line, to webp, two of them cropped closer to the garment (`VESTITI_CROPS`); the woven
+its line, to webp, two second ones refitted to their first one's shape; the woven
 collar's is among Ricami's, cropped to the back it hangs down.
 
 Le jeu de vivre (`MY/9. Tipografo/...`): one photo and the staged ink drawing, nothing more:
@@ -861,21 +861,24 @@ VESTITI_PHOTOS = {
     '7C3BA39C-9396-40A9-BFF5-868241B38A77_1_105_c.jpeg': 'jeans',
     '97AD32A8-E929-4E28-91AB-BC85194EDC70_1_105_c.jpeg': 'jacket-denim',
     'WhatsApp Image 2026-12-31 at 14.28.15.jpeg': 'shirt-rainbow',
-    'WhatsApp Image 2026-12-31 at 14.28.15 (2).jpeg': 'waistcoat-back',
-    'WhatsApp Image 2026-12-31 at 14.28.16.jpeg': 'jacket-flowers',
-    'WhatsApp Image 2026-12-31 at 14.28.15 (1).jpeg': 'waistcoat-eyes',
+    'WhatsApp Image 2026-12-31 at 14.28.15 (1).jpeg': 'waistcoat',
 }
-# (left, top, right, bottom) on the raw shot
-VESTITI_CROPS = {
-    'waistcoat-back': (0, 450, 1206, 956),  # no bare white wall over the table
-    'waistcoat-eyes': (100, 34, 1146, 1112),  # closer round the garment
-}
+WAISTCOAT_GREY = (231, 231, 231)  # the ground of the waistcoat's front
 
 
 def vestiti() -> None:
     for raw, name in VESTITI_PHOTOS.items():
-        img = load(VESTITI_SRC, raw)
-        save_webp(img.crop(VESTITI_CROPS[name]) if name in VESTITI_CROPS else img, name)
+        save_webp(load(VESTITI_SRC, raw), name)
+    # second photos shaped like the first ones, whose boxes they fill, their lettering whole:
+    # the jacket's off its top, the waistcoat's back (a wide strip, less the bare wall over it)
+    # across the middle of the front's grey
+    flowers = load(VESTITI_SRC, 'WhatsApp Image 2026-12-31 at 14.28.16.jpeg')
+    save_webp(flowers.crop((0, 200, 1206, 1800)), 'jacket-green-detail')
+    back = load(VESTITI_SRC, 'WhatsApp Image 2026-12-31 at 14.28.15 (2).jpeg')
+    drama = Image.new('RGB', (1206, 1120), WAISTCOAT_GREY)
+    drama.paste(back.crop((0, 450, 1206, 956)), (0, 307))
+    save_webp(drama, 'waistcoat-drama')
+    # (left, top, right, bottom) on the raw shot
     collar = load(RICAMI_SRC, '2C4AD98F-60D1-404F-ACDB-868CE153C3CE_1_105_c.jpeg')
     save_webp(collar.crop((90, 60, 680, 1000)), 'collar')
 
