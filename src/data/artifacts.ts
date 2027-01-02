@@ -277,8 +277,6 @@ export const artifacts: Artifact[] = [
           { title: 'Laboris nisi' },
           { title: 'Duis aute' },
           { title: 'Irure dolor' },
-          { title: 'Velit esse' },
-          { title: 'Cillum fugiat' },
         ],
       },
       en: {
@@ -294,8 +292,6 @@ export const artifacts: Artifact[] = [
           { title: 'Laboris nisi' },
           { title: 'Duis aute' },
           { title: 'Irure dolor' },
-          { title: 'Velit esse' },
-          { title: 'Cillum fugiat' },
         ],
       },
     },

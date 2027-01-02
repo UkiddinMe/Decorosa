@@ -212,8 +212,8 @@ src/
                           on a drawn hook beside the words, then the other garments'
                           photos as white-bordered prints, each folded over the bar of its
                           own wire hanger (the jacket's hook, reused, and arms stretched
-                          to the print; one wider than square hangs shorter), each with a
-                          stitched label (one line, its title in `chapters`); the two with a second photo swap
+                          to the print), each with a
+                          stitched label (one line, its title in `chapters`); those with a second photo swap
                           to it on hover/tap; all swing with the scroll, one running stitch
                           is sewn along the page's foot (vestiti.ts). On portrait the
                           jacket over the words, then the prints one to a line, by turns
@@ -475,8 +475,9 @@ card's cut-out, which this script writes, not `build-image-assets.py`. It prints
 lies, for the page's CSS.
 For Divano (`MY/8. Divano/…`): three of the six photos whole, and two crops of a fourth, enlarged 3x, for the fruit-shaped
 windows (`DIVANO_FRUITS`, all photos are only 768x1024).
-For Vestiti (`MY/11. Vestiti/vestiti/…`): the photos the page hangs, to webp (12 of the 18, two
-cropped by `VESTITI_CROPS`), plus the woven collar's from Ricami's folder, cropped.
+For Vestiti (`MY/11. Vestiti/vestiti/…`): the photos the page hangs, to webp (12 of the 18; the
+green jacket's detail cropped, and the waistcoat's back laid across the front's grey, to the shape
+of the photo they swap with, lettering whole), plus the woven collar's from Ricami's folder, cropped.
 For Le jeu de vivre (`MY/9. Tipografo/…`): the photo to webp, and the card's
 cut-out, taken face-on off the ink drawing (enlarged 2x, white flooded away) — written by this script,
 not `build-image-assets.py`.
