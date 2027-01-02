@@ -7,7 +7,7 @@
 // videos while on screen, and carry their [data-lamp] after the pointer; the Drago's street runs in drago.ts, the Inverno's leaves in leaves.ts, the Ricami's stitch in ricami.ts, the Vestiti's clothes line in vestiti.ts. Every page ends on NextWork: scrolling (or dragging) on
 // past the end fills its bar and goes there. Lifecycle-safe for View-Transition navigation.
 import { navigate } from 'astro:transitions/client';
-import { prefersReduced } from './motion';
+import { prefersReduced, wakeVideo } from './motion';
 import { dragoStreet } from './drago';
 import { leafWind } from './leaves';
 import { ricamiStitch } from './ricami';
@@ -68,9 +68,7 @@ function playWhenSeen(viewport: HTMLElement): void {
     { threshold: 0.25 },
   );
   for (const video of videos) {
-    // The ClientRouter builds the next page in a DOMParser document, where the video's
-    // source selection fails (NETWORK_NO_SOURCE) and isn't retried once it is swapped in.
-    if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) video.load();
+    wakeVideo(video);
     seen.observe(video);
   }
   cleanup.push(() => seen.disconnect());

@@ -2,7 +2,6 @@
 // brushstroke ticks; every entry here gets a taller tick, a year label and a photo.
 // The copy is the artist's own. Keep it chronological: events are laid out in order,
 // one ruler slot each (years may repeat — two 2016 slots, three 2018 ones).
-// Photo still missing: 1997 (school), a plain grey square until it lands.
 
 export interface BioEvent {
   /** slug; also the asset name under public/assets/bio/ */
@@ -11,19 +10,18 @@ export interface BioEvent {
   year: string;
   /**
    * Artwork under public/assets/bio/. Everything here shows in the event's panel, side by
-   * side — the comic is five pages. A `.mp4`/`.webm` src plays as a video there. The first
-   * entry is also the card's face when it is an image; when it is a video the card is a
-   * grey square with a play mark. `w`/`h` are the intrinsic size: they give the card its
-   * proportions, the photo being shown whole.
-   *
-   * No media at all = the card is a plain grey square and is not clickable.
+   * side — the comic is five pages. The first entry is also the card's face, so it is a
+   * picture; the others may be videos: a `.mp4` with its poster beside it, `<same name>.webp`.
+   * `w`/`h` are the intrinsic size: they give the card its proportions, the photo being
+   * shown whole.
    */
-  media?: { src: string; w: number; h: number }[];
+  media: { src: string; w: number; h: number }[];
   /**
-   * On desktop, hovering the card pops the photos after the cover out into a column: in the
-   * middle of the viewport's height, or lower (`low`), all of it below the logo.
+   * On desktop, hovering the card pops what comes after the cover out into a column: in the
+   * middle of the viewport's height, or lower (`low`), all of it below the logo. `above` is
+   * for a single item: larger, over the neighbours' cards, so it needs no `room`.
    */
-  popOut?: 'middle' | 'low';
+  popOut?: 'middle' | 'low' | 'above';
   /**
    * Where cards pop out: extra empty ruler before and after this one, in card sides, so the
    * column clears the neighbours' cards on whichever side it opens.
@@ -45,7 +43,11 @@ export const bioEvents: BioEvent[] = [
   {
     id: 'astrattismi-prefigurativi',
     year: '1994',
-    media: [{ src: '/assets/bio/astrattismi-prefigurativi.webp', w: 1064, h: 1116 }],
+    popOut: 'above',
+    media: [
+      { src: '/assets/bio/astrattismi-prefigurativi.webp', w: 1064, h: 1116 },
+      { src: '/assets/bio/astrattismi-video.mp4', w: 500, h: 390 },
+    ],
     i18n: {
       it: {
         title: 'Astrattismi prefigurativi',
@@ -62,6 +64,7 @@ export const bioEvents: BioEvent[] = [
   {
     id: 'scuola',
     year: '1997',
+    media: [{ src: '/assets/bio/scuola.webp', w: 1206, h: 1193 }],
     i18n: {
       it: {
         title: 'Inizia il mio percorso scolastico',

@@ -1,7 +1,7 @@
 // "I AM" timeline: sideways scrolling, the centre-proximity swell on each photo (the CSS
 // reads `--near`) and, on touch screens, the event at the centre showing its label.
 // Lifecycle-safe for View-Transition navigation.
-import { prefersReduced } from './motion';
+import { prefersReduced, wakeVideo } from './motion';
 import { wheelToScroll, onScrollFrame, writeCentreProximity } from './hscroll';
 
 let cleanup: Array<() => void> = [];
@@ -20,6 +20,7 @@ function init(): void {
   const pops = Array.from(document.querySelectorAll<HTMLElement>('[data-bio-pop]'));
   cleanup.push(onScrollFrame(viewport, () => pickPopSide(pops)));
   if (prefersReduced()) return;
+  cleanup.push(...pops.map(playWhileOut));
   cleanup.push(wheelToScroll(viewport));
   cleanup.push(onScrollFrame(viewport, () => writeCentreProximity(events)));
 }
@@ -61,7 +62,27 @@ function pickPopSide(pops: HTMLElement[]): void {
   }
 }
 
-/** An event with artwork opens its own <dialog>: the card is far too small to read in. */
+/** A video that pops out plays while it is out, and pauses on its way back in. */
+function playWhileOut(pop: HTMLElement): () => void {
+  const video = pop.querySelector('video');
+  if (!video) return () => {};
+  const card = pop.parentElement!.querySelector<HTMLElement>('.bio-event__card')!;
+  const sync = (): void => {
+    // the CSS decides when it is out, and hides the whole pop where there is no room for it
+    const out = card.matches(':hover, :focus-visible') && pop.offsetWidth > 0;
+    if (!out) return video.pause();
+    wakeVideo(video);
+    video.play().catch(() => {});
+  };
+  const triggers = ['pointerenter', 'pointerleave', 'focus', 'blur'];
+  for (const type of triggers) card.addEventListener(type, sync);
+  return () => {
+    for (const type of triggers) card.removeEventListener(type, sync);
+    video.pause();
+  };
+}
+
+/** An event opens its own <dialog>: the card is far too small to read in. */
 function lightbox(): () => void {
   // the panel's pages run sideways like the timeline, so the wheel has to drive them too
   const wheels = Array.from(document.querySelectorAll<HTMLElement>('[data-bio-pages]')).map(
@@ -72,9 +93,11 @@ function lightbox(): () => void {
     const target = e.target as HTMLElement;
     const opener = target.closest<HTMLElement>('[data-bio-open]');
     if (opener) {
-      document
-        .querySelector<HTMLDialogElement>(`[data-bio-zoom="${opener.dataset.bioOpen}"]`)
-        ?.showModal();
+      const panel = document.querySelector<HTMLDialogElement>(
+        `[data-bio-zoom="${opener.dataset.bioOpen}"]`
+      );
+      panel?.querySelectorAll('video').forEach(wakeVideo);
+      panel?.showModal();
       return;
     }
     const dialog = target.closest<HTMLDialogElement>('dialog[data-bio-zoom]');
@@ -87,9 +110,16 @@ function lightbox(): () => void {
     if (outside || target.closest('[data-bio-close]')) dialog.close();
   };
 
+  // `close` doesn't bubble; it also comes from Escape
+  const onClose = (e: Event) => {
+    (e.target as HTMLElement).querySelectorAll('video').forEach((video) => video.pause());
+  };
+
   document.addEventListener('click', onClick);
+  document.addEventListener('close', onClose, true);
   return () => {
     document.removeEventListener('click', onClick);
+    document.removeEventListener('close', onClose, true);
     for (const off of wheels) off();
     document.querySelectorAll<HTMLDialogElement>('dialog[data-bio-zoom]').forEach((d) => d.close());
   };

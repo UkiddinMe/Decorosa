@@ -1,8 +1,8 @@
 """One-off: derive the assets of the artifact "story" pages (the slices of a detail page)
 from the raw shots in the sibling `Decorosa Data/` folder.
 
-Needs Pillow + NumPy + SciPy + OpenCV, and an ffmpeg with libx264 for the videos — the
-`FFMPEG` env var, else `imageio_ffmpeg`'s bundled binary, else `ffmpeg` on PATH.
+Needs Pillow + NumPy + SciPy + OpenCV, and an ffmpeg with libx264 for the videos
+(see video.py).
 
 Tigre (`MY/1. Tigre/...`):
   * the photos, straight to webp (long side capped);
@@ -82,7 +82,6 @@ the smaller copies of every picture are remade (image_sizes.py).
 """
 import io
 import os
-import subprocess
 import sys
 import tempfile
 
@@ -94,6 +93,7 @@ from scipy.optimize import least_squares
 
 import image_sizes
 from drago_retouch import drago_without_roses
+from video import encode
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 DATA = os.path.join(os.path.dirname(ROOT), 'Decorosa Data')
@@ -140,17 +140,6 @@ def ricami_threads() -> None:
         out = img.resize(size, Image.LANCZOS, box=box)
         # a fresh picture: nothing of the phone's metadata goes with it
         Image.fromarray(np.asarray(out)).save(os.path.join(OUT, name + '.webp'), quality=60, method=6)
-
-
-def ffmpeg() -> str:
-    if os.environ.get('FFMPEG'):
-        return os.environ['FFMPEG']
-    try:
-        import imageio_ffmpeg
-
-        return imageio_ffmpeg.get_ffmpeg_exe()
-    except ImportError:
-        return 'ffmpeg'
 
 
 # the story being built: its published folder (set in main)
@@ -267,13 +256,13 @@ def teaser() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         for i, f in enumerate(keep):
             Image.fromarray(f).save(os.path.join(tmp, f'{i:03d}.png'))
-        encode(['-framerate', '5', '-i', os.path.join(tmp, '%03d.png')], 'teaser', 1184, fps=5)
+        encode(['-framerate', '5', '-i', os.path.join(tmp, '%03d.png')], os.path.join(OUT, 'teaser.mp4'), 1184, fps=5)
     Image.fromarray(keep[0]).resize((1184, 822), Image.LANCZOS).save(
         os.path.join(OUT, 'teaser.webp'), quality=80)
 
 
 def demo() -> None:
-    encode(['-i', os.path.join(TIGRE_SRC, 'IMG_2520.MOV')], 'demo', 720, crf=30)
+    encode(['-i', os.path.join(TIGRE_SRC, 'IMG_2520.MOV')], os.path.join(OUT, 'demo.mp4'), 720, crf=30)
     cap = cv2.VideoCapture(os.path.join(TIGRE_SRC, 'IMG_2520.MOV'))
     ok, frame = cap.read()
     poster = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
@@ -400,7 +389,7 @@ LLORONA_FILMS = {'IMG_2699.MOV': 'rolltop', 'IMG_2698.MOV': 'rolltop-front'}
 def llorona_film() -> None:
     for raw, name in LLORONA_FILMS.items():
         raw = os.path.join(LLORONA_SRC, raw)
-        encode(['-i', raw], name, 720, crf=30)
+        encode(['-i', raw], os.path.join(OUT, f'{name}.mp4'), 720, crf=30)
         cap = cv2.VideoCapture(raw)
         ok, frame = cap.read()
         poster = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
@@ -472,7 +461,7 @@ def drago_photos() -> None:
 def drago_film() -> None:
     raw = os.path.join(DRAGO_SRC, 'IMG_0535.MOV')
     # full screen height on the page: as sharp as the 1080 source allows
-    encode(['-i', raw], 'turn', 1080, crf=28)
+    encode(['-i', raw], os.path.join(OUT, 'turn.mp4'), 1080, crf=28)
     cap = cv2.VideoCapture(raw)
     ok, frame = cap.read()
     poster = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
@@ -491,7 +480,7 @@ def becco_photos() -> None:
 
 def becco_film() -> None:
     raw = os.path.join(BECCO_SRC, 'Vid.mov')
-    encode(['-i', raw], 'drawers', 720, crf=30)
+    encode(['-i', raw], os.path.join(OUT, 'drawers.mp4'), 720, crf=30)
     cap = cv2.VideoCapture(raw)
     ok, frame = cap.read()
     poster = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
@@ -906,19 +895,6 @@ def jeu() -> None:
     cut.thumbnail((1200, 1200), Image.LANCZOS)
     cut.save(JEU_CUT, quality=88, method=6)
     print(f'cut-out {cut.size}')
-
-
-def encode(inputs: list, name: str, width: int, fps: int | None = None, crf: int = 26) -> None:
-    """H.264 baseline-friendly mp4: muted, yuv420p, moov atom up front so it starts
-    streaming at once."""
-    args = [ffmpeg(), '-y', '-loglevel', 'error', *inputs, '-an',
-            '-vf', f'scale={width}:-2:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow',
-            '-crf', str(crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart']
-    if fps:
-        args += ['-r', str(fps)]
-    out = os.path.join(OUT, name + '.mp4')
-    subprocess.run([*args, out], check=True)
-    print(f'{name}.mp4 {os.path.getsize(out) // 1024} KB')
 
 
 if __name__ == '__main__':
